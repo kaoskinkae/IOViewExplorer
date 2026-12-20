@@ -1,0 +1,226 @@
+import AppKit
+import SwiftUI
+
+let appVersion = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "DEV"
+let app = NSApplication.shared
+app.setActivationPolicy(.regular)
+let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+func morayIcon(_ color: NSColor) -> NSImage { NSImage(size: NSSize(width: 24, height: 18), flipped: true) { _ in
+    let shape = NSBezierPath()
+    shape.move(to:NSPoint(x:0.4,y:17))
+    shape.curve(to:NSPoint(x:9,y:5.7),controlPoint1:NSPoint(x:5,y:14),controlPoint2:NSPoint(x:4,y:9))
+    shape.curve(to:NSPoint(x:22.3,y:1.9),controlPoint1:NSPoint(x:14,y:2.1),controlPoint2:NSPoint(x:21,y:-1))
+    for (x,y) in [(21,2.4),(20.8,4.6),(19.3,3.2),(17.9,3.9),(17.8,6),(16.3,4.8),(14.6,5.9),(14.6,7.6),(13.3,6.8),(8.2,12.4),(14,10.2),(14.5,8.7),(15.8,9.5),(17.7,8.6),(18,6.8),(19.3,7.6),(21.2,6.2),(22.9,4.1)] {
+        shape.line(to:NSPoint(x:x,y:y))
+    }
+    shape.curve(to:NSPoint(x:12,y:17),controlPoint1:NSPoint(x:24.4,y:7),controlPoint2:NSPoint(x:17.2,y:14))
+    shape.close()
+    shape.appendOval(in:NSRect(x:9.1,y:5.5,width:2.5,height:2.5))
+    shape.windingRule = .evenOdd
+    color.setFill()
+    shape.fill()
+    return true
+}
+}
+let eel = morayIcon(.black)
+eel.isTemplate = true
+let statusIcon = morayIcon(.white)
+statusIcon.isTemplate = false
+let squareIcon = NSImage(size:NSSize(width:19,height:19),flipped:false) { rect in
+    let shape = NSBezierPath(roundedRect:rect.insetBy(dx:0.35,dy:0.35),xRadius:4.7,yRadius:4.7)
+    NSColor.white.setFill()
+    shape.fill()
+    NSColor.black.withAlphaComponent(0.25).setStroke()
+    shape.lineWidth = 0.6
+    shape.stroke()
+    morayIcon(.black).draw(in:NSRect(x:1.55,y:3.45,width:15.9,height:12.1))
+    return true
+}
+squareIcon.isTemplate = false
+item.button?.toolTip = "IOViewExplorer"
+class Explorer: NSObject {
+    let window = NSWindow(contentRect:NSMakeRect(0,0,950,630),styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
+    let model = Model()
+    var automatic: Timer?
+    var bookmarks = UserDefaults.standard.stringArray(forKey:"paths") ?? []
+    var settingsWindow:NSWindow?
+    var aboutWindow: NSWindow?
+    @objc func about() {
+        if aboutWindow == nil {
+            let panel = NSWindow(contentViewController:NSHostingController(rootView:About(m:model)))
+            panel.styleMask = [.titled,.closable]
+            panel.isReleasedWhenClosed = false
+            panel.center()
+            aboutWindow = panel
+        }
+        aboutWindow?.title = words[index][0] + " IOViewExplorer"
+        aboutWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps:true)
+    }
+    var index = ["en","es","fr","it","de","pt"].firstIndex(of:String(Locale.preferredLanguages.first?.prefix(2) ?? "en")) ?? 0
+    var dark = UserDefaults.standard.bool(forKey:"dark")
+    func appearance() {
+        NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+    }
+    var square = UserDefaults.standard.object(forKey:"squareIcon") as? Bool ?? true
+    @objc func toggleSquare() {
+        square.toggle()
+        UserDefaults.standard.set(square,forKey:"squareIcon")
+        rebuild()
+    }
+    @objc func toggleSidebar() { model.sidebarEnabled.toggle() }
+    @objc func toggleDark() {
+        dark.toggle()
+        UserDefaults.standard.set(dark,forKey:"dark")
+        appearance()
+        rebuild()
+    }
+    func setup() {
+        appearance()
+        if let n = UserDefaults.standard.object(forKey:"language") as? Int, labels.indices.contains(n) { index = n }
+        window.isReleasedWhenClosed = false
+        window.title = "IOViewExplorer"
+        window.contentView = NSHostingView(rootView:Browser(m:model))
+        window.setContentSize(NSSize(width:1120,height:710))
+        window.center()
+        rebuild()
+    }
+    func rebuild() {
+        model.language = index
+        settingsWindow?.title = preferenceText[index][0]+" · IOViewExplorer"
+        aboutWindow?.title = words[index][0] + " IOViewExplorer"
+        let l = labels[index]
+        let menu = NSMenu()
+        func add(_ title:String,_ action:Selector) {
+            menu.addItem(withTitle:title,action:action,keyEquivalent:"").target = self
+        }
+        add(l[0]+" IOViewExplorer",#selector(showWindow))
+        add(l[3],#selector(refresh))
+        let sub = NSMenu()
+        for (i,name) in languages.enumerated() {
+            let option = sub.addItem(withTitle:name,action:#selector(change(_:)),keyEquivalent:"")
+            option.target = self
+            option.tag = i
+            option.state = i == index ? .on : .off
+        }
+        let options = NSMenu()
+        let names = ["Options","Opciones","Options","Opzioni","Optionen","Opções"]
+        let modes = ["Dark Mode","Modo oscuro","Mode sombre","Modalità scura","Dunkelmodus","Modo escuro"]
+        options.title = names[index]
+        options.addItem(withTitle:"IOViewExplorer  v"+appVersion,action:nil,keyEquivalent:"")
+        options.addItem(.separator())
+        options.addItem(withTitle:preferenceText[index][0]+"…",action:#selector(preferences),keyEquivalent:"").target = self
+        menu.addItem(withTitle:names[index],action:nil,keyEquivalent:"").submenu = options
+        options.addItem(withTitle:l[1],action:nil,keyEquivalent:"").submenu = sub
+        let side = options.addItem(withTitle:sidebarTitles[index],action:#selector(toggleSidebar),keyEquivalent:"")
+        side.target = self
+        side.state = model.sidebarEnabled ? .on : .off
+        item.button?.image = square ? squareIcon : statusIcon
+        let titles = ["Square menu bar icon","Icono cuadrado en la barra","Icône carrée dans la barre","Icona quadrata nella barra","Quadratisches Menüleistensymbol","Ícone quadrado na barra"]
+        let icon = options.addItem(withTitle:titles[index],action:#selector(toggleSquare),keyEquivalent:"")
+        icon.target = self
+        icon.state = square ? .on : .off
+        let toggle = options.addItem(withTitle:modes[index],action:#selector(toggleDark),keyEquivalent:"")
+        toggle.target = self
+        toggle.state = dark ? .on : .off
+        add(words[index][0]+" IOViewExplorer",#selector(about))
+        menu.addItem(.separator())
+        menu.addItem(withTitle:l[2],action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        item.menu = menu
+        installMenus(options:options.copy() as! NSMenu)
+    }
+    @objc func change(_ sender:NSMenuItem) {
+        index = sender.tag
+        UserDefaults.standard.set(index,forKey:"language")
+        rebuild()
+    }
+    @objc func showWindow() {
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps:true)
+        if model.entries.isEmpty { model.load() }
+    }
+    @objc func refresh() { showWindow(); model.load() }
+}
+let explorer = Explorer()
+explorer.setup()
+if let path = UserDefaults.standard.string(forKey:"initialPath"), !path.isEmpty {
+    explorer.model.pendingPath = String(path.dropFirst(explorer.model.plane.count+1))
+}
+explorer.configureTimer()
+explorer.showWindow()
+#if SMOKE
+func capture(_ window: NSWindow, _ file: String) {
+    guard let v = window.contentView, let rep = v.bitmapImageRepForCachingDisplay(in:v.bounds) else { exit(2) }
+    v.cacheDisplay(in:v.bounds,to:rep)
+    try! rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:file))
+}
+DispatchQueue.main.asyncAfter(deadline:.now()+2) {
+    let m = explorer.model
+    print(m.entries.count,m.fields.count)
+    guard m.entries.count > 1, !m.fields.isEmpty else { exit(3) }
+    if m.expandOnOpen { precondition(m.visible.count == m.entries.count) }
+    m.query = "usb"
+    print(m.visible.count)
+    guard let target = m.visible.first else { exit(4) }
+    m.reveal(target)
+    m.select(target)
+    m.go(true)
+    precondition(m.selected?.depth == 0)
+    m.go(false)
+    precondition(m.selected?.id == target.id)
+    precondition(m.visible.contains { $0.id == target.id })
+    explorer.index = 1
+    explorer.rebuild()
+    for i in 0..<6 {
+        explorer.index = i
+        explorer.rebuild()
+        precondition(NSApp.mainMenu!.items.count >= 9)
+    }
+    explorer.index = 1
+    explorer.rebuild()
+    print(NSApp.mainMenu!.items.map { $0.title })
+    let view = VStack(spacing:0) {
+        ForEach([1.5,3.5,7.0],id: \.self) { t in Cove(time:t).frame(width:400,height:400) }
+        HStack { Image(nsImage:statusIcon); Image(nsImage:squareIcon) }.frame(width:420,height:24).background(Color.indigo)
+    }
+    let png = ImageRenderer(content:view).nsImage!
+    try! NSBitmapImageRep(data:png.tiffRepresentation!)!.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"Cueva.png"))
+    explorer.about()
+    explorer.preferences()
+    DispatchQueue.main.asyncAfter(deadline:.now()+1) {
+        capture(explorer.settingsWindow!,"test-settings.png")
+        let tall = explorer.settingsWindow!.frame.height
+        if CommandLine.arguments.count == 1 {
+        m.tab = 5
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.5) {
+            print("Settings",tall,explorer.settingsWindow!.frame.height)
+            capture(explorer.settingsWindow!,"test-general.png")
+            exit(tall > explorer.settingsWindow!.frame.height ? 0 : 7)
+        }
+        }
+        capture(explorer.window,"test-main.png")
+        capture(explorer.aboutWindow!,"test-about.png")
+        guard CommandLine.arguments.count > 1 else { return }
+        let file = URL(fileURLWithPath:CommandLine.arguments[1])
+        let snapshot = try! Archive(url:file)
+        func waitForTree(_ tries:Int = 100,_ done:@escaping ()->Void) {
+            if !m.busy && !m.entries.isEmpty && !m.fields.isEmpty { done(); return }
+            if tries == 0 { print("timeout",m.busy,m.entries.count,m.fields.count,m.error,m.plane);exit(5) }
+            DispatchQueue.main.asyncAfter(deadline:.now()+0.1) { waitForTree(tries-1,done) }
+        }
+        explorer.switchSource(snapshot)
+        waitForTree {
+            precondition(!m.entries.isEmpty && !m.fields.isEmpty && m.archive != nil)
+            print("Fields",m.fields.count)
+            print("Archive",m.entries.count)
+            explorer.switchSource(nil)
+            waitForTree {
+                precondition(m.archive == nil && !m.entries.isEmpty && !m.fields.isEmpty)
+                print("Live",m.entries.count)
+                exit(0)
+            }
+        }
+    }
+}
+#endif
+app.run()

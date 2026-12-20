@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="232" viewBox="0 0 1120 232">
+<defs>
+<linearGradient id="bg"><stop stop-color="#08192d"/><stop offset=".62" stop-color="#0b3140"/><stop offset="1" stop-color="#135f61"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#6aecda" opacity=".21"/></pattern>
+<clipPath id="frame"><rect width="1120" height="232" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1120" height="232" fill="url(#bg)"/><rect width="1120" height="232" fill="url(#dots)"/>
+<image x="16" y="22" width="186" height="186" xlink:href="../Icons/Moray.png"/>
+<g font-family="Helvetica Neue,Arial,sans-serif">
+<text x="217" y="61" fill="#6be7d6" font-size="16" font-weight="700" letter-spacing="3">KAOSKINKAE / macOS</text>
+<rect x="505" y="39" width="76" height="29" rx="9" fill="#6be7d6"/><text x="543" y="59" text-anchor="middle" fill="#082336" font-weight="bold" letter-spacing="2" font-size="15">BETA</text>
+<text x="215" y="135" fill="#f3f8ff" font-weight="bold" font-size="63" letter-spacing="-2">IOView<tspan fill="#6be7d6">Explorer</tspan></text>
+<text x="217" y="177" fill="#c4d6e5" font-size="24">Explore the macOS I/O Registry</text>
+</g>
+<g stroke="#70e7d5" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M985 215 C1021 147 771 206 773 124 C774 69 875 93 940 45 Q982 17 1024 39 C1044 51 1085 43 1080 76 Q1076 66 1069 81 L1066 72 Q1045 73 1009 87 Q1039 103 1061 92 L1062 85 L1066 91 Q1074 87 1074 99 Q1050 132 973 106 C920 88 892 119 838 121 C854 176 1048 104 985 215 Z"/>
+<path d="M1010 87 Q980 86 977 55 M1080 76 Q1066 51 1013 59 M790 100 Q842 102 923 73 M903 106 Q859 98 838 121 M780 143 C851 190 993 131 991 199 M966 106 Q938 95 942 83"/>
+<circle cx="1033" cy="56" r="7"/><circle cx="1034" cy="55" r="2" fill="#70e7d5"/>
+<circle cx="923" cy="73" r="3.6"/><circle cx="942" cy="83" r="3.6"/><circle cx="975" cy="81" r="2.8"/><circle cx="961" cy="86" r="2.8"/>
+</g></g></svg>

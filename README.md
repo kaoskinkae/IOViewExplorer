@@ -1,2 +1,71 @@
-# IOViewExplorer
-BETA · Explore the macOS I/O Registry and inspect .ioreg snapshots. SwiftUI · macOS Tahoe · kaoskinkae
+![IOViewExplorer BETA by kaoskinkae](Screenshots/Header.png)
+
+**🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
+
+# IOViewExplorer 0.4 BETA
+
+Explore the live macOS I/O Registry and inspect saved `.ioreg` snapshots in a read-only viewer.
+
+[![Download BETA for Intel](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.4-beta/IOViewExplorer-0.4-BETA-Intel.zip)
+
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.4-beta/IOViewExplorer-0.4-BETA-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+
+**SwiftUI + IOKit** · macOS Tahoe 26+ · Intel x86_64 · English, Spanish, French, German, Italian and Portuguese
+
+## Inside the explorer
+
+![USB controller selected in the IOService tree](Screenshots/Explorer.png)
+
+The USB controller in this example has ten immediate children. The left pane shows where it sits below the PCI bus. The right pane lists the selected entry's keys, types and values. Expand **device-properties** to inspect individual keys without copying the entire dictionary.
+
+### Follow a device across the registry
+
+1. Start in **IOService** and search for `XHC` to locate a USB controller. Names depend on the hardware.
+2. Select the entry and clear the search to see its ancestors. Copy its path with ⇧⌘C or bookmark it with ⌘D.
+3. Switch to **IOUSB** for the USB hierarchy. Use **IODeviceTree** for firmware nodes or **IOPower** for power relationships. The available planes come from the Mac or the open file.
+4. Filter properties by key or value. Select a data field to compare readable UTF-8 with the underlying bytes when available.
+
+### Make the view your own
+
+In **Settings → View**, switch between tree and columns, choose a startup plane and bookmark, and decide whether branches open expanded. Search can include classes and paths. Refresh intervals range from 2 to 60 seconds. Opening a saved file pauses live updates. Enable dark mode or change the language under **General**.
+
+## Getting started
+
+Quit any earlier copy. Unzip the app, move it to Applications and launch it. The Intel build is locally signed and has not been notarized by Apple. macOS may block it. You can also build from the source below.
+
+Choose a registry plane, search for a device with ⌘F and select a row to inspect its properties. Expand arrays and dictionaries or switch between text and hexadecimal values. Use File → Open (⌘O) to inspect a snapshot and File → Return to live registry to reconnect. Open Settings with ⌘, to change the language, appearance or startup view.
+
+## Tested on macOS Tahoe 26.7.4
+
+The Intel test Mac completed live registry reads, opening a seven-plane snapshot and switching back to live data without errors in the final checks. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. This beta cannot save snapshots and has not been tested with every archive format or on Apple Silicon.
+
+## Build and modify
+
+Open IOViewExplorer.xcodeproj in Xcode 26 or use the macOS 26 SDK and Command Line Tools from the source directory.
+
+```sh
+sh Tools/build.sh
+open IOViewExplorer.app
+```
+
+The build script compiles for the current Mac and signs locally. To run the registry checks, use the commands below. Optionally pass a local snapshot path to the test executable.
+
+```sh
+swiftc Sources/Registry.swift Sources/Archive.swift Tests/main.swift -o registry-tests
+./registry-tests
+```
+
+Please remove serial numbers, UUIDs and other identifiers before sharing screenshots or diagnostic information.
+
+Independent software by kaoskinkae, inspired by Apple's IORegistryExplorer. Apple is not affiliated with this project.
+
+© 2026 kaoskinkae. All rights reserved.
+
+
+<details>
+<summary>Hidden in About IOViewExplorer</summary>
+
+Click the app icon in **IOViewExplorer → About IOViewExplorer**. Watch the moray peek out of its rocky cave. Click again to return to the logo.
+
+![Moray in its cave](Screenshots/Moray.gif)
+</details>
