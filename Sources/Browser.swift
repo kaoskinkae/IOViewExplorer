@@ -16,7 +16,7 @@ final class Model: ObservableObject {
     @Published var sensitive = UserDefaults.standard.object(forKey:"sensitive") as? Bool ?? false { didSet { UserDefaults.standard.set(sensitive,forKey:"sensitive") } }
     @Published var classes = UserDefaults.standard.object(forKey:"classes") as? Bool ?? true { didSet { UserDefaults.standard.set(classes,forKey:"classes") } }
     @Published var paths = UserDefaults.standard.object(forKey:"paths") as? Bool ?? false { didSet { UserDefaults.standard.set(paths,forKey:"paths") } }
-    @Published var auto = UserDefaults.standard.object(forKey:"auto") as? Bool ?? false { didSet { UserDefaults.standard.set(auto,forKey:"auto"); explorer.configureTimer() } }
+    @Published var auto = UserDefaults.standard.object(forKey:"auto") as? Bool ?? true { didSet { UserDefaults.standard.set(auto,forKey:"auto"); explorer.configureTimer() } }
     @Published var seconds = UserDefaults.standard.object(forKey:"seconds") as? Int ?? 5 { didSet { UserDefaults.standard.set(seconds,forKey:"seconds"); explorer.configureTimer() } }
     @Published var hex = UserDefaults.standard.object(forKey:"hex") as? Bool ?? false { didSet { UserDefaults.standard.set(hex,forKey:"hex") } }
     @Published var stripes = UserDefaults.standard.object(forKey:"stripes") as? Bool ?? true { didSet { UserDefaults.standard.set(stripes,forKey:"stripes") } }
@@ -79,15 +79,43 @@ final class Model: ObservableObject {
             expanded.insert(path)
         }
     }
+    @Published var audit:AuditLog?
+    @Published var remaining = 0
+    var auditTimer:Timer?
+    var auditURL:URL?
+    var histories = [String:History]()
+    @Published var showRemoved = true
+    func displayHistory(clear:Bool = false) {
+        guard !busy, archive == nil else { return }
+        if clear { histories[plane]?.clear() }
+        guard let root = histories[plane]?.previous else { return }
+        let visibleRoot = showRemoved ? root : root.pruned()
+        entries = visibleRoot.all
+        indexTree(visibleRoot)
+        select(entries.first { $0.id == selected?.id } ?? visibleRoot,record:false)
+    }
     private var request = UUID()
     func load() {
         guard !busy else { return }
         busy = true
         let snapshot = archive
         let p = plane
+        let last = histories[p] ?? History()
+        let show = showRemoved
         DispatchQueue.global(qos:.userInitiated).async {
-            let rows = (snapshot == nil ? readTree(p) : snapshot?.tree(p))?.all ?? []
+            var next = last
+            var tree = snapshot == nil ? readTree(p) : snapshot?.tree(p)
+            if snapshot == nil, let live = tree {
+                let merged = next.update(live)
+                tree = show ? merged : merged.pruned()
+            }
+            let rows = tree?.all ?? []
+            let completed = next
             DispatchQueue.main.async {
+                guard self.plane == p else { self.busy = false; self.load(); return }
+                if snapshot == nil && !rows.isEmpty { self.histories[p] = completed }
+                self.auditSample(completed.previous.flatMap { rows.isEmpty ? nil : $0 })
+                if rows.isEmpty { self.busy = false; self.error = true; return }
                 let firstLoad = self.entries.isEmpty || self.selected == nil
                 self.entries = rows
                 let valid = Set(rows.map(\.id))
@@ -99,6 +127,7 @@ final class Model: ObservableObject {
                 if let root = rows.first {
                     self.indexTree(root)
                     if firstLoad { self.resetExpansion() }
+                    else if self.expandOnOpen { self.expanded.formUnion(rows.filter { $0.inserted }.map(\.id)) }
                     self.select(rows.first { $0.id == self.selected?.id } ?? root,record:false)
                     if let path = self.pendingPath { self.pendingPath = nil; self.navigate(path) }
                 } else { self.selected = nil; self.fields = [] }
@@ -179,7 +208,7 @@ struct Browser: View {
                 Button { m.go(false) } label: { Image(systemName:"chevron.right") }.disabled(m.forward.isEmpty || m.busy)
                 Picker("",selection:$m.plane) {
                     ForEach(m.available,id:\.self) { Text($0) }
-                }.labelsHidden().frame(width:165).disabled(m.busy)
+                }.labelsHidden().frame(width:165).disabled(m.busy || m.audit != nil)
                  .onChange(of:m.plane) { m.back = []; m.forward = []; m.query = ""; m.expanded = []; m.selected = nil; m.load() }
                 Spacer()
                 if !m.sidebarEnabled { searchBox.frame(minWidth:125,maxWidth:260) }
@@ -190,6 +219,16 @@ struct Browser: View {
             }.padding(12)
             Divider()
             if !m.sidebarEnabled, let node = m.selected { heading(node); Divider() }
+            if let a = m.audit {
+                HStack {
+                    Image(systemName:"timer")
+                    Text(a.plane)
+                    Text(String(format:"%02d:%02d",m.remaining/60,m.remaining%60)).monospacedDigit()
+                    ProgressView(value:Double(a.duration-m.remaining),total:Double(a.duration))
+                    Text(auditLabels[m.language][3]+" · "+String(a.rows.count)).foregroundStyle(.red)
+                    Button(auditLabels[m.language][1]) { m.stopAudit() }
+                }.padding(8)
+            }
             HSplitView {
                 sidebar.frame(minWidth:280,idealWidth:m.sidebarEnabled ? 330 : 450,maxWidth:m.sidebarEnabled ? 395 : .infinity)
                 detail.frame(minWidth:420).layoutPriority(m.sidebarEnabled ? 1 : 0)
@@ -232,6 +271,11 @@ struct Browser: View {
     }
     func heading(_ node:Entry) -> some View {
                 VStack(alignment:.leading,spacing:7) {
+                    if let date = node.removed { Label(historyLabels[m.language][3]+" · "+date.formatted(),systemImage:"minus.circle.fill").foregroundStyle(.red) }
+                    if !node.changed.isEmpty {
+                        Label(modifiedLabels[m.language]+" · "+node.changed.sorted().joined(separator:", "),systemImage:"pencil.circle.fill")
+                            .foregroundStyle(.orange).lineLimit(1).help(node.changed.sorted().joined(separator:"\n"))
+                    }
                     Label(node.name,systemImage:node.symbol).font(.title2.bold()).lineLimit(1)
                     Text(node.kind + "   ·   0x" + String(node.number,radix:16)).font(.system(.body,design:.monospaced)).foregroundStyle(.secondary)
                     if m.showPath { Text(node.path).lineLimit(2).truncationMode(.middle).font(.caption).help(node.path) }
@@ -256,7 +300,7 @@ struct Browser: View {
                                     Image(systemName:openFields.contains(field.id) || !m.filter.isEmpty ? "chevron.down" : "chevron.right").font(.caption)
                                 }.buttonStyle(.plain).disabled(!m.filter.isEmpty)
                             }
-                            Text(field.name).lineLimit(1).help(field.id)
+                            Text(field.name).foregroundStyle(node.changed.contains(field.id) ? Color.orange : Color.primary).lineLimit(1).help(field.id)
                         }.padding(.leading,CGFloat(field.id.filter { $0 == "/" }.count)*10)
                     }.width(min:110,ideal:180,max:290)
                     TableColumn(m.w[3],value:\.type).width(min:65,ideal:88,max:115)
@@ -286,7 +330,7 @@ struct Columns: View {
                                 m.select(row)
                             } label: {
                                 HStack {
-                                    Text(row.name).lineLimit(1)
+                                    Text(row.name).foregroundStyle(row.statusColor ?? Color.primary).lineLimit(1)
                                     Spacer()
                                     if !row.children.isEmpty { Image(systemName:"chevron.right") }
                                 }.padding(5).background(path == row.id || path.hasPrefix(row.id+"/") ? Color.teal.opacity(0.23) : .clear,in:RoundedRectangle(cornerRadius:5))
@@ -358,6 +402,9 @@ private struct TreeLine: View {
                 }.buttonStyle(.plain).disabled(!branch)
             }
             if m.sidebarEnabled { Image(systemName:row.symbol).frame(width:18) }
+            if row.removed != nil { Image(systemName:"minus.circle.fill") }
+            if !row.changed.isEmpty { Image(systemName:"pencil.circle.fill") }
+            if row.inserted { Image(systemName:"plus.circle.fill") }
             Text(row.name).font(.system(size:m.sidebarEnabled ? 13 : 12)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength:0)
             if m.counts && branch {
@@ -366,7 +413,7 @@ private struct TreeLine: View {
         }
         .padding(.leading,4+step*CGFloat(guides.count)).padding(.trailing,8)
         .frame(height:height)
-        .foregroundStyle(active ? Color.white : Color.primary)
+        .foregroundStyle(row.statusColor ?? (active ? Color.white : Color.primary))
         .background {
             Canvas { c,size in
                 var path = Path()
@@ -390,7 +437,16 @@ private struct TreeLine: View {
                 c.stroke(path,with:.color((active ? Color.white : Color.secondary).opacity(0.58)),lineWidth:1)
             }
         }
-        .background(active ? Color.blue : Color.primary.opacity(odd ? 0.046 : 0))
+        .background(active ? (row.statusColor != nil ? Color.primary.opacity(0.13) : Color.blue) : Color.primary.opacity(odd ? 0.046 : 0))
         .contentShape(Rectangle()).onTapGesture { m.select(row) }.help(row.path)
+    }
+}
+
+extension Entry {
+    var statusColor:Color? {
+        if removed != nil { return .red }
+        if inserted { return .green }
+        if !changed.isEmpty { return .orange }
+        return nil
     }
 }

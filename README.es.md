@@ -2,11 +2,21 @@
 
 [English](README.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md)
 
-# IOViewExplorer 0.4 BETA
+# IOViewExplorer 0.5 BETA
+
+[Comunidad Hackintosh · Participa en las pruebas USB](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
 Explora el registro de entrada y salida de macOS en tiempo real o abre una captura `.ioreg` para examinarla sin modificarla. Aplicación independiente de kaoskinkae, desarrollada en SwiftUI e IOKit.
 
-**[Descargar BETA para Intel · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.4-beta/IOViewExplorer-0.4-BETA-Intel.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.4-beta/IOViewExplorer-0.4-BETA-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar BETA para Intel · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Intel.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+
+## Novedades de la 0.5
+
+🔴 Las bajas conservan la rama y sus últimas propiedades. 🟢 Las altas se marcan al detectarlas. 🟠 Las claves modificadas se destacan durante una lectura. Las entradas sin cambios recuperan su color habitual.
+
+**Registro → Auditoría temporizada** permite elegir entre 1 y 60 minutos. Elige un destino para el TXT. Se intentará leer el plano activo cada segundo. El informe solo incluye bajas, hora UTC y tiempo observado. El historial general incluye también altas y cambios. Una conexión muy breve puede pasar inadvertida.
+
+**Archivo → Guardar captura** (⌘S) guarda los planos en vivo. Las capturas pueden contener identificadores privados. La consulta diaria opcional de GitHub incluye betas y la instalación es manual.
 
 ![Controlador USB en el árbol de dispositivos y sus propiedades](Screenshots/Explorer.png)
 
@@ -21,7 +31,7 @@ Explora el registro de entrada y salida de macOS en tiempo real o abre una captu
 
 En el Mac Intel de prueba con Tahoe 26.7.4 observamos un cierre inesperado del original. Las comprobaciones finales de IOViewExplorer se completaron sin errores al leer el registro, abrir una captura de siete planos y volver al registro en vivo. Todos los identificadores estables que enumeró ioreg estaban presentes. Los resultados pueden variar según el equipo y el archivo.
 
-La beta incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. A diferencia del original, todavía no guarda capturas ni conserva el historial de objetos desconectados. [Comparación detallada en inglés](COMPARISON.md).
+La beta incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
 
 ## Instalación y ajustes
 

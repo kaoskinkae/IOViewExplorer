@@ -10,10 +10,13 @@ enum Source { case live(Handle), saved(Data) }
 struct Entry: Identifiable {
     let id: String
     let number: UInt64
-    let ref: Source
+    var ref: Source
     let name, kind, path: String
     let depth: Int
     var children = [Entry]()
+    var removed: Date?
+    var inserted = false
+    var changed = Set<String>()
     var all: [Entry] { [self] + children.flatMap(\.all) }
     var symbol: String {
         let s = (name + kind).lowercased()

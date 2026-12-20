@@ -15,6 +15,14 @@ private let actions = [
 "Ausblenden|Explorer zurücksetzen|Schließen|Widerrufen|Wiederholen|Ausschneiden|Kopieren|Einsetzen|Alles auswählen|Suchen…|Automatisch aktualisieren|Alle aufklappen|Alle zuklappen|Auswahl isolieren|Übergeordnet|Erstes Kind|Nächstes Element|Vorheriges Element|Nächster Pfad|Vorheriger Pfad|Lesezeichen hinzufügen|Im Dock ablegen|Zoom|Alle nach vorne bringen|Pfad kopieren|Lesezeichen entfernen|Gehe zum Pfad…",
 "Ocultar|Reiniciar explorador|Fechar|Desfazer|Refazer|Recortar|Copiar|Colar|Selecionar tudo|Buscar…|Atualização automática|Expandir tudo|Recolher tudo|Isolar seleção|Pai|Primeiro filho|Próximo irmão|Irmão anterior|Próximo caminho|Caminho anterior|Adicionar marcador|Minimizar|Zoom|Trazer tudo para frente|Copiar caminho|Remover marcador|Ir ao caminho…"]
 
+let historyLabels = [
+"Show terminated objects|Clear history|Export history…|Terminated|Added",
+"Mostrar objetos finalizados|Limpiar historial|Exportar historial…|Finalizado|Añadido",
+"Afficher les objets terminés|Effacer l’historique|Exporter l’historique…|Terminé|Ajouté",
+"Mostra oggetti terminati|Cancella cronologia|Esporta cronologia…|Terminato|Aggiunto",
+"Beendete Objekte anzeigen|Verlauf löschen|Verlauf exportieren…|Beendet|Hinzugefügt",
+"Mostrar objetos finalizados|Limpar histórico|Exportar histórico…|Finalizado|Adicionado"
+].map { $0.components(separatedBy:"|") }
 extension Explorer {
     func installMenus(options:NSMenu) {
         let bar = NSMenu()
@@ -35,6 +43,8 @@ extension Explorer {
             menus[menu].addItem(withTitle:a[tag],action:NSSelectorFromString(selector),keyEquivalent:key)
         }
         _ = add(0,30,"",words[index][0]+" IOViewExplorer")
+        _ = add(0,50,"",updateTitles[index][0])
+        add(0,51,"",updateTitles[index][1]).state = UserDefaults.standard.bool(forKey:"dailyUpdates") ? .on : .off
         menus[0].addItem(withTitle:preferenceText[index][0]+"…",action:#selector(preferences),keyEquivalent:",").target = self
         menus[0].addItem(withTitle:options.title,action:nil,keyEquivalent:"").submenu = options
         menus[0].addItem(.separator())
@@ -42,6 +52,7 @@ extension Explorer {
         menus[0].addItem(withTitle:labels[index][2]+" IOViewExplorer",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         _ = add(1,1,"n")
         _ = add(1,33,"o",labels[index][0]+"…")
+        if model.archive == nil { _ = add(1,39,"s",["Save snapshot…","Guardar captura…","Enregistrer la capture…","Salva istantanea…","Momentaufnahme sichern…","Salvar captura…"][index]) }
         if model.archive != nil { _ = add(1,34,"",preferenceText[index][19]) }
         native(1,2,"performClose:","w")
         for (i,s,k) in [(3,"undo:","z"),(4,"redo:","Z"),(5,"cut:","x"),(6,"copy:","c"),(7,"paste:","v"),(8,"selectAll:","a")] {
@@ -52,6 +63,13 @@ extension Explorer {
         _ = add(2,24,"C")
         _ = add(3,31,"r",labels[index][3])
         add(3,10,"",a[10]+" ("+String(model.seconds)+" s)").state = automatic == nil ? .off : .on
+        if model.archive == nil {
+            menus[3].addItem(.separator())
+            add(3,35,"",historyLabels[index][0]).state = model.showRemoved ? .on : .off
+            _ = add(3,38,"",model.audit == nil ? auditLabels[index][0]+"…" : auditLabels[index][1])
+            _ = add(3,36,"",historyLabels[index][2])
+            _ = add(3,37,"",historyLabels[index][1])
+        }
         for n in 11...13 { _ = add(4,n) }
         menus[4].addItem(.separator())
         for (i,p) in model.available.prefix(9).enumerated() { _ = add(4,40+i,String(i+1),p) }
@@ -82,6 +100,19 @@ extension Explorer {
             guard let node else { NSSound.beep(); return }
             m.reveal(node)
             m.select(node)
+        }
+        if tag == 38 {
+            if m.audit == nil { beginAudit() } else { m.stopAudit() }
+            return
+        }
+        if m.audit != nil && ([1,26,33,34,35,37].contains(tag) || tag >= 40) { NSSound.beep(); return }
+        if tag == 50 { checkRelease(manual:true); return }
+        if tag == 51 {
+            let pref = UserDefaults.standard
+            pref.set(!pref.bool(forKey:"dailyUpdates"),forKey:"dailyUpdates")
+            setupUpdates()
+            rebuild()
+            return
         }
         if tag == 30 { about(); return }
         if tag == 32 {
@@ -131,12 +162,128 @@ extension Explorer {
             panel.addButton(withTitle:"OK")
             panel.addButton(withTitle:"Esc").keyEquivalent = "\u{1b}"
             if panel.runModal() == .alertFirstButtonReturn { m.navigate(input.stringValue) }
+        case 35:
+            guard !m.busy else { NSSound.beep(); return }
+            m.showRemoved.toggle()
+            m.displayHistory()
+            rebuild()
+        case 36:
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = m.plane+"-history.txt"
+            let date = ISO8601DateFormatter()
+            let log = (m.histories[m.plane]?.events ?? []).map { event in
+                [date.string(from:event.date), event.keys.isEmpty ? historyLabels[index][event.added ? 4 : 3] : modifiedLabels[index],String(event.number,radix:16),event.path,event.keys.joined(separator:", ")].joined(separator:"\t")
+            }
+            if panel.runModal() == .OK, let url = panel.url {
+                do { try (["IOViewExplorer · "+m.plane]+log).joined(separator:"\n").write(to:url,atomically:true,encoding:.utf8) }
+                catch { NSApp.presentError(error) }
+            }
+        case 37:
+            guard !m.busy else { NSSound.beep(); return }
+            let alert = NSAlert()
+            alert.messageText = historyLabels[index][1]+" · "+m.plane+"?"
+            alert.addButton(withTitle:"OK")
+            alert.addButton(withTitle:"Esc").keyEquivalent = "\u{1b}"
+            if alert.runModal() == .alertFirstButtonReturn { m.displayHistory(clear:true) }
+        case 39: saveSnapshot()
         case 31: m.load()
         case 33: openCapture()
         case 34: if !m.busy { switchSource(nil) }
         case 40...48: if !m.busy && m.available.indices.contains(tag-40) { m.plane = m.available[tag-40] }
         case 100...: if bookmarks.indices.contains(tag-100) { m.navigate(bookmarks[tag-100]) }
         default: break
+        }
+    }
+}
+
+extension Explorer {
+    func beginAudit() {
+        let m = model
+        guard !m.busy, m.archive == nil else { NSSound.beep(); return }
+        let w = auditLabels[index]
+        let options = [1,5,10,15,30,60]
+        let choice = NSPopUpButton(frame:NSMakeRect(0,0,240,26))
+        choice.addItems(withTitles:options.map { "\($0) min" })
+        choice.selectItem(at:1)
+        let dialog = NSAlert()
+        dialog.messageText = w[0]+" · "+m.plane
+        dialog.informativeText = w[2]+" · 1 Hz · TXT"
+        dialog.accessoryView = choice
+        dialog.addButton(withTitle:"OK")
+        dialog.addButton(withTitle:"Esc").keyEquivalent = "\u{1b}"
+        guard dialog.runModal() == .alertFirstButtonReturn else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "IOViewExplorer-"+m.plane+"-"+String(Int(Date().timeIntervalSince1970))+".txt"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        m.startAudit(url:url,seconds:options[choice.indexOfSelectedItem]*60)
+    }
+}
+extension Model {
+    func startAudit(url:URL,seconds:Int) {
+        guard !busy,archive == nil,audit == nil else { NSSound.beep(); return }
+        auditURL = url
+        showRemoved = true
+        audit = AuditLog(plane:plane,start:Date(),duration:seconds)
+        remaining = seconds
+        explorer.configureTimer()
+        let timer = Timer(timeInterval:1,repeats:true) { [weak self] _ in
+            guard let self,let a = self.audit else { return }
+            self.remaining = max(0,a.duration-Int(Date().timeIntervalSince(a.start)))
+            if self.remaining == 0 { self.stopAudit() }
+            else { self.load() }
+        }
+        auditTimer = timer
+        RunLoop.main.add(timer,forMode:.common)
+        load()
+    }
+    func stopAudit() {
+        guard audit != nil else { return }
+        auditTimer?.invalidate()
+        auditTimer = nil
+        remaining = 0
+        if !busy { load() }
+    }
+    func auditSample(_ tree:Entry?) {
+        guard audit != nil else { return }
+        if let tree { audit?.sample(tree.all,at:Date()) }
+        else { audit?.failures += 1 }
+        guard remaining == 0,let a = audit,let url = auditURL else { return }
+        let report = a.report(end:Date(),labels:auditLabels[language])
+        audit = nil
+        auditURL = nil
+        explorer.configureTimer()
+        do {
+            try report.write(to:url,atomically:true,encoding:.utf8)
+            #if !AUDIT_TEST
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            #endif
+        } catch {
+            NSApp.presentError(error)
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = url.lastPathComponent
+            if panel.runModal() == .OK,let retry = panel.url {
+                do { try report.write(to:retry,atomically:true,encoding:.utf8) }
+                catch { NSApp.presentError(error) }
+            }
+        }
+    }
+}
+
+extension Explorer {
+    func saveSnapshot() {
+        guard !model.busy,model.audit == nil, model.archive == nil else { NSSound.beep();return }
+        let dialog = NSSavePanel()
+        dialog.nameFieldStringValue = "IOViewExplorer-"+String(Int(Date().timeIntervalSince1970))+".ioreg"
+        dialog.message = ["Includes hardware identifiers.","Incluye identificadores de hardware.","Contient des identifiants matériels.","Include identificatori hardware.","Enthält Hardwarekennungen.","Inclui identificadores de hardware."][index]
+        guard dialog.runModal() == .OK,let url = dialog.url else { return }
+        model.busy = true
+        DispatchQueue.global(qos:.userInitiated).async {
+            let result = Result { try SavedStore.capture().write(to:url,options:.atomic) }
+            DispatchQueue.main.async {
+                self.model.busy = false
+                if case .failure(let error) = result { NSApp.presentError(error) }
+                else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            }
         }
     }
 }

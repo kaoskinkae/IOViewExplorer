@@ -67,6 +67,9 @@
 		<dict>
 			<key>children</key>
 			<array>
+				<string>000000000000000000000192</string>
+				<string>000000000000000000000191</string>
+				<string>000000000000000000000190</string>
 				<string>000000000000000000000064</string>
 				<string>000000000000000000000065</string>
 				<string>000000000000000000000066</string>
@@ -127,6 +130,9 @@
 				<string>0000000000000000000000CF</string>
 				<string>0000000000000000000000D0</string>
 				<string>0000000000000000000000D1</string>
+				<string>0000000000000000000001F4</string>
+				<string>0000000000000000000001F5</string>
+				<string>0000000000000000000001F6</string>
 			</array>
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
@@ -482,6 +488,60 @@
 		<dict>
 			<key>fileRef</key>
 			<string>00000000000000000000006F</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>000000000000000000000190</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>Sources/History.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>000000000000000000000191</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>Sources/Snapshot.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>000000000000000000000192</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>Sources/Updates.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>0000000000000000000001F4</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000190</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>0000000000000000000001F5</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000191</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>0000000000000000000001F6</key>
+		<dict>
+			<key>fileRef</key>
+			<string>000000000000000000000192</string>
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>

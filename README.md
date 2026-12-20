@@ -2,17 +2,27 @@
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 0.4 BETA
+# IOViewExplorer 0.5 BETA
+
+[Hackintosh community · Help test USB tracking](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
 Explore the live macOS I/O Registry and inspect saved `.ioreg` snapshots in a read-only viewer.
 
-[![Download BETA for Intel](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.4-beta/IOViewExplorer-0.4-BETA-Intel.zip)
+[![Download BETA for Intel](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Intel.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.4-beta/IOViewExplorer-0.4-BETA-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 **SwiftUI + IOKit** · macOS Tahoe 26+ · Intel x86_64 · English, Spanish, French, German, Italian and Portuguese
 
 ## Inside the explorer
+
+## What changed in 0.5
+
+🔴 Removed entries retain their branch and last properties. 🟢 New entries appear in green. 🟠 Changed properties are highlighted for one refresh. Unchanged entries return to their normal color.
+
+**Registry → Timed audit** samples the selected plane about once a second for 1 to 60 minutes. Choose a TXT destination before starting. The report lists removals, UTC detection times and observed durations. Export the general history separately for additions and property changes. Brief events between samples can be missed.
+
+**File → Save snapshot** (⌘S) exports live planes. Snapshots can contain private identifiers. Optional daily GitHub checks include betas. Installation is manual.
 
 ![USB controller selected in the IOService tree](Screenshots/Explorer.png)
 
@@ -37,7 +47,7 @@ Choose a registry plane, search for a device with ⌘F and select a row to inspe
 
 ## Tested on macOS Tahoe 26.7.4
 
-The Intel test Mac completed live registry reads, opening a seven-plane snapshot and switching back to live data without errors in the final checks. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. This beta cannot save snapshots and has not been tested with every archive format or on Apple Silicon.
+The Intel test Mac completed live registry reads, opening a seven-plane snapshot and switching back to live data without errors in the final checks. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. Snapshot saving is experimental. Compatibility with Apple’s reader and Apple Silicon remains unverified.
 
 ## Build and modify
 
@@ -51,7 +61,7 @@ open IOViewExplorer.app
 The build script compiles for the current Mac and signs locally. To run the registry checks, use the commands below. Optionally pass a local snapshot path to the test executable.
 
 ```sh
-swiftc Sources/Registry.swift Sources/Archive.swift Tests/main.swift -o registry-tests
+swiftc Sources/History.swift Sources/Snapshot.swift Sources/Registry.swift Sources/Archive.swift Tests/main.swift -o registry-tests
 ./registry-tests
 ```
 

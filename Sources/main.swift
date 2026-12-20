@@ -42,6 +42,8 @@ class Explorer: NSObject {
     let window = NSWindow(contentRect:NSMakeRect(0,0,950,630),styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
     let model = Model()
     var automatic: Timer?
+    var updatesTimer:Timer?
+    var checking = false
     var bookmarks = UserDefaults.standard.stringArray(forKey:"paths") ?? []
     var settingsWindow:NSWindow?
     var aboutWindow: NSWindow?
@@ -143,10 +145,15 @@ class Explorer: NSObject {
 }
 let explorer = Explorer()
 explorer.setup()
+#if !SMOKE && !AUDIT_TEST
+explorer.setupUpdates()
+#endif
 if let path = UserDefaults.standard.string(forKey:"initialPath"), !path.isEmpty {
     explorer.model.pendingPath = String(path.dropFirst(explorer.model.plane.count+1))
 }
+#if !SMOKE && !AUDIT_TEST
 explorer.configureTimer()
+#endif
 explorer.showWindow()
 #if SMOKE
 func capture(_ window: NSWindow, _ file: String) {
@@ -220,6 +227,20 @@ DispatchQueue.main.asyncAfter(deadline:.now()+2) {
                 exit(0)
             }
         }
+    }
+}
+#endif
+#if AUDIT_TEST
+DispatchQueue.main.asyncAfter(deadline:.now()+4) {
+    let m = explorer.model
+    precondition(!m.busy && !m.entries.isEmpty)
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".txt")
+    m.startAudit(url:url,seconds:5)
+    DispatchQueue.main.asyncAfter(deadline:.now()+9) {
+        guard let report = try? String(contentsOf:url,encoding:.utf8) else { exit(6) }
+        print(report.split(separator:"\n").prefix(3))
+        try? FileManager.default.removeItem(at:url)
+        exit(0)
     }
 }
 #endif

@@ -109,7 +109,7 @@ extension Explorer {
     func configureTimer() {
         automatic?.invalidate()
         automatic = nil
-        if model.auto && model.archive == nil {
+        if model.auto && model.archive == nil && model.audit == nil {
             automatic = Timer.scheduledTimer(withTimeInterval:Double(max(2,model.seconds)),repeats:true) { [weak self] _ in
                 self?.model.load()
             }
