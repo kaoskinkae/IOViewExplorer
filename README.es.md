@@ -1,5 +1,7 @@
 ![IOViewExplorer 1.0 de kaoskinkae](Screenshots/Header.png)
 
+<p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
+
 [English](README.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md)
 
 # IOViewExplorer 1.0
