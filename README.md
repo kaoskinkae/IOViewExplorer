@@ -2,9 +2,17 @@
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
-**🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
+[🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
 # IOViewExplorer 1.2
+
+See which devices macOS detects, check their properties and find out when a device disconnects.
+
+**macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
+
+[![Download 1.2 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)
+
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 ## Tree colors
 
@@ -15,55 +23,64 @@
 | 🟠 **Orange** | **Modified** | The entry is still present. Check the highlighted properties. |
 | ⚪ **Default** | **Active** | No change detected. Text follows the light or dark theme. |
 
+## Installation
+
+Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unzip the file and move the app to Applications.
+
+If you use version 1.0, install the new version manually. If you use version 1.1, choose **IOViewExplorer → Check for updates…**.
+
+Tested on Intel. Physical testing on Apple Silicon is pending. Apple has not notarized the app. macOS may block it.
+
+## Find a USB device
+
+Select `IOUSB`. Connect a device and look for a green entry on the left. Select it to see its properties on the right. When you disconnect it, the entry turns red if you show disconnected devices.
+
+![IOService](Screenshots/Explorer.png)
+
+## Which report do you need?
+
+### 1. Complete hardware report
+
+Finish any timed audit before you export a full report. If you opened a saved file, choose **File → Return to live registry**.
+
+Right-click a device in the live view and choose **Export hardware audit…**. The ZIP covers the entire Mac. It contains a summary, a registry snapshot and a list of PCI devices.
+
+### 2. PCI list only
+
+Choose **Export limited PCI report…**. You get two files, TXT and JSON, without serial numbers.
+
+### 3. Disconnect log
+
+Choose **Registry → Timed audit**. Select a duration from 1 to 60 minutes and choose where to save the TXT file. The TXT file lists only entries that disappeared. Use the history to see new entries and changes to properties.
+
+The app checks the selected view about once per second. It can miss short events. The TXT file shows when each removal was detected (UTC) and how long the entry was visible.
+
+> **Read the report before sharing it. The full ZIP may contain serial numbers and other private identifiers.**
+
 [![Watch the hardware audit tutorial](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
 [▶ Watch the hardware audit tutorial](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI
 
-From 1.1, choose **IOViewExplorer → Check for updates…**.
+[Help test USB devices](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
-Install 1.2 manually from 1.0. Sparkle offers daily checks and optional automatic downloads. The limited PCI export includes TXT and JSON without serial numbers, IORegistry snapshots or DSDT.
-
-**Xcode** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
-
-[Hackintosh community · Help test USB tracking](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
-
-Explore the live macOS I/O Registry and inspect saved `.ioreg` snapshots in a read-only viewer.
-
-[![Download 1.2 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)
-
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
-
-**SwiftUI + IOKit** · macOS Tahoe 26+ · Intel + Apple Silicon (Universal) · English, Spanish, French, German, Italian and Portuguese
-
-## Export a hardware audit · ZIP
-
-1. Open the **live registry**. If viewing a file, choose **File → Return to live registry**.
-2. Right-click any device and choose **Export hardware audit…**, also available under **File**. The report covers the whole Mac regardless of the selected branch. Finish any timed audit first.
-3. Choose a destination. Finder reveals the ZIP, named for the processor when available, such as Intel or Apple-M1-Pro-ARM64.
+## Files in the full report
 
 | File | Contents |
 |---|---|
 | Audit.txt | CPU, macOS version, PCI count and DSDT availability |
-| IOViewExplorer.ioreg | Live registry planes |
+| IOViewExplorer.ioreg | A copy of the device registry at the time of export |
 | pcidevices.txt, .json, .plist and .dsl | PCI inventory, inferred paths, properties and a reference SSDT |
 | DSDT.aml | Binary table when exposed by firmware |
-| DSDT.dsl and DSDT.dst | iASL disassembly and an identical text copy |
+| DSDT.dsl and DSDT.dst | iASL creates the DSL text file. The DST file contains the same text. |
 
 **Privacy.** The ZIP can contain serial numbers, UUIDs and other identifiers. Keep it private and share only redacted excerpts.
 
 Apple Silicon normally has no DSDT. Disassembly requires an existing iASL from MaciASL, Hackintool or Homebrew. PCI names depend on a local pci.ids database. Check inferred paths and existing methods before using PCI examples in an EFI. Exporting does not modify your system configuration.
 
-## Timed audit · TXT
-
-🔴 Removed entries retain their branch and last properties. 🟢 New entries appear in green. 🟠 Changed properties are highlighted for one refresh. Unchanged entries return to their normal color.
-
-**Registry → Timed audit** samples the selected plane about once a second for 1 to 60 minutes. Choose a TXT destination before starting. The report lists removals, UTC detection times and observed durations. Export the general history separately for additions and property changes. Brief events between samples can be missed.
-
 **File → Save snapshot** (⌘S) exports live planes. Snapshots can contain private identifiers.
 
-![USB controller selected in the IOService tree](Screenshots/Explorer.png)
 
-The USB controller in this example has ten immediate children. The left pane shows where it sits below the PCI bus. The right pane lists the selected entry's keys, types and values. Expand **device-properties** to inspect individual keys without copying the entire dictionary.
+The USB controller in the screenshot above has ten immediate children. The tree on the left shows the controller under the PCI bus. The right pane lists the selected entry's keys, types and values. Expand **device-properties** to inspect individual keys without copying the entire dictionary.
 
 ### Follow a device across the registry
 
@@ -76,15 +93,14 @@ The USB controller in this example has ten immediate children. The left pane sho
 
 In **Settings → View**, switch between tree and columns, choose a startup plane and bookmark, and decide whether branches open expanded. Search can include classes and paths. Refresh intervals range from 2 to 60 seconds. Opening a saved file pauses live updates. Enable dark mode or change the language under **General**.
 
-## Getting started
+## Open a saved snapshot
 
-Quit any earlier copy. Unzip the app, move it to Applications and launch it. The universal build is locally signed and has not been notarized by Apple. macOS may block it. You can also build from the source below.
 
-Choose a registry plane, search for a device with ⌘F and select a row to inspect its properties. Expand arrays and dictionaries or switch between text and hexadecimal values. Use File → Open (⌘O) to inspect a snapshot and File → Return to live registry to reconnect. Open Settings with ⌘, to change the language, appearance or startup view.
+Choose a registry view (called a plane), search for a device with ⌘F and select a row to inspect its properties. Expand arrays and dictionaries or switch between text and hexadecimal values. Use File → Open (⌘O) to inspect a snapshot and File → Return to live registry to reconnect. Open Settings with ⌘, to change the language, appearance or startup view.
 
 ## Tested on macOS Tahoe 26.7.4
 
-The Intel test Mac completed live registry reads, opening a seven-plane snapshot and switching back to live data without errors in the final checks. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. Snapshot saving is experimental. Compatibility with Apple’s reader and Apple Silicon remains unverified.
+On our Intel Mac, we read the registry, opened a snapshot with seven views and returned to live data. All three steps completed without errors. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. Snapshot saving is experimental. Compatibility with Apple’s reader and Apple Silicon remains unverified.
 
 ## Build and modify
 

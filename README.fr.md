@@ -2,9 +2,15 @@
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Créé par <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Aide à la programmation · <strong>Codex</strong></p>
 
-[English](README.md) · [Español](README.es.md)
+[🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
 # IOViewExplorer 1.2
+
+Découvrez les appareils détectés par macOS, consultez leurs propriétés et repérez les déconnexions.
+
+**macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
+
+**[Télécharger la 1.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip)
 
 ## Couleurs de l’arbre
 
@@ -15,24 +21,42 @@
 | 🟠 **Orange** | **Modifié** | L’entrée reste active. Vérifiez les propriétés surlignées. |
 | ⚪ **Normal** | **Actif** | Aucun changement détecté. La couleur dépend du thème. |
 
+## Installation
+
+Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version précédente, décompressez le fichier et placez l’application dans Applications.
+
+Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
+
+Les tests ont été réalisés sur Intel. Les essais sur Apple Silicon restent à faire. Apple n’a pas notarié l’application. macOS peut bloquer son ouverture.
+
+## Repérer un appareil USB
+
+Sélectionnez `IOUSB` et branchez un appareil. Cliquez sur la nouvelle entrée verte à gauche pour lire ses propriétés à droite. Si les objets terminés sont visibles, l’entrée devient rouge à la déconnexion.
+
+![IOService](Screenshots/Explorer.png)
+
+## Quel rapport choisir ?
+
+### 1. Rapport complet
+
+Dans le registre en direct, faites un clic droit sur un appareil et choisissez **Exporter l’audit…**. Le ZIP contient un résumé, un instantané du registre et la liste des périphériques PCI de tout le Mac.
+
+### 2. Liste PCI uniquement
+
+Choisissez **Exporter PCI sans numéros de série…** pour obtenir deux fichiers, TXT et JSON.
+
+### 3. Journal des déconnexions
+
+Dans **Registre → Audit minuté**, choisissez une durée de 1 à 60 minutes et un emplacement pour le fichier TXT. Le TXT ne contient que les entrées disparues. Consultez l’historique pour voir les ajouts et les modifications.
+
+> **Vérifiez les fichiers avant de les partager. Le ZIP complet peut contenir des numéros de série et des identifiants privés.**
+
 [![Voir le tutoriel d’audit matériel](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
 [▶ Voir le tutoriel d’audit matériel](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI
 
-Depuis la 1.1, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
+[Participer aux tests USB](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
-Depuis la 1.0, installez la 1.2 manuellement. Sparkle propose une vérification quotidienne et le téléchargement automatique facultatif. Export PCI en TXT et JSON sans numéros de série, capture ni DSDT.
-
-**Xcode** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
-
-[Hackintosh community · Help test USB tracking](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
-
-Clic droit sur un appareil du registre en direct → Exporter l’audit. Le ZIP couvre tout le Mac et peut contenir des identifiants privés. DSDT selon disponibilité. Audit minuté séparé en TXT.
-
-macOS 26+ · Universal · Intel tested · ARM64 untested · ad hoc signature · not notarized
-
-**[Télécharger la 1.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip)
-
-![IOService](Screenshots/Explorer.png)
+**Xcode 26** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
 
 © 2026 kaoskinkae
