@@ -1,3 +1,7 @@
+# 1.0 · Hardware audit
+
+Right-click a live entry to export a full hardware ZIP with an IORegistry snapshot, PCI reports and available ACPI tables. Separate timed TXT reports track removals. Universal binary, tested on Intel.
+
 # 0.5 BETA
 
 Per-plane history with retained removals, new and modified entries. Timed removal reports and general history export in TXT. Experimental live snapshot saving and optional daily GitHub release checks. [Help test USB changes](https://github.com/kaoskinkae/IOViewExplorer/issues/1).

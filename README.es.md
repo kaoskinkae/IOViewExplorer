@@ -1,16 +1,34 @@
-![IOViewExplorer BETA de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.0 de kaoskinkae](Screenshots/Header.png)
 
 [English](README.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md)
 
-# IOViewExplorer 0.5 BETA
+# IOViewExplorer 1.0
 
 [Comunidad Hackintosh · Participa en las pruebas USB](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
 Explora el registro de entrada y salida de macOS en tiempo real o abre una captura `.ioreg` para examinarla sin modificarla. Aplicación independiente de kaoskinkae, desarrollada en SwiftUI e IOKit.
 
-**[Descargar BETA para Intel · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Intel.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.0 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## Novedades de la 0.5
+## Exportar auditoría de hardware · ZIP
+
+1. Abre el registro **en vivo**. Si estás viendo un archivo, elige **Archivo → Volver al registro en vivo**.
+2. Haz clic derecho en cualquier dispositivo y elige **Exportar auditoría…**. También está en **Archivo**. Se exporta el equipo completo, aunque solo selecciones una rama. Espera a que termine cualquier auditoría temporizada.
+3. Elige dónde guardar el ZIP. Finder mostrará el resultado. El nombre identifica el procesador cuando está disponible, por ejemplo Intel o Apple-M1-Pro-ARM64.
+
+| Archivo | Contenido |
+|---|---|
+| Audit.txt | Procesador, versión de macOS, recuento PCI y disponibilidad de la DSDT |
+| IOViewExplorer.ioreg | Captura de los planos en vivo |
+| pcidevices.txt, .json, .plist y .dsl | Inventario PCI, rutas inferidas, propiedades y ejemplo SSDT |
+| DSDT.aml | Tabla binaria si el firmware la expone |
+| DSDT.dsl y DSDT.dst | Texto descompilado con iASL y copia del mismo texto |
+
+**Privacidad.** El ZIP puede incluir números de serie, UUID y otros datos del equipo. No lo publiques completo. Comparte únicamente fragmentos revisados.
+
+En Apple Silicon no se espera DSDT. La descompilación usa iASL de MaciASL, Hackintool o Homebrew si está instalado. Los nombres PCI dependen de la base local pci.ids. Los archivos PCI son referencias para revisar antes de modificar una EFI. La exportación no cambia la configuración.
+
+## Auditoría temporizada · TXT
 
 🔴 Las bajas conservan la rama y sus últimas propiedades. 🟢 Las altas se marcan al detectarlas. 🟠 Las claves modificadas se destacan durante una lectura. Las entradas sin cambios recuperan su color habitual.
 
@@ -31,11 +49,11 @@ Explora el registro de entrada y salida de macOS en tiempo real o abre una captu
 
 En el Mac Intel de prueba con Tahoe 26.7.4 observamos un cierre inesperado del original. Las comprobaciones finales de IOViewExplorer se completaron sin errores al leer el registro, abrir una captura de siete planos y volver al registro en vivo. Todos los identificadores estables que enumeró ioreg estaban presentes. Los resultados pueden variar según el equipo y el archivo.
 
-La beta incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
+La versión 1.0 incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
 
 ## Instalación y ajustes
 
-Requiere macOS 26 o posterior. El ZIP de la aplicación es para Intel. Tiene firma local y carece de notarización de Apple, por lo que macOS puede bloquear su apertura. Cierra la versión anterior, descomprime el ZIP y mueve IOViewExplorer a Aplicaciones.
+Requiere macOS 26 o posterior. Binario universal para Intel y Apple Silicon. Pruebas físicas realizadas solo en Intel. Tiene firma local y carece de notarización de Apple, por lo que macOS puede bloquear su apertura. Cierra la versión anterior, descomprime el ZIP y mueve IOViewExplorer a Aplicaciones.
 
 En **Ajustes** puedes elegir árbol o columnas, plano y marcador de inicio, ajustar la búsqueda y elegir intervalos de 2 a 60 segundos. En **General** encontrarás el idioma y el modo oscuro.
 

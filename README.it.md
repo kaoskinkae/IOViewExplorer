@@ -2,13 +2,15 @@
 
 [English](README.md) · [Español](README.es.md)
 
-# IOViewExplorer 0.5 BETA
+# IOViewExplorer 1.0
 
 [Hackintosh community · Help test USB tracking](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
-Esplora il registro di macOS e apri le istantanee .ioreg in sola lettura. Espandi i rami e filtra le proprietà. Versione Intel provata su Tahoe 26.7.4, firmata localmente e senza notarizzazione. Salvataggio sperimentale con ⌘S.
+Fai clic destro su un dispositivo nel registro in tempo reale e scegli Esporta audit. Lo ZIP riguarda tutto il Mac e può contenere identificatori privati. DSDT se disponibile. Audit a tempo separato in TXT.
 
-**[Scarica la BETA · Intel](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Intel.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Source.zip)
+macOS 26+ · Universal · Intel tested · ARM64 untested · ad hoc signature · not notarized
+
+**[Scarica la 1.0 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Source.zip)
 
 ![IOService](Screenshots/Explorer.png)
 

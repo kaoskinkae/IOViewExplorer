@@ -1,6 +1,13 @@
 import SwiftUI
 
 let planes = registryPlanes()
+let words = [
+["About","Search devices or classes","Property","Type","Value","Filter properties","Original reference","Independent development","Copy","No results"],
+["Acerca de","Buscar dispositivos o clases","Propiedad","Tipo","Valor","Filtrar propiedades","Programa original de referencia","Desarrollo independiente","Copiar","Sin resultados"],
+["À propos de","Rechercher un appareil ou une classe","Propriété","Type","Valeur","Filtrer les propriétés","Logiciel de référence","Développement indépendant","Copier","Aucun résultat"],
+["Informazioni su","Cerca dispositivi o classi","Proprietà","Tipo","Valore","Filtra proprietà","Programma di riferimento","Sviluppo indipendente","Copia","Nessun risultato"],
+["Über","Geräte oder Klassen suchen","Eigenschaft","Typ","Wert","Eigenschaften filtern","Originalprogramm","Unabhängige Entwicklung","Kopieren","Keine Ergebnisse"],
+["Sobre","Pesquisar dispositivos ou classes","Propriedade","Tipo","Valor","Filtrar propriedades","Programa de referência","Desenvolvimento independente","Copiar","Sem resultados"]]
 final class Model: ObservableObject {
     @Published var tab = 1
     @Published var sidebarEnabled = UserDefaults.standard.bool(forKey:"sidebarEnabled") {
@@ -335,6 +342,7 @@ struct Columns: View {
                                     if !row.children.isEmpty { Image(systemName:"chevron.right") }
                                 }.padding(5).background(path == row.id || path.hasPrefix(row.id+"/") ? Color.teal.opacity(0.23) : .clear,in:RoundedRectangle(cornerRadius:5))
                             }.buttonStyle(.plain)
+                            .contextMenu { AuditAction(m:m) }
                         }.frame(width:164).id(i)
                         Divider()
                     }
@@ -439,6 +447,7 @@ private struct TreeLine: View {
         }
         .background(active ? (row.statusColor != nil ? Color.primary.opacity(0.13) : Color.blue) : Color.primary.opacity(odd ? 0.046 : 0))
         .contentShape(Rectangle()).onTapGesture { m.select(row) }.help(row.path)
+        .contextMenu { AuditAction(m:m) }
     }
 }
 
@@ -448,5 +457,13 @@ extension Entry {
         if inserted { return .green }
         if !changed.isEmpty { return .orange }
         return nil
+    }
+}
+private struct AuditAction: View {
+    @ObservedObject var m:Model
+    var body: some View {
+        Button { explorer.exportHardware() } label: {
+            Label(exportLabels[m.language],systemImage:"archivebox")
+        }.disabled(m.archive != nil || m.busy || m.audit != nil)
     }
 }

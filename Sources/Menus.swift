@@ -1,3 +1,4 @@
+import UniformTypeIdentifiers
 import AppKit
 
 private let headings = [
@@ -53,6 +54,7 @@ extension Explorer {
         _ = add(1,1,"n")
         _ = add(1,33,"o",labels[index][0]+"…")
         if model.archive == nil { _ = add(1,39,"s",["Save snapshot…","Guardar captura…","Enregistrer la capture…","Salva istantanea…","Momentaufnahme sichern…","Salvar captura…"][index]) }
+        if model.archive == nil { _ = add(1,52,"",exportLabels[index]) }
         if model.archive != nil { _ = add(1,34,"",preferenceText[index][19]) }
         native(1,2,"performClose:","w")
         for (i,s,k) in [(3,"undo:","z"),(4,"redo:","Z"),(5,"cut:","x"),(6,"copy:","c"),(7,"paste:","v"),(8,"selectAll:","a")] {
@@ -106,6 +108,7 @@ extension Explorer {
             return
         }
         if m.audit != nil && ([1,26,33,34,35,37].contains(tag) || tag >= 40) { NSSound.beep(); return }
+        if tag == 52 { exportHardware(); return }
         if tag == 50 { checkRelease(manual:true); return }
         if tag == 51 {
             let pref = UserDefaults.standard
@@ -283,6 +286,37 @@ extension Explorer {
                 self.model.busy = false
                 if case .failure(let error) = result { NSApp.presentError(error) }
                 else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            }
+        }
+    }
+}
+
+let exportLabels = ["Export hardware audit…","Exportar auditoría…","Exporter l’audit…","Esporta audit…","Hardwarebericht exportieren…","Exportar auditoria…"]
+extension Explorer {
+    func exportHardware() {
+        guard !model.busy,model.audit == nil,model.archive == nil else { NSSound.beep();return }
+        let dialog = NSSavePanel()
+        dialog.title = exportLabels[index]
+        dialog.nameFieldStringValue = "IOViewExplorer-"+HardwareAudit.platform+"-"+String(Int(Date().timeIntervalSince1970))+".zip"
+        dialog.message = ["Full live registry and PCI. May contain private identifiers.","Registro en vivo completo, PCI y DSDT si está disponible. Puede contener números de serie y UUID.","Registre complet et PCI. Identifiants privés possibles.","Registro completo e PCI. Può contenere dati privati.","Gesamte Registrierung und PCI. Kann private Kennungen enthalten.","Registro completo e PCI. Pode conter identificadores privados."][index]
+        dialog.allowedContentTypes = [.zip]
+        guard dialog.runModal() == .OK,let url = dialog.url else { return }
+        model.busy = true
+        DispatchQueue.global(qos:.userInitiated).async {
+            let result = Result { try HardwareAudit.export(to:url) }
+            DispatchQueue.main.async {
+                self.model.busy = false
+                switch result {
+                case .failure(let error): NSApp.presentError(error)
+                case .success(let status):
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                    if !status.contains("DSDT.dsl") {
+                        let alert = NSAlert()
+                        alert.messageText = url.lastPathComponent
+                        alert.informativeText = status
+                        alert.runModal()
+                    }
+                }
             }
         }
     }

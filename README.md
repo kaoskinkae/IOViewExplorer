@@ -1,22 +1,38 @@
-![IOViewExplorer BETA by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.0 by kaoskinkae](Screenshots/Header.png)
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 0.5 BETA
+# IOViewExplorer 1.0
 
 [Hackintosh community · Help test USB tracking](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
 Explore the live macOS I/O Registry and inspect saved `.ioreg` snapshots in a read-only viewer.
 
-[![Download BETA for Intel](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Intel.zip)
+[![Download 1.0 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v0.5-beta/IOViewExplorer-0.5-BETA-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-**SwiftUI + IOKit** · macOS Tahoe 26+ · Intel x86_64 · English, Spanish, French, German, Italian and Portuguese
+**SwiftUI + IOKit** · macOS Tahoe 26+ · Intel + Apple Silicon (Universal) · English, Spanish, French, German, Italian and Portuguese
 
-## Inside the explorer
+## Export a hardware audit · ZIP
 
-## What changed in 0.5
+1. Open the **live registry**. If viewing a file, choose **File → Return to live registry**.
+2. Right-click any device and choose **Export hardware audit…**, also available under **File**. The report covers the whole Mac regardless of the selected branch. Finish any timed audit first.
+3. Choose a destination. Finder reveals the ZIP, named for the processor when available, such as Intel or Apple-M1-Pro-ARM64.
+
+| File | Contents |
+|---|---|
+| Audit.txt | CPU, macOS version, PCI count and DSDT availability |
+| IOViewExplorer.ioreg | Live registry planes |
+| pcidevices.txt, .json, .plist and .dsl | PCI inventory, inferred paths, properties and a reference SSDT |
+| DSDT.aml | Binary table when exposed by firmware |
+| DSDT.dsl and DSDT.dst | iASL disassembly and an identical text copy |
+
+**Privacy.** The ZIP can contain serial numbers, UUIDs and other identifiers. Keep it private and share only redacted excerpts.
+
+Apple Silicon normally has no DSDT. Disassembly requires an existing iASL from MaciASL, Hackintool or Homebrew. PCI names depend on a local pci.ids database. Check inferred paths and existing methods before using PCI examples in an EFI. Exporting does not modify your system configuration.
+
+## Timed audit · TXT
 
 🔴 Removed entries retain their branch and last properties. 🟢 New entries appear in green. 🟠 Changed properties are highlighted for one refresh. Unchanged entries return to their normal color.
 
@@ -41,7 +57,7 @@ In **Settings → View**, switch between tree and columns, choose a startup plan
 
 ## Getting started
 
-Quit any earlier copy. Unzip the app, move it to Applications and launch it. The Intel build is locally signed and has not been notarized by Apple. macOS may block it. You can also build from the source below.
+Quit any earlier copy. Unzip the app, move it to Applications and launch it. The universal build is locally signed and has not been notarized by Apple. macOS may block it. You can also build from the source below.
 
 Choose a registry plane, search for a device with ⌘F and select a row to inspect its properties. Expand arrays and dictionaries or switch between text and hexadecimal values. Use File → Open (⌘O) to inspect a snapshot and File → Return to live registry to reconnect. Open Settings with ⌘, to change the language, appearance or startup view.
 

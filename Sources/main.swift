@@ -38,6 +38,15 @@ let squareIcon = NSImage(size:NSSize(width:19,height:19),flipped:false) { rect i
 }
 squareIcon.isTemplate = false
 item.button?.toolTip = "IOViewExplorer"
+let languages = ["English","Español","Français","Italiano","Deutsch","Português"]
+let labels = [
+ ["Open","Language","Quit","Refresh","Reading…","Read error"],
+ ["Abrir","Idioma","Salir","Actualizar","Leyendo…","Error de lectura"],
+ ["Ouvrir","Langue","Quitter","Actualiser","Lecture…","Erreur de lecture"],
+ ["Apri","Lingua","Esci","Aggiorna","Lettura…","Errore di lettura"],
+ ["Öffnen","Sprache","Beenden","Aktualisieren","Laden…","Lesefehler"],
+ ["Abrir","Idioma","Sair","Atualizar","A ler…","Erro de leitura"]
+]
 class Explorer: NSObject {
     let window = NSWindow(contentRect:NSMakeRect(0,0,950,630),styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
     let model = Model()

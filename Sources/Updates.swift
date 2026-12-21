@@ -42,7 +42,7 @@ extension Explorer {
                 let texts = updateTitles[self.index]
                 let panel = NSAlert()
                 if (response as? HTTPURLResponse)?.statusCode == 200,let candidate,let rank = candidate.rank,
-                   let current = ReleaseInfo(tag_name:appVersion,prerelease:true,draft:false).rank {
+                   let current = ReleaseInfo(tag_name:appVersion,prerelease:false,draft:false).rank {
                     prefs.set(Date().timeIntervalSince1970,forKey:"lastReleaseCheck")
                     let newer = current.lexicographicallyPrecedes(rank)
                     if !manual && (!newer || !prefs.bool(forKey:"dailyUpdates")) { return }
