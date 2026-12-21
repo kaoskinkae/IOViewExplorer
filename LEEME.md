@@ -1,4 +1,6 @@
-# IOViewExplorer 1.4 · compilación 14
+# IOViewExplorer 1.4.1 · compilación 15
+
+Usa **Archivo → Recargar árbol (⌘R)** para recuperar las líneas de las ramas y actualizar el árbol. También se redibujan al restaurar o volver a abrir la ventana.
 
 Para macOS 26 o posterior. Compilación universal con firma local. Sin notarización. Para compilar usa `sh Tools/build.sh`. Para abrir el proyecto con Xcode 26 ejecuta primero `sh Tools/dependency.sh`.
 

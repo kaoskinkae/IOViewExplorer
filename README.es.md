@@ -1,16 +1,18 @@
-![IOViewExplorer 1.4 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.4.1 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4
+# IOViewExplorer 1.4.1
+
+Usa **Archivo → Recargar árbol (⌘R)** para recuperar las líneas de las ramas y actualizar el árbol. También se redibujan al restaurar o volver a abrir la ventana.
 
 Consulta qué dispositivos detecta macOS, revisa sus propiedades y averigua cuándo se desconectan.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Descargar 1.4 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.4.1 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 ![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
 
@@ -47,7 +49,7 @@ En Visualización puedes numerar el árbol o ver una lista global por ID de regi
 
 Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterior, descomprime el ZIP y mueve la aplicación a Aplicaciones.
 
-Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3, selecciona **IOViewExplorer → Buscar actualizaciones…**.
+Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
 Hemos probado la aplicación en Intel. Un usuario confirma que funciona en su Mac M1. Apple aún no ha notarizado la aplicación y macOS puede bloquear su apertura.
 

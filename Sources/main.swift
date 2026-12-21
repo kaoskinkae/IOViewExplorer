@@ -53,7 +53,17 @@ let labels = [
  ["Öffnen","Sprache","Beenden","Aktualisieren","Laden…","Lesefehler"],
  ["Abrir","Idioma","Sair","Atualizar","A ler…","Erro de leitura"]
 ]
-class Explorer: NSObject, NSWindowDelegate {
+class Explorer: NSObject, NSWindowDelegate, NSApplicationDelegate {
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showWindow()
+        return false
+    }
+
+    func windowDidDeminiaturize(_ notification: Notification) {
+        guard notification.object as? NSWindow === window else { return }
+        model.restoreTreeGuides()
+    }
+
     func windowWillClose(_ notification: Notification) {
         guard let closed = notification.object as? NSWindow else { return }
         if closed === settingsWindow { settingsWindow = nil }
@@ -103,6 +113,8 @@ class Explorer: NSObject, NSWindowDelegate {
     func setup() {
         appearance()
         if let n = UserDefaults.standard.object(forKey:"language") as? Int, labels.indices.contains(n) { index = n }
+        NSApp.delegate = self
+        window.delegate = self
         window.isReleasedWhenClosed = false
         titleSubscription = model.$plane.combineLatest(model.$selected)
             .map { plane, node in
@@ -128,7 +140,7 @@ class Explorer: NSObject, NSWindowDelegate {
             menu.addItem(withTitle:title,action:action,keyEquivalent:"").target = self
         }
         add(l[0]+" IOViewExplorer",#selector(showWindow))
-        add(l[3],#selector(refresh))
+        add(reloadTreeTitle,#selector(refresh))
         let sub = NSMenu()
         for (i,name) in languages.enumerated() {
             let option = sub.addItem(withTitle:name,action:#selector(change(_:)),keyEquivalent:"")
@@ -168,11 +180,18 @@ class Explorer: NSObject, NSWindowDelegate {
         rebuild()
     }
     @objc func showWindow() {
+        let reopening = !window.isVisible && !window.isMiniaturized
+        if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
+        if reopening { model.restoreTreeGuides() }
         NSApp.activate(ignoringOtherApps:true)
         if model.entries.isEmpty { model.load() }
     }
-    @objc func refresh() { showWindow(); model.load() }
+    func reloadTree() {
+        model.restoreTreeGuides()
+        if !model.busy { model.load() }
+    }
+    @objc func refresh() { showWindow(); reloadTree() }
 }
 let explorer = Explorer()
 explorer.setup()

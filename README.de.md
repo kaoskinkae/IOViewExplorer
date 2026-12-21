@@ -4,13 +4,15 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4
+# IOViewExplorer 1.4.1
+
+Mit **Baum neu laden (⌘R)** aktualisierst du den Baum und zeichnest die Linien neu. Beim Wiederherstellen oder erneuten Öffnen des Fensters werden sie automatisch neu gezeichnet.
 
 Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann die Verbindung getrennt wird.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.4 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip)
+**[1.4.1 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip)
 
 ![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
 
@@ -47,7 +49,7 @@ Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeit
 
 Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die alte Version, entpacke die Datei und verschiebe die App in den Ordner Programme.
 
-Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 **IOViewExplorer → Nach Updates suchen…**.
+Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 **IOViewExplorer → Nach Updates suchen…**.
 
 Die App wurde auf Intel getestet. Ein Nutzer bestätigt den Betrieb auf einem Mac mit M1. Apple hat die App nicht notarisiert. macOS kann den Start blockieren.
 

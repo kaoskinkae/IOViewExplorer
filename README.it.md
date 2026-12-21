@@ -4,13 +4,15 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4
+# IOViewExplorer 1.4.1
+
+Usa **Ricarica albero (⌘R)** per aggiornare la vista e ridisegnare le linee. Le linee vengono ridisegnate anche quando ripristini o riapri la finestra.
 
 Scopri quali dispositivi rileva macOS, consulta le proprietà e verifica quando si disconnettono.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Scarica la 1.4 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip)
+**[Scarica la 1.4.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip)
 
 ![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
 
@@ -47,7 +49,7 @@ L’albero numerato e l’elenco globale seguono gli ID del registro. Non indica
 
 Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedente, decomprimi il file e sposta l’app in Applicazioni.
 
-Se usi la versione 1.0, installa la nuova versione manualmente. Con la 1.1 / 1.2 / 1.3 scegli **IOViewExplorer → Cerca aggiornamenti…**.
+Se usi la versione 1.0, installa la nuova versione manualmente. Con la 1.1 / 1.2 / 1.3 / 1.4 scegli **IOViewExplorer → Cerca aggiornamenti…**.
 
 I test sono stati eseguiti su Intel. Un utente conferma il funzionamento su Mac M1. Apple non ha autenticato l’app e macOS potrebbe bloccarne l’apertura.
 

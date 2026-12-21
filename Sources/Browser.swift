@@ -203,6 +203,14 @@ final class Model: ObservableObject {
     }
     @Published var orderMode = UserDefaults.standard.integer(forKey:"registryOrder13")
     var ranks = [UInt64:Int]()
+    @Published private(set) var guideRevision: UInt64 = 0
+
+    func restoreTreeGuides() {
+        guard let root = entries.first else { return }
+        indexTree(root)
+        guideRevision &+= 1
+    }
+
     var treeLines: [String:[Bool]] = [:]
     func indexTree(_ root:Entry) {
         treeLines.removeAll(keepingCapacity:true)
@@ -477,7 +485,7 @@ private struct TreeRows: View {
         ScrollView {
             LazyVStack(alignment:.leading,spacing:0) {
                 ForEach(Array(rows.enumerated()),id:\.element.id) { index,row in
-                    TreeLine(m:m,row:row,odd:index%2 == 1,
+                    TreeLine(m:m,row:row,guideRevision:m.guideRevision,odd:index%2 == 1,
                              active:row.id == m.selected?.id, open:m.expanded.contains(row.id),
                              guides:m.query.isEmpty && !m.flatOrder ? m.treeLines[row.id] ?? [] : [],
                              sidebar:m.sidebarEnabled, counts:m.counts, stripes:m.stripes,
@@ -508,6 +516,7 @@ private struct TreeLine: View {
     // Observe the registry once in TreeRows, not once per visible device.
     let m:Model
     let row:Entry
+    let guideRevision: UInt64
     let odd, active, open:Bool
     let guides:[Bool]
     let sidebar, counts, stripes, flat, searching:Bool
@@ -561,6 +570,9 @@ private struct TreeLine: View {
                 }
                 c.stroke(path,with:.color((active ? Color.white : Color.secondary).opacity(0.66)),lineWidth:1.25)
             }
+            // Replace only the drawing surface. Rows and the scroll view keep their identity.
+            .id(guideRevision)
+            .allowsHitTesting(false)
         }
         .background(active ? (row.statusColor != nil ? Color.primary.opacity(0.13) : Color.blue) : Color.primary.opacity(stripes && odd ? 0.046 : 0))
         .contentShape(Rectangle()).onTapGesture { m.select(row) }.help(row.path)

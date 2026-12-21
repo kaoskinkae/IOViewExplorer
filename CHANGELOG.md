@@ -1,3 +1,9 @@
+## 1.4.1 (15)
+
+- Restore branch guides when the main window returns from the Dock or reopens after closing.
+- Move the refresh shortcut to File → Reload Tree (⌘R). Keep selection, expansion and scroll position for unchanged devices.
+- Add a recovery test for minimizing, reopening and reloading the tree. Run `bash Tests/Restore/run.sh` in a macOS desktop session.
+
 ## 1.4 (14)
 
 - Browse a compact tree with branch guides, a path selector and search navigation.

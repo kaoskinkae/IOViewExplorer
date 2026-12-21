@@ -25,6 +25,9 @@ let historyLabels = [
 "Mostrar objetos finalizados|Limpar histórico|Exportar histórico…|Finalizado|Adicionado"
 ].map { $0.components(separatedBy:"|") }
 extension Explorer {
+    var reloadTreeTitle: String {
+        ["Reload Tree","Recargar árbol","Recharger l’arborescence","Ricarica albero","Baum neu laden","Recarregar árvore"][index]
+    }
     func installMenus(options:NSMenu) {
         let bar = NSMenu()
         let titles = ["IOViewExplorer"] + headings[index].components(separatedBy:"|")
@@ -59,6 +62,7 @@ extension Explorer {
         native(0,0,"hide:","h")
         menus[0].addItem(withTitle:labels[index][2]+" IOViewExplorer",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         _ = add(1,1,"n")
+        _ = add(1,31,"r",reloadTreeTitle)
         _ = add(1,56,"",reportTerms[index][1]+"…")
         _ = add(1,33,"o",labels[index][0]+"…")
         if model.archive == nil { _ = add(1,39,"s",["Save snapshot…","Guardar captura…","Enregistrer la capture…","Salva istantanea…","Momentaufnahme sichern…","Salvar captura…"][index]) }
@@ -75,7 +79,6 @@ extension Explorer {
         menus[2].addItem(.separator())
         _ = add(2,9,"f")
         _ = add(2,24,"C")
-        _ = add(3,31,"r",labels[index][3])
         add(3,10,"",a[10]+" ("+String(model.seconds)+" s)").state = automatic == nil ? .off : .on
         if model.archive == nil {
             menus[3].addItem(.separator())
@@ -154,7 +157,7 @@ extension Explorer {
             let panel = NSAlert()
             panel.messageText = "IOViewExplorer"
             let a = actions[index].components(separatedBy:"|")
-            panel.informativeText = "⌘F   " + a[9] + "\n⌘R   " + labels[index][3] + "\n⌘D   " + a[20] + "\n⌘⇧C   " + a[24] + "\n⌘1–" + String(min(9,m.available.count)) + "   " + m.available.joined(separator:" · ")
+            panel.informativeText = "⌘F   " + a[9] + "\n⌘R   " + reloadTreeTitle + "\n⌘D   " + a[20] + "\n⌘⇧C   " + a[24] + "\n⌘1–" + String(min(9,m.available.count)) + "   " + m.available.joined(separator:" · ")
             panel.runModal()
             return
         }
@@ -221,7 +224,7 @@ extension Explorer {
             alert.addButton(withTitle:"Esc").keyEquivalent = "\u{1b}"
             if alert.runModal() == .alertFirstButtonReturn { m.displayHistory(clear:true) }
         case 39: saveSnapshot()
-        case 31: m.load()
+        case 31: reloadTree()
         case 33: openCapture()
         case 34: if !m.busy { switchSource(nil) }
         case 40...48: if !m.busy && m.available.indices.contains(tag-40) { m.plane = m.available[tag-40] }
