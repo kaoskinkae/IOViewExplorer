@@ -1,3 +1,7 @@
+## 1.2 (8)
+
+First signed upgrade offered to 1.1 users through Sparkle. Same app features as 1.1. A local Intel test with an isolated signing key and feed verified download, installation and relaunch. Apple Silicon testing is still pending. Install manually from 1.0.
+
 ## 1.1 (7)
 
 Install 1.1 manually from 1.0. Sparkle offers daily checks and optional automatic downloads. The limited PCI export includes TXT and JSON without serial numbers, IORegistry snapshots or DSDT. Hardware combinations may still identify a machine. Full audits can include sensitive identifiers. Tested on Intel. Apple Silicon and end-to-end installation remain unverified.

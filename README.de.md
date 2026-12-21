@@ -4,9 +4,11 @@
 
 [English](README.md) · [Español](README.es.md)
 
-# IOViewExplorer 1.1
+# IOViewExplorer 1.2
 
-Von 1.0 aus bitte 1.1 manuell installieren. Sparkle bietet tägliche Prüfungen und optionale automatische Downloads. PCI-Export als TXT und JSON ohne Seriennummern, Snapshots oder DSDT.
+Ab 1.1 wähle **IOViewExplorer → Nach Updates suchen…**.
+
+Von 1.0 aus bitte 1.2 manuell installieren. Sparkle bietet tägliche Prüfungen und optionale automatische Downloads. PCI-Export als TXT und JSON ohne Seriennummern, Snapshots oder DSDT.
 
 **Xcode** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
 
@@ -16,7 +18,7 @@ Im Live-Register mit der rechten Maustaste auf ein Gerät klicken und Hardwarebe
 
 macOS 26+ · Universal · Intel tested · ARM64 untested · ad hoc signature · not notarized
 
-**[1.1 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.1/IOViewExplorer-1.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.1/IOViewExplorer-1.1-Source.zip)
+**[1.2 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip)
 
 ![IOService](Screenshots/Explorer.png)
 
