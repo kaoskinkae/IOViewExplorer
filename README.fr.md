@@ -4,15 +4,31 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.3
+# IOViewExplorer 1.4
 
 Découvrez les appareils détectés par macOS, consultez leurs propriétés et repérez les déconnexions.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Télécharger la 1.3 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip)
+**[Télécharger la 1.4 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip)
 
-## Nouveautés 1.3
+![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+
+## Pourquoi j’ai créé IOViewExplorer
+
+IORegistryExplorer 3.0.2 (14) d’Apple a quitté inopinément sur mon ordinateur Intel sous macOS Tahoe 26.7.4. J’ai signalé le problème à Apple. Sans réponse, j’ai décidé de créer IOViewExplorer.
+
+Je voulais conserver l’arborescence et repérer les changements au débranchement d’un appareil.
+
+**[Proposer une amélioration](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=idea.md) · [Signaler un problème](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=bug.md)**
+
+Indiquez les versions de l’application et de macOS, le processeur et les étapes. Gardez les données personnelles et les copies du registre privées.
+
+## Nouveautés 1.4
+
+La barre compacte laisse plus de place aux appareils. Cliquez sur les flèches circulaires près de la version pour rechercher les mises à jour. Le bleu indique une recherche quotidienne et le gris une recherche manuelle.
+
+## Registre et audits
 
 Les propriétés restent visibles pendant l’actualisation. Comparez deux captures dans Fichier et consultez le rapport HTML privé. L’audit USB enregistre les connexions et déconnexions. Le ZIP protégé exclut les captures, les tables ACPI et les identifiants personnels. Vérifiez le contenu avant de le partager.
 
@@ -31,15 +47,14 @@ L’arbre numéroté et la liste globale suivent les identifiants du registre. I
 
 Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version précédente, décompressez le fichier et placez l’application dans Applications.
 
-Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
+Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2 / 1.3, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
 
-Les tests ont été réalisés sur Intel. Les essais sur Apple Silicon restent à faire. Apple n’a pas notarié l’application. macOS peut bloquer son ouverture.
+Les tests ont été réalisés sur Intel. Un utilisateur confirme que l’application fonctionne sur son Mac M1. Apple n’a pas notarié l’application. macOS peut bloquer son ouverture.
 
 ## Repérer un appareil USB
 
 Sélectionnez `IOUSB` et branchez un appareil. Cliquez sur la nouvelle entrée verte à gauche pour lire ses propriétés à droite. Si les objets terminés sont visibles, l’entrée devient rouge à la déconnexion.
 
-![IOService](Screenshots/Explorer.png)
 
 ## Quel rapport choisir ?
 

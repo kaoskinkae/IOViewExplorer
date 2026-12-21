@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 let planes = registryPlanes()
@@ -8,7 +9,43 @@ let words = [
 ["Informazioni su","Cerca dispositivi o classi","Proprietà","Tipo","Valore","Filtra proprietà","Programma di riferimento","Sviluppo indipendente","Copia","Nessun risultato"],
 ["Über","Geräte oder Klassen suchen","Eigenschaft","Typ","Wert","Eigenschaften filtern","Originalprogramm","Unabhängige Entwicklung","Kopieren","Keine Ergebnisse"],
 ["Sobre","Pesquisar dispositivos ou classes","Propriedade","Tipo","Valor","Filtrar propriedades","Programa de referência","Desenvolvimento independente","Copiar","Sem resultados"]]
+// Group changes from a single registry sample before invalidating AppKit layout.
+// The model's individual publishers remain synchronous for selection and audit logic.
+final class DisplayRefresh: ObservableObject {
+    let objectWillChange = ObservableObjectPublisher()
+    private var subscription: AnyCancellable?
+    private var pending = false
+    init(_ model: Model) {
+        subscription = model.objectWillChange.sink { [weak self] _ in
+            guard let self, !self.pending else { return }
+            self.pending = true
+            DispatchQueue.main.async { [weak self] in
+                self?.pending = false
+                self?.objectWillChange.send()
+            }
+        }
+    }
+}
+
+@propertyWrapper
+struct DisplayModel: DynamicProperty {
+    let wrappedValue: Model
+    @ObservedObject private var refresh: DisplayRefresh
+    init(wrappedValue: Model) {
+        self.wrappedValue = wrappedValue
+        self.refresh = wrappedValue.displayRefresh
+    }
+    var projectedValue: Bindings { Bindings(model:wrappedValue) }
+    @dynamicMemberLookup struct Bindings {
+        let model: Model
+        subscript<T>(dynamicMember key: ReferenceWritableKeyPath<Model,T>) -> Binding<T> {
+            Binding(get:{ model[keyPath:key] },set:{ model[keyPath:key] = $0 })
+        }
+    }
+}
+
 final class Model: ObservableObject {
+    lazy var displayRefresh = DisplayRefresh(self)
     @Published var tab = 1
     @Published var sidebarEnabled = UserDefaults.standard.bool(forKey:"sidebarEnabled") {
         didSet {
@@ -129,13 +166,13 @@ final class Model: ObservableObject {
                 let valid = Set(rows.map(\.id))
                 self.back.removeAll { !valid.contains($0) }
                 self.forward.removeAll { !valid.contains($0) }
-                self.expanded.formIntersection(valid)
+                if !self.expanded.isSubset(of:valid) { self.expanded.formIntersection(valid) }
                 self.busy = false
-                self.error = rows.isEmpty
+                if self.error { self.error = false }
                 if let root = rows.first {
                     self.indexTree(root)
                     if firstLoad { self.resetExpansion() }
-                    else if self.expandOnOpen { self.expanded.formUnion(rows.filter { $0.inserted }.map(\.id)) }
+                    else if self.expandOnOpen && rows.contains(where:{ $0.inserted }) { self.expanded.formUnion(rows.filter { $0.inserted }.map(\.id)) }
                     self.select(rows.first { $0.id == self.selected?.id } ?? root,record:false)
                     if let path = self.pendingPath { self.pendingPath = nil; self.navigate(path) }
                 } else { self.selected = nil; self.fields = [] }
@@ -154,7 +191,7 @@ final class Model: ObservableObject {
         selected = node
         if !sameEntry { fields = [] }
         if record { filter = "" }
-        error = false
+        if error { error = false }
         DispatchQueue.global(qos:.userInitiated).async {
             let result = properties(node.ref)
             DispatchQueue.main.async {
@@ -193,7 +230,7 @@ final class Model: ObservableObject {
     }
 }
 struct Browser: View {
-    @ObservedObject var m: Model
+    @DisplayModel var m: Model
     @FocusState private var searching: Bool
     @State private var key: String?
     @State private var openFields = Set<String>()
@@ -215,24 +252,39 @@ struct Browser: View {
     }
     var body: some View {
         VStack(spacing:0) {
-            HStack {
-                Image(nsImage:eel).foregroundStyle(.teal)
-                Text(m.archive?.name ?? "IOViewExplorer").font(.headline).lineLimit(1).truncationMode(.middle)
-                Button { explorer.preferences() } label: { Image(systemName:"gearshape") }
-                Button { m.go(true) } label: { Image(systemName:"chevron.left") }.disabled(m.back.isEmpty || m.busy)
-                Button { m.go(false) } label: { Image(systemName:"chevron.right") }.disabled(m.forward.isEmpty || m.busy)
-                Picker("",selection:$m.plane) {
-                    ForEach(m.available,id:\.self) { Text($0) }
-                }.labelsHidden().frame(width:165).disabled(m.busy || m.audit != nil)
+            HStack(spacing:5) {
+                Menu {
+                    Picker("",selection:$m.plane) {
+                        ForEach(m.available,id:\.self) { Text($0) }
+                    }.pickerStyle(.inline).labelsHidden()
+                } label: {
+                    Text(m.plane)
+                }.menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width:155,height:17)
+                    .overlay { compactSelector(m.plane).allowsHitTesting(false) }
+                    .disabled(m.busy || m.audit != nil)
                  .onChange(of:m.plane) { m.back = []; m.forward = []; m.query = ""; m.expanded = []; m.selected = nil; m.load() }
-                Spacer()
-                if !m.sidebarEnabled { searchBox.frame(minWidth:125,maxWidth:260) }
-                if m.busy && m.entries.isEmpty { ProgressView().controlSize(.small) }
-                if m.error { Text(labels[m.language][5]).foregroundStyle(.orange) }
-                Button(action:m.load) { Label(labels[m.language][3],systemImage:"arrow.clockwise") }.disabled(m.busy)
-                Button { explorer.about() } label: { Image(systemName:"info.circle") }
-            }.padding(12)
-            Divider()
+                Picker(preferenceText[m.language][21],selection:$m.columns) {
+                    Label(preferenceText[m.language][22],systemImage:"list.bullet").tag(false)
+                    Label(preferenceText[m.language][23],systemImage:"rectangle.split.3x1").tag(true)
+                }.labelsHidden().labelStyle(.iconOnly).pickerStyle(.segmented).frame(width:50)
+                    .disabled(m.numbered || !m.query.isEmpty)
+                if let name = m.archive?.name {
+                    Text(name).lineLimit(1).truncationMode(.middle).help(name)
+                }
+                Spacer(minLength:4)
+                searchBox.frame(width:220).help(m.w[1]).onSubmit { moveResult(1) }
+                Stepper(preferenceText[m.language][2],onIncrement:{ moveResult(-1) },onDecrement:{ moveResult(1) })
+                    .labelsHidden().disabled(m.query.isEmpty || m.busy)
+                if m.busy && m.entries.isEmpty { ProgressView().controlSize(.mini) }
+                if m.error { Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(.orange).help(labels[m.language][5]) }
+                Button { m.sidebarEnabled.toggle() } label: { Image(systemName:"sidebar.right") }.buttonStyle(.plain).frame(width:19,height:18).background(Color(nsColor:.textBackgroundColor),in:RoundedRectangle(cornerRadius:5)).help(sidebarTitles[m.language])
+                VersionCheckButton(language:m.language)
+                Text(verbatim:"v"+appVersion)
+                    .font(.system(size:11,weight:.medium)).monospacedDigit()
+                    .foregroundStyle(Color.primary.opacity(0.75)).fixedSize()
+                    .padding(.leading,3).help("IOViewExplorer "+appVersion)
+            }.controlSize(.small).font(.system(size:11)).padding(.horizontal,11).padding(.top,9).padding(.bottom,5)
+            .background(Color(nsColor:.windowBackgroundColor).overlay(Color.primary.opacity(0.075)))
             if !m.sidebarEnabled, let node = m.selected { heading(node); Divider() }
             if m.numbered {
                 Text(registrationTerms[m.language][3]).font(.caption).foregroundStyle(.secondary).padding(4)
@@ -251,12 +303,18 @@ struct Browser: View {
                 sidebar.frame(minWidth:280,idealWidth:m.sidebarEnabled ? 330 : 450,maxWidth:m.sidebarEnabled ? 395 : .infinity)
                 detail.frame(minWidth:420).layoutPriority(m.sidebarEnabled ? 1 : 0)
             }
-        }.frame(minWidth:800,minHeight:460).tint(.teal)
+        }.frame(minWidth:740,minHeight:460).tint(.teal)
     }
-    var searchBox: some View { TextField(m.w[1],text:$m.query).focused($searching).onChange(of:m.searchFocus) { searching = true }.textFieldStyle(.roundedBorder) }
+    private func moveResult(_ direction:Int) {
+        guard !m.query.isEmpty else { return }
+        let matches = m.visible
+        guard !matches.isEmpty else { return }
+        let index = matches.firstIndex { $0.id == m.selected?.id } ?? (direction > 0 ? -1 : 0)
+        m.select(matches[(index + direction + matches.count) % matches.count])
+    }
+    var searchBox: some View { TextField(preferenceText[m.language][2],text:$m.query).padding(.leading,19).overlay(alignment:.leading) { Image(systemName:"magnifyingglass").foregroundStyle(.secondary).padding(.leading,4) }.focused($searching).onChange(of:m.searchFocus) { searching = true }.textFieldStyle(.plain).frame(height:17).background(Color(nsColor:.textBackgroundColor),in:RoundedRectangle(cornerRadius:4)).overlay(RoundedRectangle(cornerRadius:4).stroke(Color.secondary.opacity(0.35)).allowsHitTesting(false)) }
     var sidebar: some View {
         VStack(spacing:0) {
-            if m.sidebarEnabled { searchBox.padding(10) }
             if m.columns && !m.numbered && m.query.isEmpty {
                 Columns(m:m)
             } else {
@@ -287,23 +345,61 @@ struct Browser: View {
             }
         }
     }
+    private func compactSelector(_ title:String) -> some View {
+        HStack(spacing:4) {
+            Text(title).foregroundStyle(.primary).font(.system(size:11)).lineLimit(1).truncationMode(.middle)
+            Spacer(minLength:0)
+            Image(systemName:"chevron.up.chevron.down").font(.system(size:8,weight:.bold))
+                .foregroundStyle(.white).frame(width:13,height:13)
+                .background(Color.blue,in:RoundedRectangle(cornerRadius:3))
+        }.padding(.leading,6).padding(.trailing,3).frame(height:17)
+            .background(Color(nsColor:.textBackgroundColor),in:RoundedRectangle(cornerRadius:4))
+            .overlay(RoundedRectangle(cornerRadius:4).stroke(Color.secondary.opacity(0.35)))
+            .contentShape(Rectangle())
+    }
     func heading(_ node:Entry) -> some View {
-                VStack(alignment:.leading,spacing:7) {
-                    // Reserve one status line so transient changes never move the table.
-                    ZStack(alignment:.leading) {
-                        Text(" ").hidden()
-                        if let date = node.removed {
-                            Label(historyLabels[m.language][3]+" · "+date.formatted(),systemImage:"minus.circle.fill").foregroundStyle(.red)
-                        } else if !node.changed.isEmpty {
-                            Label(modifiedLabels[m.language]+" · "+node.changed.sorted().joined(separator:", "),systemImage:"pencil.circle.fill")
-                                .foregroundStyle(.orange).help(node.changed.sorted().joined(separator:"\n"))
+        let info = node.classDetails
+        let inheritance = ["Inheritance","Herencia","Héritage","Ereditarietà","Vererbung","Herança"][m.language]
+        let bundle = ["Bundle ID","ID del paquete","ID du paquet","ID pacchetto","Bundle-ID","ID do pacote"][m.language]
+        return VStack(alignment:.leading,spacing:6) {
+            if m.showPath {
+                let pathTitle = "("+m.plane+")"+(node.depth == 0 ? "" : node.path)
+                Menu {
+                    ForEach(m.entries.filter { $0.id == node.id || node.id.hasPrefix($0.id+"/") }) { ancestor in
+                        Button(ancestor.depth == 0 ? "("+m.plane+")" : ancestor.name) {
+                            m.query = ""
+                            m.reveal(ancestor)
+                            m.select(ancestor)
                         }
-                    }.lineLimit(1).frame(height:20)
-                    Label(m.orderTitle(node)+node.name,systemImage:node.symbol).font(.title2.bold()).lineLimit(1)
-                    Text(node.kind + "   ·   0x" + String(node.number,radix:16)).font(.system(.body,design:.monospaced)).foregroundStyle(.secondary)
-                    if m.showPath { Text(node.path).lineLimit(2).truncationMode(.middle).font(.caption).help(node.path) }
-                }.textSelection(.enabled).padding(16).frame(maxWidth:.infinity,alignment:.leading)
-                .background(LinearGradient(colors:[.teal.opacity(0.16),.blue.opacity(0.04)],startPoint:.leading,endPoint:.trailing))
+                    }
+                } label: {
+                    Text(pathTitle)
+                }.menuStyle(.borderlessButton).menuIndicator(.hidden).frame(maxWidth:.infinity).frame(height:17)
+                    .overlay { compactSelector(pathTitle).allowsHitTesting(false) }.help(node.path)
+            }
+            HStack(spacing:8) {
+                Text(m.orderTitle(node)+node.name).font(.system(size:11,weight:.medium)).help(node.name+" · 0x"+String(node.number,radix:16))
+                Spacer(minLength:2)
+                if let date = node.removed {
+                    Text(historyLabels[m.language][3]+" · "+date.formatted()).foregroundStyle(.red)
+                } else if !node.changed.isEmpty {
+                    Text(modifiedLabels[m.language]+" (\(node.changed.count))").foregroundStyle(.orange)
+                        .help(node.changed.sorted().joined(separator:"\n"))
+                }
+            }.frame(height:16)
+            HStack {
+                Text(inheritance).fontWeight(.semibold).frame(width:96,alignment:.leading)
+                Text(info.chain).help(info.chain)
+                Spacer()
+            }
+            HStack {
+                Text(bundle).fontWeight(.semibold).frame(width:96,alignment:.leading)
+                Text(info.bundle == "__kernel__" ? "com.apple.kernel" : info.bundle).help(info.bundle)
+                Spacer()
+            }.padding(.top,13)
+        }.lineLimit(1).font(.system(size:11)).textSelection(.enabled)
+            .padding(.horizontal,10).padding(.vertical,5)
+            .background(Color(nsColor:.windowBackgroundColor).overlay(Color.primary.opacity(0.075)))
     }
     var detail: some View {
         VStack(alignment:.leading,spacing:0) {
@@ -312,7 +408,7 @@ struct Browser: View {
                 HStack {
                     TextField(m.w[5],text:$m.filter).textFieldStyle(.roundedBorder)
                     Text("\(filtered.count)").monospacedDigit()
-                }.padding(10)
+                }.controlSize(.small).padding(.horizontal,8).padding(.vertical,5)
                 Table(propertyRows,selection:$key) {
                     TableColumn(m.w[2]) { field in
                         HStack(spacing:4) {
@@ -338,7 +434,7 @@ struct Browser: View {
 }
 
 struct Columns: View {
-    @ObservedObject var m:Model
+    @DisplayModel var m:Model
     var body: some View {
         let path = m.selected?.id ?? ""
         let ancestors = m.entries.filter { !$0.children.isEmpty && (path == $0.id || path.hasPrefix($0.id+"/")) }
@@ -375,13 +471,17 @@ private let treeCommands = [
 ]
 
 private struct TreeRows: View {
-    @ObservedObject var m: Model
+    @DisplayModel var m: Model
     let rows: [Entry]
     var body: some View {
         ScrollView {
             LazyVStack(alignment:.leading,spacing:0) {
                 ForEach(Array(rows.enumerated()),id:\.element.id) { index,row in
-                    TreeLine(m:m,row:row,odd:index%2 == 1).id(row.id)
+                    TreeLine(m:m,row:row,odd:index%2 == 1,
+                             active:row.id == m.selected?.id, open:m.expanded.contains(row.id),
+                             guides:m.query.isEmpty && !m.flatOrder ? m.treeLines[row.id] ?? [] : [],
+                             sidebar:m.sidebarEnabled, counts:m.counts, stripes:m.stripes,
+                             flat:m.flatOrder, searching:!m.query.isEmpty, prefix:m.orderTitle(row)).id(row.id)
                 }
             }
         }
@@ -405,33 +505,34 @@ private struct TreeRows: View {
 }
 
 private struct TreeLine: View {
-    @ObservedObject var m:Model
+    // Observe the registry once in TreeRows, not once per visible device.
+    let m:Model
     let row:Entry
-    let odd:Bool
+    let odd, active, open:Bool
+    let guides:[Bool]
+    let sidebar, counts, stripes, flat, searching:Bool
+    let prefix:String
     var body: some View {
-        let active = row.id == m.selected?.id
-        let guides = m.query.isEmpty && !m.flatOrder ? m.treeLines[row.id] ?? [] : []
-        let branch = !m.flatOrder && !row.children.isEmpty
-        let open = m.expanded.contains(row.id)
-        let step:CGFloat = 11
-        let height:CGFloat = m.sidebarEnabled ? 26 : 18
+        let branch = !flat && !row.children.isEmpty
+        let step:CGFloat = 16
+        let height:CGFloat = sidebar ? 23 : 16
         HStack(spacing:3) {
-            if m.query.isEmpty && !m.flatOrder {
+            if !searching && !flat {
                 Button {
                     if !m.expanded.insert(row.id).inserted { m.expanded.remove(row.id) }
                 } label: {
                     Image(systemName:branch ? (open ? "chevron.down" : "chevron.right") : "circle.fill")
-                        .font(.system(size:branch ? 10 : 4,weight:.bold))
+                        .font(.system(size:branch ? 9 : 4,weight:.bold))
                         .opacity(branch ? 1 : 0.45).frame(width:15,height:height).contentShape(Rectangle())
                 }.buttonStyle(.plain).disabled(!branch)
             }
-            if m.sidebarEnabled { Image(systemName:row.symbol).frame(width:18) }
+            if sidebar { Image(systemName:row.symbol).frame(width:18) }
             if row.removed != nil { Image(systemName:"minus.circle.fill") }
             if !row.changed.isEmpty { Image(systemName:"pencil.circle.fill") }
             if row.inserted { Image(systemName:"plus.circle.fill") }
-            Text(m.orderTitle(row)+row.name).font(.system(size:m.sidebarEnabled ? 13 : 12)).lineLimit(1).truncationMode(.middle)
+            Text(prefix+row.name).font(.system(size:sidebar ? 13 : 11)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength:0)
-            if m.counts && branch {
+            if sidebar && counts && branch {
                 Text(String(row.children.count)).font(.caption2.monospacedDigit()).opacity(0.7)
             }
         }
@@ -453,15 +554,15 @@ private struct TreeLine: View {
                         path.addLine(to:CGPoint(x:x+step-(branch ? 5 : 1),y:size.height/2))
                     }
                 }
-                if branch && open && m.query.isEmpty {
+                if branch && open && !searching {
                     let x = 11.5+CGFloat(guides.count)*step
                     path.move(to:CGPoint(x:x,y:size.height/2+4))
                     path.addLine(to:CGPoint(x:x,y:size.height))
                 }
-                c.stroke(path,with:.color((active ? Color.white : Color.secondary).opacity(0.58)),lineWidth:1)
+                c.stroke(path,with:.color((active ? Color.white : Color.secondary).opacity(0.66)),lineWidth:1.25)
             }
         }
-        .background(active ? (row.statusColor != nil ? Color.primary.opacity(0.13) : Color.blue) : Color.primary.opacity(odd ? 0.046 : 0))
+        .background(active ? (row.statusColor != nil ? Color.primary.opacity(0.13) : Color.blue) : Color.primary.opacity(stripes && odd ? 0.046 : 0))
         .contentShape(Rectangle()).onTapGesture { m.select(row) }.help(row.path)
         .contextMenu { AuditAction(m:m) }
     }
@@ -476,7 +577,7 @@ extension Entry {
     }
 }
 private struct AuditAction: View {
-    @ObservedObject var m:Model
+    let m:Model
     var body: some View {
         Button { explorer.exportHardware(protected:true) } label: {
             Label(reportTerms[m.language][0]+"…",systemImage:"person.2.badge.checkmark")
@@ -516,5 +617,23 @@ extension Model {
             return n
         }
         return sort(root)
+    }
+}
+
+private struct VersionCheckButton: View {
+    let language: Int
+    @AppStorage("dailyUpdates") private var daily = false
+
+    var body: some View {
+        let mode = ["Manual","Manual","Manuel","Manuale","Manuell","Manual"]
+        let title = updateTitles[language][0]
+        let hint = title + " · " + (daily ? updateTitles[language][1] : mode[language])
+        Button { explorer.checkAppVersion() } label: {
+            Image(systemName:"arrow.triangle.2.circlepath")
+                .font(.system(size:12,weight:.medium))
+                .foregroundStyle(daily ? Color.blue : Color.secondary)
+                .frame(width:20,height:18).contentShape(Rectangle())
+        }.buttonStyle(.plain).help(hint).accessibilityLabel(Text(title))
+            .accessibilityValue(Text(daily ? updateTitles[language][1] : mode[language]))
     }
 }

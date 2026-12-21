@@ -50,6 +50,10 @@ extension Explorer {
             add(0,54,"",downloadTitles[index]).state = UserDefaults.standard.bool(forKey:"downloadUpdates") ? .on : .off
         }
         menus[0].addItem(withTitle:preferenceText[index][0]+"…",action:#selector(preferences),keyEquivalent:",").target = self
+        // The app menu already provides Settings with Command-comma.
+        for item in options.items where item.action == #selector(preferences) {
+            options.removeItem(item)
+        }
         menus[0].addItem(withTitle:options.title,action:nil,keyEquivalent:"").submenu = options
         menus[0].addItem(.separator())
         native(0,0,"hide:","h")
@@ -135,7 +139,7 @@ extension Explorer {
         if tag == 56 { compareFiles(); return }
         if tag == 57 { beginAudit(usb:true); return }
         if tag == 52 || tag == 53 { exportHardware(privateMode:tag == 53); return }
-        if tag == 50 { updateController.checkForUpdates(nil); return }
+        if tag == 50 { checkAppVersion(); return }
         if tag == 51 || tag == 54 {
             let pref = UserDefaults.standard
             let key = tag == 51 ? "dailyUpdates" : "downloadUpdates"

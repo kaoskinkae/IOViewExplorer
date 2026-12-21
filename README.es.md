@@ -1,18 +1,34 @@
-![IOViewExplorer 1.3 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.4 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.3
+# IOViewExplorer 1.4
 
 Consulta qué dispositivos detecta macOS, revisa sus propiedades y averigua cuándo se desconectan.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Descargar 1.3 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.4 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## Novedades 1.3
+![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+
+## Por qué creé IOViewExplorer
+
+IORegistryExplorer 3.0.2 (14) de Apple se cerró inesperadamente en mi equipo Intel con macOS Tahoe 26.7.4. Notifiqué el fallo a Apple. Al no recibir respuesta, decidí crear IOViewExplorer.
+
+Quería conservar el árbol familiar y ver qué cambiaba al desconectar un dispositivo. IOViewExplorer es una aplicación independiente de kaoskinkae escrita en Swift.
+
+**[Proponer una mejora](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=idea.md) · [Comunicar un error](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=bug.md)**
+
+Indica la versión de la app, macOS, el procesador y los pasos para reproducir el fallo. Evita publicar volcados completos o datos personales.
+
+## Novedades 1.4
+
+La barra compacta deja más espacio para los dispositivos. Pulsa las flechas circulares junto a la versión para buscar actualizaciones de la aplicación. El azul indica búsqueda diaria y el gris, manual.
+
+## Registro y auditorías
 
 El panel de propiedades se mantiene visible al actualizar. En Archivo puedes comparar dos capturas y guardar los cambios en un HTML privado. En Registro puedes iniciar una auditoría USB para registrar conexiones y desconexiones. El ZIP protegido excluye capturas, tablas ACPI e identificadores personales. Revisa los datos técnicos antes de compartirlos.
 
@@ -31,15 +47,14 @@ En Visualización puedes numerar el árbol o ver una lista global por ID de regi
 
 Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterior, descomprime el ZIP y mueve la aplicación a Aplicaciones.
 
-Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2, selecciona **IOViewExplorer → Buscar actualizaciones…**.
+Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Hemos probado la aplicación en Intel. Falta probarla en un Mac con Apple Silicon. Apple aún no ha notarizado la aplicación y macOS puede bloquear su apertura.
+Hemos probado la aplicación en Intel. Un usuario confirma que funciona en su Mac M1. Apple aún no ha notarizado la aplicación y macOS puede bloquear su apertura.
 
 ## Cómo localizar un dispositivo USB
 
 Selecciona `IOUSB` y conecta un dispositivo. Busca la entrada verde en el árbol de la izquierda. Selecciónala para ver sus propiedades a la derecha. Si tienes activada la opción de mostrar objetos finalizados, la entrada aparecerá en rojo cuando desconectes el dispositivo.
 
-![IOService](Screenshots/Explorer.png)
 
 ## ¿Qué informe necesitas?
 
@@ -95,7 +110,7 @@ En Apple Silicon no se espera DSDT. La descompilación usa iASL de MaciASL, Hack
 
 En el Mac Intel de prueba con Tahoe 26.7.4 observamos un cierre inesperado del original. Las comprobaciones finales de IOViewExplorer se completaron sin errores al leer el registro, abrir una captura de siete planos y volver al registro en vivo. Encontramos todos los identificadores estables que mostraba el comando `ioreg`. Los resultados pueden variar según el equipo y el archivo.
 
-La versión 1.3 incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
+IOViewExplorer incluye seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
 
 ## Ajustes y código fuente
 

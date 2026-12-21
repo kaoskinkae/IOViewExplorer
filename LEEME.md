@@ -1,4 +1,4 @@
-# IOViewExplorer 1.3 · versión local de prueba
+# IOViewExplorer 1.4 · compilación 14
 
 Para macOS 26 o posterior. Compilación universal con firma local. Sin notarización. Para compilar usa `sh Tools/build.sh`. Para abrir el proyecto con Xcode 26 ejecuta primero `sh Tools/dependency.sh`.
 

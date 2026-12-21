@@ -1,8 +1,13 @@
+import Combine
 import Sparkle
 import AppKit
 import SwiftUI
 
 let appVersion = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "DEV"
+let supportedCodes = ["en","es","fr","it","de","pt"]
+if let language = UserDefaults.standard.object(forKey:"language") as? Int, supportedCodes.indices.contains(language) {
+    UserDefaults.standard.register(defaults:["AppleLanguages":[supportedCodes[language]]])
+}
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -48,7 +53,12 @@ let labels = [
  ["Öffnen","Sprache","Beenden","Aktualisieren","Laden…","Lesefehler"],
  ["Abrir","Idioma","Sair","Atualizar","A ler…","Erro de leitura"]
 ]
-class Explorer: NSObject {
+class Explorer: NSObject, NSWindowDelegate {
+    func windowWillClose(_ notification: Notification) {
+        guard let closed = notification.object as? NSWindow else { return }
+        if closed === settingsWindow { settingsWindow = nil }
+        if closed === aboutWindow { aboutWindow = nil }
+    }
     let window = NSWindow(contentRect:NSMakeRect(0,0,950,630),styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
     let model = Model()
     var automatic: Timer?
@@ -63,6 +73,7 @@ class Explorer: NSObject {
             let panel = NSWindow(contentViewController:NSHostingController(rootView:About(m:model)))
             panel.styleMask = [.titled,.closable]
             panel.isReleasedWhenClosed = false
+            panel.delegate = self
             panel.center()
             aboutWindow = panel
         }
@@ -88,19 +99,28 @@ class Explorer: NSObject {
         appearance()
         rebuild()
     }
+    private var titleSubscription: AnyCancellable?
     func setup() {
         appearance()
         if let n = UserDefaults.standard.object(forKey:"language") as? Int, labels.indices.contains(n) { index = n }
         window.isReleasedWhenClosed = false
-        window.title = "IOViewExplorer"
-        window.contentView = NSHostingView(rootView:Browser(m:model))
+        titleSubscription = model.$plane.combineLatest(model.$selected)
+            .map { plane, node in
+                ["IOViewExplorer", plane, node?.name].compactMap { $0 }.joined(separator:" — ")
+            }
+            .removeDuplicates()
+            .sink { [weak self] title in self?.window.title = title }
+        let browser = NSHostingView(rootView:Browser(m:model))
+        browser.sizingOptions = []
+        window.contentMinSize = NSSize(width:740,height:460)
+        window.contentView = browser
         window.setContentSize(NSSize(width:1120,height:710))
         window.center()
         rebuild()
     }
     func rebuild() {
         model.language = index
-        settingsWindow?.title = preferenceText[index][0]+" · IOViewExplorer"
+        settingsWindow?.title = preferenceText[index][0]+" · IOViewExplorer "+appVersion
         aboutWindow?.title = words[index][0] + " IOViewExplorer"
         let l = labels[index]
         let menu = NSMenu()

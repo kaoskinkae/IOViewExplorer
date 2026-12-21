@@ -1,20 +1,36 @@
-![IOViewExplorer 1.3 by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.4 by kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.3
+# IOViewExplorer 1.4
 
 See which devices macOS detects, check their properties and find out when a device disconnects.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-[![Download 1.3 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)
+[![Download 1.4 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## What’s new 1.3
+![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+
+## Why I built IOViewExplorer
+
+Apple’s IORegistryExplorer 3.0.2 (14) closed unexpectedly on my Intel system running macOS Tahoe 26.7.4. I reported the crash to Apple. When I received no reply, I decided to build IOViewExplorer.
+
+I wanted to keep the familiar tree and see what changed when I unplugged a device. IOViewExplorer is an independent Swift app by kaoskinkae.
+
+**[Suggest an improvement](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=idea.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=bug.md)**
+
+Include the app version, macOS version, chip and steps to reproduce. Keep raw dumps and personal identifiers private.
+
+## What’s new in 1.4
+
+The compact toolbar leaves more room for devices. Use the circular arrows beside the version to check for app updates. Blue means daily checks are on. Grey means manual checks.
+
+## Registry and audit features
 
 The properties panel stays visible during refresh. Compare two snapshots in File to see changes in a private HTML report. In Registry, run a USB audit to log connections and removals. The protected community ZIP excludes raw snapshots, ACPI tables and personal identifiers. Review hardware details before sharing.
 
@@ -33,15 +49,14 @@ View can number the tree or show a global list by registry ID. This order does n
 
 Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unzip the file and move the app to Applications.
 
-If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2, choose **IOViewExplorer → Check for updates…**.
+If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3, choose **IOViewExplorer → Check for updates…**.
 
-Tested on Intel. Physical testing on Apple Silicon is pending. Apple has not notarized the app. macOS may block it.
+Tested on Intel. A community member reports success on an M1 Mac. Apple has not notarized the app. macOS may block it.
 
 ## Find a USB device
 
 Select `IOUSB`. Connect a device and look for a green entry on the left. Select it to see its properties on the right. When you disconnect it, the entry turns red if you show disconnected devices.
 
-![IOService](Screenshots/Explorer.png)
 
 ## Which report do you need?
 
@@ -106,7 +121,7 @@ Choose a registry view (called a plane), search for a device with ⌘F and selec
 
 ## Tested on macOS Tahoe 26.7.4
 
-On our Intel Mac, we read the registry, opened a snapshot with seven views and returned to live data. All three steps completed without errors. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. Snapshot saving is experimental. Compatibility with Apple’s reader and Apple Silicon remains unverified.
+On our Intel Mac, we read the registry, opened a snapshot with seven views and returned to live data. All three steps completed without errors. All stable IDs reported by ioreg across seven planes were present. Hardware and counts vary. Snapshot saving is experimental. Opening exported snapshots in Apple’s reader still needs verification.
 
 ## Build and modify
 

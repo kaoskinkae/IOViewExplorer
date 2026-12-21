@@ -1,3 +1,10 @@
+## 1.4 (14)
+
+- Browse a compact tree with branch guides, a path selector and search navigation.
+- Check for application updates beside the version number. Daily checks are optional.
+- Keep Settings separate from live registry refreshes. Fix a window layout crash reproduced while switching tabs on Tahoe.
+- Add a window regression test in Tests/Windows. Run it on a Mac with a desktop session using `bash Tests/Windows/run.sh`.
+
 ## 1.3 (10)
 
 - Keep properties visible during refresh.

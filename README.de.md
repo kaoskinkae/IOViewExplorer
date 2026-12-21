@@ -4,15 +4,31 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.3
+# IOViewExplorer 1.4
 
 Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann die Verbindung getrennt wird.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.3 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip)
+**[1.4 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4/IOViewExplorer-1.4-Source.zip)
 
-## Neu in 1.3
+![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+
+## Warum IOViewExplorer entstand
+
+Apples IORegistryExplorer 3.0.2 (14) stürzte auf meinem Intel-Rechner mit macOS Tahoe 26.7.4 ab. Ich meldete den Absturz an Apple. Als ich keine Antwort erhielt, entschied ich mich, IOViewExplorer zu entwickeln.
+
+Ich wollte die vertraute Baumansicht behalten und Änderungen beim Trennen eines Geräts sehen.
+
+**[Verbesserung vorschlagen](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=idea.md) · [Fehler melden](https://github.com/kaoskinkae/IOViewExplorer/issues/new?template=bug.md)**
+
+Bitte App-Version, macOS, Prozessor und Schritte angeben. Keine persönlichen Daten oder vollständigen Abbilder hochladen.
+
+## Neu in 1.4
+
+Die kompakte Symbolleiste lässt mehr Platz für Geräte. Die Kreispfeile neben der Version suchen nach App-Updates. Blau steht für tägliche Prüfungen, Grau für manuelle.
+
+## Registrierung und Prüfberichte
 
 Die Eigenschaften bleiben beim Aktualisieren sichtbar. Vergleiche zwei Aufnahmen im Menü Datei und öffne den privaten HTML-Bericht. Die USB-Prüfung protokolliert Verbindungen und Trennungen. Das geschützte ZIP enthält keine Aufnahmen, ACPI-Tabellen oder persönlichen Kennungen. Prüfe den Inhalt vor der Weitergabe.
 
@@ -31,15 +47,14 @@ Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeit
 
 Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die alte Version, entpacke die Datei und verschiebe die App in den Ordner Programme.
 
-Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 **IOViewExplorer → Nach Updates suchen…**.
+Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 **IOViewExplorer → Nach Updates suchen…**.
 
-Die App wurde auf Intel getestet. Tests auf Apple Silicon stehen noch aus. Apple hat die App nicht notarisiert. macOS kann den Start blockieren.
+Die App wurde auf Intel getestet. Ein Nutzer bestätigt den Betrieb auf einem Mac mit M1. Apple hat die App nicht notarisiert. macOS kann den Start blockieren.
 
 ## USB-Gerät finden
 
 Wähle `IOUSB` und schließe ein Gerät an. Klicke links auf den grünen Eintrag, um rechts die Eigenschaften zu sehen. Wenn beendete Objekte sichtbar sind, wird der Eintrag beim Trennen rot.
 
-![IOService](Screenshots/Explorer.png)
 
 ## Welcher Bericht passt?
 

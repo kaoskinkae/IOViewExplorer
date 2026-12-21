@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct About: View {
-    @ObservedObject var m: Model
+    @DisplayModel var m: Model
     @State private var swimming = false
     @State private var start = Date()
     let rights = ["All rights reserved.","Todos los derechos reservados.","Tous droits réservés.","Tutti i diritti riservati.","Alle Rechte vorbehalten.","Todos os direitos reservados."]

@@ -141,3 +141,19 @@ func properties(_ source: Source) -> [Field]? {
           let values = dict?.takeRetainedValue() as? [String:Any] else { return nil }
     return values.map { Field($0.key,$0.value) }.sorted { $0.id.localizedStandardCompare($1.id) == .orderedAscending }
 }
+
+extension Entry {
+    var classDetails: (chain:String, bundle:String) {
+        // A saved registry may come from a different kernel.
+        guard case .live = ref else { return (kind, "—") }
+        var names = [kind]
+        while names.count < 32, let current = names.last,
+              let value = IOObjectCopySuperclassForClass(current as CFString) {
+            let parent = value.takeRetainedValue() as String
+            guard !names.contains(parent) else { break }
+            names.append(parent)
+        }
+        let identifier = IOObjectCopyBundleIdentifierForClass(kind as CFString).map { $0.takeRetainedValue() as String }
+        return (names.joined(separator:" : "), identifier ?? "—")
+    }
+}

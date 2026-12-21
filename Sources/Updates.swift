@@ -10,6 +10,11 @@ import AppKit
 import Sparkle
 let downloadTitles = ["Download updates automatically","Descargar actualizaciones automáticamente","Télécharger automatiquement les mises à jour","Scarica automaticamente gli aggiornamenti","Updates automatisch laden","Baixar atualizações automaticamente"]
 extension Explorer {
+    func checkAppVersion() {
+        guard updatesStarted, updateController.updater.canCheckForUpdates else { return }
+        updateController.checkForUpdates(nil)
+    }
+
     func setupUpdates() {
         let prefs = UserDefaults.standard
         let daily = prefs.bool(forKey:"dailyUpdates")
