@@ -8,7 +8,7 @@
 
 [![Ver cómo exportar una auditoría de hardware](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
-[▶ Ver cómo exportar una auditoría de hardware](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:50 · MP4 · IOReg, DSDT (AML / DSL), PCI
+[▶ Ver cómo exportar una auditoría de hardware](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI
 
 Desde la 1.1, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 

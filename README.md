@@ -8,7 +8,7 @@
 
 [![Watch the hardware audit tutorial](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
-[▶ Watch the hardware audit tutorial](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:50 · MP4 · IOReg, DSDT (AML / DSL), PCI
+[▶ Watch the hardware audit tutorial](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI
 
 From 1.1, choose **IOViewExplorer → Check for updates…**.
 
