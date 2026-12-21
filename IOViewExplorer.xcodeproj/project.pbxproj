@@ -47,6 +47,7 @@
 				<string>00000000000000000000000A</string>
 				<string>00000000000000000000000B</string>
 				<string>00000000000000000000000C</string>
+				<string>11A000000000000000000001</string>
 			</array>
 			<key>buildRules</key>
 			<array/>
@@ -222,6 +223,24 @@
 				<string>IOViewExplorer</string>
 				<key>SWIFT_VERSION</key>
 				<string>5.0</string>
+				<key>FRAMEWORK_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>$(PROJECT_DIR)/Vendor</string>
+				</array>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>@executable_path/../Frameworks</string>
+				</array>
+				<key>OTHER_LDFLAGS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>-framework</string>
+					<string>Sparkle</string>
+				</array>
+				<key>ENABLE_USER_SCRIPT_SANDBOXING</key>
+				<string>NO</string>
 			</dict>
 			<key>isa</key>
 			<string>XCBuildConfiguration</string>
@@ -244,6 +263,24 @@
 				<string>IOViewExplorer</string>
 				<key>SWIFT_VERSION</key>
 				<string>5.0</string>
+				<key>FRAMEWORK_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>$(PROJECT_DIR)/Vendor</string>
+				</array>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>@executable_path/../Frameworks</string>
+				</array>
+				<key>OTHER_LDFLAGS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>-framework</string>
+					<string>Sparkle</string>
+				</array>
+				<key>ENABLE_USER_SCRIPT_SANDBOXING</key>
+				<string>NO</string>
 			</dict>
 			<key>isa</key>
 			<string>XCBuildConfiguration</string>
@@ -544,6 +581,25 @@
 			<string>000000000000000000000192</string>
 			<key>isa</key>
 			<string>PBXBuildFile</string>
+		</dict>
+		<key>11A000000000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXShellScriptBuildPhase</string>
+			<key>name</key>
+			<string>Embed Sparkle</string>
+			<key>buildActionMask</key>
+			<integer>2147483647</integer>
+			<key>files</key>
+			<array/>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<integer>0</integer>
+			<key>shellPath</key>
+			<string>/bin/sh</string>
+			<key>shellScript</key>
+			<string>set -eu
+ditto "$PROJECT_DIR/Vendor/Sparkle.framework" "$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"
+cp "$PROJECT_DIR/Icons/Sparkle-LICENSE.txt" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"</string>
 		</dict>
 	</dict>
 	<key>rootObject</key>

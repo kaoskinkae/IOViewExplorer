@@ -1,18 +1,22 @@
-![IOViewExplorer 1.0 by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.1 by kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.0
+# IOViewExplorer 1.1
+
+Install 1.1 manually from 1.0. Sparkle offers daily checks and optional automatic downloads. The limited PCI export includes TXT and JSON without serial numbers, IORegistry snapshots or DSDT.
+
+**Xcode** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
 
 [Hackintosh community · Help test USB tracking](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
 Explore the live macOS I/O Registry and inspect saved `.ioreg` snapshots in a read-only viewer.
 
-[![Download 1.0 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Universal.zip)
+[![Download 1.1 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.1/IOViewExplorer-1.1-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.1/IOViewExplorer-1.1-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 **SwiftUI + IOKit** · macOS Tahoe 26+ · Intel + Apple Silicon (Universal) · English, Spanish, French, German, Italian and Portuguese
 
@@ -40,7 +44,7 @@ Apple Silicon normally has no DSDT. Disassembly requires an existing iASL from M
 
 **Registry → Timed audit** samples the selected plane about once a second for 1 to 60 minutes. Choose a TXT destination before starting. The report lists removals, UTC detection times and observed durations. Export the general history separately for additions and property changes. Brief events between samples can be missed.
 
-**File → Save snapshot** (⌘S) exports live planes. Snapshots can contain private identifiers. Optional daily GitHub checks include betas. Installation is manual.
+**File → Save snapshot** (⌘S) exports live planes. Snapshots can contain private identifiers.
 
 ![USB controller selected in the IOService tree](Screenshots/Explorer.png)
 
@@ -69,14 +73,14 @@ The Intel test Mac completed live registry reads, opening a seven-plane snapshot
 
 ## Build and modify
 
-Open IOViewExplorer.xcodeproj in Xcode 26 or use the macOS 26 SDK and Command Line Tools from the source directory.
+Run `sh Tools/dependency.sh` before opening IOViewExplorer.xcodeproj in Xcode 26 or use the macOS 26 SDK and Command Line Tools from the source directory.
 
 ```sh
 sh Tools/build.sh
 open IOViewExplorer.app
 ```
 
-The build script compiles for the current Mac and signs locally. To run the registry checks, use the commands below. Optionally pass a local snapshot path to the test executable.
+The build script compiles for Intel and Apple Silicon and signs locally. To run the registry checks, use the commands below. Optionally pass a local snapshot path to the test executable.
 
 ```sh
 swiftc Sources/History.swift Sources/Snapshot.swift Sources/Registry.swift Sources/Archive.swift Tests/main.swift -o registry-tests

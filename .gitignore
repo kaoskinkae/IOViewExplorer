@@ -3,3 +3,7 @@
 xcuserdata/
 registry-tests
 DerivedData/
+
+Vendor/
+build/
+IOViewExplorer-*-Universal.zip

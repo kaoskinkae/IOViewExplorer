@@ -1,16 +1,20 @@
-![IOViewExplorer 1.0 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.1 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [English](README.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md)
 
-# IOViewExplorer 1.0
+# IOViewExplorer 1.1
+
+Desde la 1.0 instala la 1.1 manualmente. Sparkle permite buscar actualizaciones a diario y activar la descarga automática. La exportación PCI reducida incluye TXT y JSON sin números de serie, capturas ni DSDT.
+
+**Xcode** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
 
 [Comunidad Hackintosh · Participa en las pruebas USB](https://github.com/kaoskinkae/IOViewExplorer/issues/1)
 
 Explora el registro de entrada y salida de macOS en tiempo real o abre una captura `.ioreg` para examinarla sin modificarla. Aplicación independiente de kaoskinkae, desarrollada en SwiftUI e IOKit.
 
-**[Descargar 1.0 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.0/IOViewExplorer-1.0-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.1 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.1/IOViewExplorer-1.1-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.1/IOViewExplorer-1.1-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 ## Exportar auditoría de hardware · ZIP
 
@@ -36,7 +40,7 @@ En Apple Silicon no se espera DSDT. La descompilación usa iASL de MaciASL, Hack
 
 **Registro → Auditoría temporizada** permite elegir entre 1 y 60 minutos. Elige un destino para el TXT. Se intentará leer el plano activo cada segundo. El informe solo incluye bajas, hora UTC y tiempo observado. El historial general incluye también altas y cambios. Una conexión muy breve puede pasar inadvertida.
 
-**Archivo → Guardar captura** (⌘S) guarda los planos en vivo. Las capturas pueden contener identificadores privados. La consulta diaria opcional de GitHub incluye betas y la instalación es manual.
+**Archivo → Guardar captura** (⌘S) guarda los planos en vivo. Las capturas pueden contener identificadores privados.
 
 ![Controlador USB en el árbol de dispositivos y sus propiedades](Screenshots/Explorer.png)
 
@@ -51,7 +55,7 @@ En Apple Silicon no se espera DSDT. La descompilación usa iASL de MaciASL, Hack
 
 En el Mac Intel de prueba con Tahoe 26.7.4 observamos un cierre inesperado del original. Las comprobaciones finales de IOViewExplorer se completaron sin errores al leer el registro, abrir una captura de siete planos y volver al registro en vivo. Todos los identificadores estables que enumeró ioreg estaban presentes. Los resultados pueden variar según el equipo y el archivo.
 
-La versión 1.0 incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
+La versión 1.1 incorpora seis idiomas, una barra lateral opcional, ramas con contadores y un modo oscuro independiente. El guardado es experimental. Falta validar la apertura en la herramienta de Apple. [Comparación detallada en inglés](COMPARISON.md).
 
 ## Instalación y ajustes
 

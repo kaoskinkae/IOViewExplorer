@@ -462,6 +462,9 @@ extension Entry {
 private struct AuditAction: View {
     @ObservedObject var m:Model
     var body: some View {
+        Button { explorer.exportHardware(privateMode:true) } label: {
+            Label(privateLabels[m.language],systemImage:"lock.shield")
+        }.disabled(m.archive != nil || m.busy || m.audit != nil)
         Button { explorer.exportHardware() } label: {
             Label(exportLabels[m.language],systemImage:"archivebox")
         }.disabled(m.archive != nil || m.busy || m.audit != nil)

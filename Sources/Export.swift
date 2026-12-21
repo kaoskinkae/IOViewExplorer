@@ -68,8 +68,8 @@ enum HardwareAudit {
         }
         return names
     }
-    static func pci(_ folder:URL) throws -> Int {
-        let names = database()
+    static func pci(_ folder:URL, privateMode:Bool = false) throws -> Int {
+        let names = privateMode ? [:] : database()
         var records = [Map](), add = Map(), scopes = [String]()
         func visit(_ row:Entry,_ parent:String,_ slot:String,_ deviceNames:String,_ bundle:String) {
             var path = parent, location = slot, registry = deviceNames, driver = bundle
@@ -144,7 +144,11 @@ enum HardwareAudit {
         guard let root = readTree("IOService") else { throw Archive.Failure.invalid }
         visit(root,"PciRoot(0x0)","","","")
         records.sort { ($0["PCIDebug"] as! String) < ($1["PCIDebug"] as! String) }
-        let columns = ["PCIDebug","VendorID","DeviceID","SubVendorID","SubDeviceID","ASPM","VendorName","DeviceName","ClassName","SubClassName","IORegName","IORegIOName","DevicePath"]
+        let safeKeys = ["PCIDebug","VendorID","DeviceID","SubVendorID","SubDeviceID","ClassCode"]
+        if privateMode {
+            records = records.map { row in row.filter { safeKeys.contains($0.key) } }
+        }
+        let columns = privateMode ? safeKeys : ["PCIDebug","VendorID","DeviceID","SubVendorID","SubDeviceID","ASPM","VendorName","DeviceName","ClassName","SubClassName","IORegName","IORegIOName","DevicePath"]
         var txt = "DEBUG\tVID\tDID\tSVID\tSDID\t"+columns.dropFirst(5).joined(separator:"\t")+"\n"
         for record in records {
             txt += columns.map { key -> String in
@@ -155,6 +159,7 @@ enum HardwareAudit {
         func url(_ ext:String)->URL { folder.appendingPathComponent("pcidevices."+ext) }
         try txt.write(to:url("txt"),atomically:true,encoding:.utf8)
         try JSONSerialization.data(withJSONObject:records,options:[.prettyPrinted,.sortedKeys]).write(to:url("json"))
+        if privateMode { return records.count }
         try PropertyListSerialization.data(fromPropertyList:["DeviceProperties":["Add":add]],format:.xml,options:0).write(to:url("plist"))
         let dsl = "// Reference only. Check existing _DSM methods before use.\nDefinitionBlock (\"\", \"SSDT\", 2, \"IOVIEW\", \"PCIAUDIT\", 0)\n{\n"+scopes.joined(separator:"\n")+"\n}\n"
         try dsl.write(to:url("dsl"),atomically:true,encoding:.utf8)
@@ -162,30 +167,36 @@ enum HardwareAudit {
     }
 }
 extension HardwareAudit {
-    static func export(to destination:URL) throws -> String {
+    static func export(to destination:URL,privateMode:Bool = false) throws -> String {
         let fm = FileManager.default
         let base = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let folder = base.appendingPathComponent("IOViewExplorer-"+platform)
+        let folder = base.appendingPathComponent(privateMode ? "IOViewExplorer-PCI" : "IOViewExplorer-"+platform)
         try fm.createDirectory(at:folder,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
         defer { try? fm.removeItem(at:base) }
-        let snapshot = folder.appendingPathComponent("IOViewExplorer.ioreg")
-        try SavedStore.capture().write(to:snapshot)
-        let count = try pci(folder)
-        let status = try acpi(folder)
-        let report = """
-        IOViewExplorer · \(platform)
-        \(cpu) · \(ProcessInfo.processInfo.operatingSystemVersionString)
-        \(ISO8601DateFormatter().string(from:Date()))
-        PCI: \(count)
-        \(status)
-        PCI paths are inferred. Shadow IDs, when present, come from the registry name. ASPM reflects pci-aspm-default when reported.
-        PCI information is derived from IOService. Unknown values may be absent.
-        Review PCI paths and existing _DSM methods before using these reference files.
-        This archive may contain private hardware identifiers.
-        """
-        try report.write(to:folder.appendingPathComponent("Audit.txt"),atomically:true,encoding:.utf8)
+        let status:String
+        if privateMode {
+            _ = try pci(folder,privateMode:true)
+            status = "PCI"
+        } else {
+            let snapshot = folder.appendingPathComponent("IOViewExplorer.ioreg")
+            try SavedStore.capture().write(to:snapshot)
+            let count = try pci(folder)
+            status = try acpi(folder)
+            let report = """
+            IOViewExplorer · \(platform)
+            \(cpu) · \(ProcessInfo.processInfo.operatingSystemVersionString)
+            \(ISO8601DateFormatter().string(from:Date()))
+            PCI: \(count)
+            \(status)
+            PCI paths are inferred. Shadow IDs, when present, come from the registry name. ASPM reflects pci-aspm-default when reported.
+            PCI information is derived from IOService. Unknown values may be absent.
+            Review PCI paths and existing _DSM methods before using these reference files.
+            This archive may contain private hardware identifiers.
+            """
+            try report.write(to:folder.appendingPathComponent("Audit.txt"),atomically:true,encoding:.utf8)
+        }
         let zip = base.appendingPathComponent("Audit.zip")
-        guard try run("/usr/bin/ditto",["-c","-k","--keepParent",folder.path,zip.path],base) else { throw Archive.Failure.invalid }
+        guard try run("/usr/bin/ditto",["-c","-k","--norsrc","--keepParent",folder.path,zip.path],base) else { throw Archive.Failure.invalid }
         try Data(contentsOf:zip).write(to:destination,options:.atomic)
         return status
     }

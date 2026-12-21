@@ -1,3 +1,7 @@
+## 1.1 (7)
+
+Install 1.1 manually from 1.0. Sparkle offers daily checks and optional automatic downloads. The limited PCI export includes TXT and JSON without serial numbers, IORegistry snapshots or DSDT. Hardware combinations may still identify a machine. Full audits can include sensitive identifiers. Tested on Intel. Apple Silicon and end-to-end installation remain unverified.
+
 # 1.0 · Hardware audit
 
 Right-click a live entry to export a full hardware ZIP with an IORegistry snapshot, PCI reports and available ACPI tables. Separate timed TXT reports track removals. Universal binary, tested on Intel.

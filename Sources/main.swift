@@ -1,3 +1,4 @@
+import Sparkle
 import AppKit
 import SwiftUI
 
@@ -51,7 +52,8 @@ class Explorer: NSObject {
     let window = NSWindow(contentRect:NSMakeRect(0,0,950,630),styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
     let model = Model()
     var automatic: Timer?
-    var updatesTimer:Timer?
+    let updateController = SPUStandardUpdaterController(startingUpdater:false,updaterDelegate:nil,userDriverDelegate:nil)
+    var updatesStarted = false
     var checking = false
     var bookmarks = UserDefaults.standard.stringArray(forKey:"paths") ?? []
     var settingsWindow:NSWindow?
@@ -251,6 +253,15 @@ DispatchQueue.main.asyncAfter(deadline:.now()+4) {
         try? FileManager.default.removeItem(at:url)
         exit(0)
     }
+}
+#endif
+#if UPDATE_TEST
+DispatchQueue.main.asyncAfter(deadline:.now()+5) {
+    let updater = explorer.updateController.updater
+    precondition(updater.canCheckForUpdates && !explorer.model.entries.isEmpty)
+    precondition(NSApp.mainMenu?.item(at:1)?.submenu?.item(withTag:53) != nil)
+    print("Updater and PCI menu ready",explorer.model.entries.count)
+    exit(0)
 }
 #endif
 app.run()

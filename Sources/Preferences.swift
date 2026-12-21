@@ -124,6 +124,7 @@ extension Explorer {
             automatic = Timer.scheduledTimer(withTimeInterval:Double(max(2,model.seconds)),repeats:true) { [weak self] _ in
                 self?.model.load()
             }
+            automatic?.tolerance = min(1,Double(max(2,model.seconds))*0.1)
         }
         rebuild()
     }

@@ -46,6 +46,9 @@ extension Explorer {
         _ = add(0,30,"",words[index][0]+" IOViewExplorer")
         _ = add(0,50,"",updateTitles[index][0])
         add(0,51,"",updateTitles[index][1]).state = UserDefaults.standard.bool(forKey:"dailyUpdates") ? .on : .off
+        if UserDefaults.standard.bool(forKey:"dailyUpdates") {
+            add(0,54,"",downloadTitles[index]).state = UserDefaults.standard.bool(forKey:"downloadUpdates") ? .on : .off
+        }
         menus[0].addItem(withTitle:preferenceText[index][0]+"…",action:#selector(preferences),keyEquivalent:",").target = self
         menus[0].addItem(withTitle:options.title,action:nil,keyEquivalent:"").submenu = options
         menus[0].addItem(.separator())
@@ -54,7 +57,10 @@ extension Explorer {
         _ = add(1,1,"n")
         _ = add(1,33,"o",labels[index][0]+"…")
         if model.archive == nil { _ = add(1,39,"s",["Save snapshot…","Guardar captura…","Enregistrer la capture…","Salva istantanea…","Momentaufnahme sichern…","Salvar captura…"][index]) }
-        if model.archive == nil { _ = add(1,52,"",exportLabels[index]) }
+        if model.archive == nil {
+            _ = add(1,52,"",exportLabels[index])
+            _ = add(1,53,"",privateLabels[index])
+        }
         if model.archive != nil { _ = add(1,34,"",preferenceText[index][19]) }
         native(1,2,"performClose:","w")
         for (i,s,k) in [(3,"undo:","z"),(4,"redo:","Z"),(5,"cut:","x"),(6,"copy:","c"),(7,"paste:","v"),(8,"selectAll:","a")] {
@@ -108,11 +114,13 @@ extension Explorer {
             return
         }
         if m.audit != nil && ([1,26,33,34,35,37].contains(tag) || tag >= 40) { NSSound.beep(); return }
-        if tag == 52 { exportHardware(); return }
-        if tag == 50 { checkRelease(manual:true); return }
-        if tag == 51 {
+        if tag == 52 || tag == 53 { exportHardware(privateMode:tag == 53); return }
+        if tag == 50 { updateController.checkForUpdates(nil); return }
+        if tag == 51 || tag == 54 {
             let pref = UserDefaults.standard
-            pref.set(!pref.bool(forKey:"dailyUpdates"),forKey:"dailyUpdates")
+            let key = tag == 51 ? "dailyUpdates" : "downloadUpdates"
+            pref.set(!pref.bool(forKey:key),forKey:key)
+            if tag == 51 { pref.set(false,forKey:"downloadUpdates") }
             setupUpdates()
             rebuild()
             return
@@ -293,24 +301,24 @@ extension Explorer {
 
 let exportLabels = ["Export hardware audit…","Exportar auditoría…","Exporter l’audit…","Esporta audit…","Hardwarebericht exportieren…","Exportar auditoria…"]
 extension Explorer {
-    func exportHardware() {
+    func exportHardware(privateMode:Bool = false) {
         guard !model.busy,model.audit == nil,model.archive == nil else { NSSound.beep();return }
         let dialog = NSSavePanel()
-        dialog.title = exportLabels[index]
-        dialog.nameFieldStringValue = "IOViewExplorer-"+HardwareAudit.platform+"-"+String(Int(Date().timeIntervalSince1970))+".zip"
-        dialog.message = ["Full live registry and PCI. May contain private identifiers.","Registro en vivo completo, PCI y DSDT si está disponible. Puede contener números de serie y UUID.","Registre complet et PCI. Identifiants privés possibles.","Registro completo e PCI. Può contenere dati privati.","Gesamte Registrierung und PCI. Kann private Kennungen enthalten.","Registro completo e PCI. Pode conter identificadores privados."][index]
+        dialog.title = privateMode ? privateLabels[index] : exportLabels[index]
+        dialog.nameFieldStringValue = "IOViewExplorer-"+(privateMode ? "PCI" : HardwareAudit.platform)+"-"+String(Int(Date().timeIntervalSince1970))+".zip"
+        dialog.message = privateMode ? "PCI · TXT + JSON · Vendor ID, Device ID, Class Code, Subsystem IDs, Bus/Device/Function" : ["Full live registry and PCI. May contain private identifiers.","Registro en vivo completo, PCI y DSDT si está disponible. Puede contener números de serie y UUID.","Registre complet et PCI. Identifiants privés possibles.","Registro completo e PCI. Può contenere dati privati.","Gesamte Registrierung und PCI. Kann private Kennungen enthalten.","Registro completo e PCI. Pode conter identificadores privados."][index]
         dialog.allowedContentTypes = [.zip]
         guard dialog.runModal() == .OK,let url = dialog.url else { return }
         model.busy = true
         DispatchQueue.global(qos:.userInitiated).async {
-            let result = Result { try HardwareAudit.export(to:url) }
+            let result = Result { try HardwareAudit.export(to:url,privateMode:privateMode) }
             DispatchQueue.main.async {
                 self.model.busy = false
                 switch result {
                 case .failure(let error): NSApp.presentError(error)
                 case .success(let status):
                     NSWorkspace.shared.activateFileViewerSelecting([url])
-                    if !status.contains("DSDT.dsl") {
+                    if !privateMode && !status.contains("DSDT.dsl") {
                         let alert = NSAlert()
                         alert.messageText = url.lastPathComponent
                         alert.informativeText = status
@@ -321,3 +329,5 @@ extension Explorer {
         }
     }
 }
+
+let privateLabels = ["Export limited PCI report…","Exportar PCI sin números de serie…","Exporter PCI sans numéros de série…","Esporta PCI senza numeri di serie…","PCI ohne Seriennummern exportieren…","Exportar PCI sem números de série…"]
