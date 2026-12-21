@@ -6,6 +6,10 @@
 
 # IOViewExplorer 1.2
 
+[![Watch the hardware audit tutorial](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
+
+[▶ Watch the hardware audit tutorial](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:50 · MP4 · IOReg, DSDT (AML / DSL), PCI
+
 From 1.1, choose **IOViewExplorer → Check for updates…**.
 
 Install 1.2 manually from 1.0. Sparkle offers daily checks and optional automatic downloads. The limited PCI export includes TXT and JSON without serial numbers, IORegistry snapshots or DSDT.
