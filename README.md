@@ -6,6 +6,15 @@
 
 # IOViewExplorer 1.2
 
+## Tree colors
+
+| | State | What happened since the last refresh? |
+|---|---|---|
+| 🔴 **Red** | **Disconnected** | The entry disappeared. Its branch and last properties remain in history. |
+| 🟢 **Green** | **Added** | A new entry appeared in the registry. |
+| 🟠 **Orange** | **Modified** | The entry is still present. Check the highlighted properties. |
+| ⚪ **Default** | **Active** | No change detected. Text follows the light or dark theme. |
+
 [![Watch the hardware audit tutorial](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
 [▶ Watch the hardware audit tutorial](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI

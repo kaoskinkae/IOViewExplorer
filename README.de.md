@@ -6,6 +6,15 @@
 
 # IOViewExplorer 1.2
 
+## Farben im Baum
+
+| | Status | Seit der letzten Abfrage |
+|---|---|---|
+| 🔴 **Rot** | **Getrennt** | Der Zweig und seine letzten Eigenschaften bleiben im Verlauf. |
+| 🟢 **Grün** | **Neu** | Ein neuer Eintrag wurde erkannt. |
+| 🟠 **Orange** | **Geändert** | Der Eintrag ist aktiv. Prüfe die hervorgehobenen Eigenschaften. |
+| ⚪ **Standard** | **Aktiv** | Keine Änderung erkannt. Die Textfarbe folgt dem Design. |
+
 [![Video zur Hardwareprüfung ansehen](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
 [▶ Video zur Hardwareprüfung ansehen](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI

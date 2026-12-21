@@ -6,6 +6,15 @@
 
 # IOViewExplorer 1.2
 
+## Cores da árvore
+
+| | Estado | Desde a última leitura |
+|---|---|---|
+| 🔴 **Vermelho** | **Desconectado** | O histórico mantém o ramo e as últimas propriedades. |
+| 🟢 **Verde** | **Novo** | Foi detetada uma nova entrada. |
+| 🟠 **Laranja** | **Alterado** | A entrada continua ativa. Verifica as propriedades destacadas. |
+| ⚪ **Normal** | **Ativo** | Sem alterações detetadas. A cor acompanha o tema. |
+
 [![Ver o tutorial de auditoria de hardware](Screenshots/Auditoria-ES.jpg)](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4)
 
 [▶ Ver o tutorial de auditoria de hardware](https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/Screenshots/Auditoria-IOViewExplorer-ES.mp4) · Español (España) · 00:57 · MP4 · IOReg, DSDT (AML / DSL), PCI
