@@ -96,7 +96,7 @@ final class Model: ObservableObject {
         guard !busy, archive == nil else { return }
         if clear { histories[plane]?.clear() }
         guard let root = histories[plane]?.previous else { return }
-        let visibleRoot = showRemoved ? root : root.pruned()
+        let visibleRoot = ordered(showRemoved ? root : root.pruned())
         entries = visibleRoot.all
         indexTree(visibleRoot)
         select(entries.first { $0.id == selected?.id } ?? visibleRoot,record:false)
@@ -124,6 +124,7 @@ final class Model: ObservableObject {
                 self.auditSample(completed.previous.flatMap { rows.isEmpty ? nil : $0 })
                 if rows.isEmpty { self.busy = false; self.error = true; return }
                 let firstLoad = self.entries.isEmpty || self.selected == nil
+                let rows = self.ordered(rows[0]).all
                 self.entries = rows
                 let valid = Set(rows.map(\.id))
                 self.back.removeAll { !valid.contains($0) }
@@ -148,19 +149,23 @@ final class Model: ObservableObject {
         }
         let token = UUID()
         request = token
+        // Keep the previous values visible while refreshing the same registry object.
+        let sameEntry = selected?.id == node.id && selected?.number == node.number
         selected = node
-        fields = []
+        if !sameEntry { fields = [] }
         if record { filter = "" }
         error = false
         DispatchQueue.global(qos:.userInitiated).async {
             let result = properties(node.ref)
             DispatchQueue.main.async {
-                guard token == self.request else { return }
-                self.fields = result ?? []
+                guard token == self.request, self.selected?.id == node.id else { return }
+                if let result, result != self.fields { self.fields = result }
                 self.error = result == nil
             }
         }
     }
+    @Published var orderMode = UserDefaults.standard.integer(forKey:"registryOrder13")
+    var ranks = [UInt64:Int]()
     var treeLines: [String:[Bool]] = [:]
     func indexTree(_ root:Entry) {
         treeLines.removeAll(keepingCapacity:true)
@@ -173,6 +178,9 @@ final class Model: ObservableObject {
         visit(root,[])
     }
     var visible: [Entry] {
+        if flatOrder {
+            return entries.filter { query.isEmpty || matches($0.name,query) || (classes && matches($0.kind,query)) || (paths && matches($0.path,query)) }.sorted { $0.number < $1.number }
+        }
         if !query.isEmpty {
             return entries.filter { matches($0.name,query) || (classes && matches($0.kind,query)) || (paths && matches($0.path,query)) }
         }
@@ -219,13 +227,16 @@ struct Browser: View {
                  .onChange(of:m.plane) { m.back = []; m.forward = []; m.query = ""; m.expanded = []; m.selected = nil; m.load() }
                 Spacer()
                 if !m.sidebarEnabled { searchBox.frame(minWidth:125,maxWidth:260) }
-                if m.busy { ProgressView().controlSize(.small) }
+                if m.busy && m.entries.isEmpty { ProgressView().controlSize(.small) }
                 if m.error { Text(labels[m.language][5]).foregroundStyle(.orange) }
                 Button(action:m.load) { Label(labels[m.language][3],systemImage:"arrow.clockwise") }.disabled(m.busy)
                 Button { explorer.about() } label: { Image(systemName:"info.circle") }
             }.padding(12)
             Divider()
             if !m.sidebarEnabled, let node = m.selected { heading(node); Divider() }
+            if m.numbered {
+                Text(registrationTerms[m.language][3]).font(.caption).foregroundStyle(.secondary).padding(4)
+            }
             if let a = m.audit {
                 HStack {
                     Image(systemName:"timer")
@@ -246,7 +257,7 @@ struct Browser: View {
     var sidebar: some View {
         VStack(spacing:0) {
             if m.sidebarEnabled { searchBox.padding(10) }
-            if m.columns && m.query.isEmpty {
+            if m.columns && !m.numbered && m.query.isEmpty {
                 Columns(m:m)
             } else {
             let rows = m.visible
@@ -278,12 +289,17 @@ struct Browser: View {
     }
     func heading(_ node:Entry) -> some View {
                 VStack(alignment:.leading,spacing:7) {
-                    if let date = node.removed { Label(historyLabels[m.language][3]+" · "+date.formatted(),systemImage:"minus.circle.fill").foregroundStyle(.red) }
-                    if !node.changed.isEmpty {
-                        Label(modifiedLabels[m.language]+" · "+node.changed.sorted().joined(separator:", "),systemImage:"pencil.circle.fill")
-                            .foregroundStyle(.orange).lineLimit(1).help(node.changed.sorted().joined(separator:"\n"))
-                    }
-                    Label(node.name,systemImage:node.symbol).font(.title2.bold()).lineLimit(1)
+                    // Reserve one status line so transient changes never move the table.
+                    ZStack(alignment:.leading) {
+                        Text(" ").hidden()
+                        if let date = node.removed {
+                            Label(historyLabels[m.language][3]+" · "+date.formatted(),systemImage:"minus.circle.fill").foregroundStyle(.red)
+                        } else if !node.changed.isEmpty {
+                            Label(modifiedLabels[m.language]+" · "+node.changed.sorted().joined(separator:", "),systemImage:"pencil.circle.fill")
+                                .foregroundStyle(.orange).help(node.changed.sorted().joined(separator:"\n"))
+                        }
+                    }.lineLimit(1).frame(height:20)
+                    Label(m.orderTitle(node)+node.name,systemImage:node.symbol).font(.title2.bold()).lineLimit(1)
                     Text(node.kind + "   ·   0x" + String(node.number,radix:16)).font(.system(.body,design:.monospaced)).foregroundStyle(.secondary)
                     if m.showPath { Text(node.path).lineLimit(2).truncationMode(.middle).font(.caption).help(node.path) }
                 }.textSelection(.enabled).padding(16).frame(maxWidth:.infinity,alignment:.leading)
@@ -394,13 +410,13 @@ private struct TreeLine: View {
     let odd:Bool
     var body: some View {
         let active = row.id == m.selected?.id
-        let guides = m.query.isEmpty ? m.treeLines[row.id] ?? [] : []
-        let branch = !row.children.isEmpty
+        let guides = m.query.isEmpty && !m.flatOrder ? m.treeLines[row.id] ?? [] : []
+        let branch = !m.flatOrder && !row.children.isEmpty
         let open = m.expanded.contains(row.id)
         let step:CGFloat = 11
         let height:CGFloat = m.sidebarEnabled ? 26 : 18
         HStack(spacing:3) {
-            if m.query.isEmpty {
+            if m.query.isEmpty && !m.flatOrder {
                 Button {
                     if !m.expanded.insert(row.id).inserted { m.expanded.remove(row.id) }
                 } label: {
@@ -413,7 +429,7 @@ private struct TreeLine: View {
             if row.removed != nil { Image(systemName:"minus.circle.fill") }
             if !row.changed.isEmpty { Image(systemName:"pencil.circle.fill") }
             if row.inserted { Image(systemName:"plus.circle.fill") }
-            Text(row.name).font(.system(size:m.sidebarEnabled ? 13 : 12)).lineLimit(1).truncationMode(.middle)
+            Text(m.orderTitle(row)+row.name).font(.system(size:m.sidebarEnabled ? 13 : 12)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength:0)
             if m.counts && branch {
                 Text(String(row.children.count)).font(.caption2.monospacedDigit()).opacity(0.7)
@@ -462,11 +478,43 @@ extension Entry {
 private struct AuditAction: View {
     @ObservedObject var m:Model
     var body: some View {
+        Button { explorer.exportHardware(protected:true) } label: {
+            Label(reportTerms[m.language][0]+"…",systemImage:"person.2.badge.checkmark")
+        }.disabled(m.archive != nil || m.busy || m.audit != nil)
         Button { explorer.exportHardware(privateMode:true) } label: {
             Label(privateLabels[m.language],systemImage:"lock.shield")
         }.disabled(m.archive != nil || m.busy || m.audit != nil)
         Button { explorer.exportHardware() } label: {
             Label(exportLabels[m.language],systemImage:"archivebox")
         }.disabled(m.archive != nil || m.busy || m.audit != nil)
+    }
+}
+
+let registrationTerms = [
+"Registry order|Numbered tree|Global list|Registry ID order in this plane. Driver start times are unknown.",
+"Orden de registro|Árbol numerado|Lista global|Orden por ID en este plano. Se desconoce la hora de arranque de los controladores.",
+"Ordre du registre|Arbre numéroté|Liste globale|Ordre des ID du plan. Heure de démarrage des pilotes inconnue.",
+"Ordine di registrazione|Albero numerato|Elenco globale|Ordine degli ID del piano. Orario di avvio dei driver sconosciuto.",
+"Registrierungsreihenfolge|Nummerierter Baum|Gesamtliste|Nach ID dieser Ebene. Startzeiten der Treiber sind unbekannt.",
+"Ordem de registo|Árvore numerada|Lista global|Ordem dos IDs deste plano. Hora de arranque dos controladores desconhecida."
+].map{$0.components(separatedBy:"|")}
+
+extension Model {
+    var numbered:Bool { archive == nil && orderMode != 0 }
+    var flatOrder:Bool { numbered && orderMode == 2 }
+    func orderTitle(_ node:Entry)->String {
+        guard numbered,let rank=ranks[node.number] else { return "" }
+        return "#"+String(rank)+"  "
+    }
+    func ordered(_ root:Entry)->Entry {
+        guard numbered else { ranks=[:]; return root }
+        let ids=Set(root.all.map(\.number)).sorted()
+        ranks=Dictionary(uniqueKeysWithValues:ids.enumerated().map{($0.element,$0.offset+1)})
+        func sort(_ node:Entry)->Entry {
+            var n=node
+            n.children=node.children.sorted{$0.number<$1.number}.map(sort)
+            return n
+        }
+        return sort(root)
     }
 }

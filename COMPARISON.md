@@ -1,6 +1,6 @@
-# IOViewExplorer 1.2 vs. IORegistryExplorer 3.0.2 (14)
+# IOViewExplorer 1.3 vs. IORegistryExplorer 3.0.2 (14)
 
-| Feature | Apple IORegistryExplorer | IOViewExplorer 1.2 |
+| Feature | Apple IORegistryExplorer | IOViewExplorer 1.3 |
 |---|---|---|
 | Implementation | Original Apple utility | Independent SwiftUI and IOKit app |
 | macOS Tahoe 26.7.4 on the test Intel Mac | An unexpected exit was observed | Final live reads and snapshot tests completed without errors |

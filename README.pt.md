@@ -4,13 +4,19 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.2
+# IOViewExplorer 1.3
 
 Veja os dispositivos que o macOS deteta, consulte as propriedades e descubra quando se desligam.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Transferir a 1.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip)
+**[Transferir a 1.3 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip)
+
+## Novidades 1.3
+
+As propriedades permanecem visíveis durante a atualização. Compare duas capturas no menu Ficheiro e consulte o relatório HTML privado. A auditoria USB regista ligações e desconexões. O ZIP protegido exclui capturas, tabelas ACPI e identificadores pessoais. Reveja os dados antes de os partilhar.
+
+A árvore numerada e a lista global seguem os IDs do registo. Não indicam quando os controladores arrancaram.
 
 ## Cores da árvore
 
@@ -25,7 +31,7 @@ Veja os dispositivos que o macOS deteta, consulte as propriedades e descubra qua
 
 Descarregue o ZIP Universal para Intel ou Apple Silicon. Feche a versão anterior, descomprima o ficheiro e mova a aplicação para Aplicações.
 
-Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1, escolha **IOViewExplorer → Buscar atualizações…**.
+Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1 / 1.2, escolha **IOViewExplorer → Buscar atualizações…**.
 
 Os testes foram realizados em Intel. Falta testar em Apple Silicon. A Apple não autenticou a aplicação e o macOS pode bloquear a abertura.
 

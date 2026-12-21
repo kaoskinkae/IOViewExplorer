@@ -68,7 +68,7 @@ func readTree(_ plane: String) -> Entry? {
     return walk(root,"","",0)
 }
 
-struct Field: Identifiable {
+struct Field: Identifiable, Equatable {
     let id, type, value: String
     let name: String
     var children: [Field]?

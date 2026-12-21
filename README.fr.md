@@ -4,13 +4,19 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.2
+# IOViewExplorer 1.3
 
 Découvrez les appareils détectés par macOS, consultez leurs propriétés et repérez les déconnexions.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Télécharger la 1.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip)
+**[Télécharger la 1.3 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip)
+
+## Nouveautés 1.3
+
+Les propriétés restent visibles pendant l’actualisation. Comparez deux captures dans Fichier et consultez le rapport HTML privé. L’audit USB enregistre les connexions et déconnexions. Le ZIP protégé exclut les captures, les tables ACPI et les identifiants personnels. Vérifiez le contenu avant de le partager.
+
+L’arbre numéroté et la liste globale suivent les identifiants du registre. Ils ne donnent pas l’heure de démarrage des pilotes.
 
 ## Couleurs de l’arbre
 
@@ -25,7 +31,7 @@ Découvrez les appareils détectés par macOS, consultez leurs propriétés et r
 
 Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version précédente, décompressez le fichier et placez l’application dans Applications.
 
-Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
+Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
 
 Les tests ont été réalisés sur Intel. Les essais sur Apple Silicon restent à faire. Apple n’a pas notarié l’application. macOS peut bloquer son ouverture.
 

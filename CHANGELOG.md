@@ -1,3 +1,11 @@
+## 1.3 (10)
+
+- Keep properties visible during refresh.
+- Track USB events and label a port for each session.
+- Compare snapshots by path in the selected plane. Duplicate paths show counts only.
+- Export a protected PCI and USB report with an explicit list of exclusions.
+- Number live entries by registry ID in a tree or a flat list. This does not measure driver startup times.
+
 ## 1.2 (8)
 
 First signed upgrade offered to 1.1 users through Sparkle. Same app features as 1.1. A local Intel test with an isolated signing key and feed verified download, installation and relaunch. Apple Silicon testing is still pending. Install manually from 1.0.

@@ -77,12 +77,14 @@ struct AuditLog {
     let plane:String
     let start:Date
     let duration:Int
+    var usbTrace:USBTrace? = nil
     var seen = [String:Date]()
     var rows = [String]()
     var samples = 0
     var failures = 0
     mutating func sample(_ entries:[Entry],at time:Date) {
         let clock = ISO8601DateFormatter()
+        usbTrace?.sample(entries,time:time)
         for e in entries {
             if e.removed == nil {
                 if seen[e.id] == nil { seen[e.id] = time }
@@ -96,6 +98,12 @@ struct AuditLog {
     }
     func report(end:Date,labels:[String]) -> String {
         let clock = ISO8601DateFormatter()
+        if let trace = usbTrace {
+            let title = "IOViewExplorer · IOUSB · "+labels[0]+" · "+trace.label
+            let stats = labels[4]+" "+String(samples)+" · "+labels[5]+" "+String(failures)
+            return ([title,clock.string(from:start)+" — "+clock.string(from:end),stats,
+                "= "+clock.string(from:start)+"   + USB   − USB   ~ Δ",labels[6]+"\tΔ\t"+USBTrace.columns] + trace.lines).joined(separator:"\n")+"\n"
+        }
         return (["IOViewExplorer · "+plane+" · "+labels[0],clock.string(from:start)+" — "+clock.string(from:end),
                  labels[3]+" \(rows.count) · "+labels[4]+" \(samples) · "+labels[5]+" \(failures)","",labels[6]+"\t"+labels[7]+" (s)\tID (hex)\t"+labels[8]]+rows).joined(separator:"\n")+"\n"
     }
@@ -136,4 +144,38 @@ func changedProperties(_ old:Data,_ new:Data) -> Set<String> {
     }
     compare(a,b,"")
     return changes
+}
+
+struct USBTrace {
+    var label = ""
+    var last = [String:String]()
+    var lines = [String]()
+    var started = false
+    static let columns = "locationID\tVID\tPID\tPortNum\tDevice Speed (code)\tbcdUSB"
+    static func row(_ node:Entry) -> String? {
+        guard node.depth > 0, let data = propertyData(node.ref),
+              let p = try? PropertyListSerialization.propertyList(from:data,format:nil) as? [String:Any],
+              p["locationID"] != nil || p["idVendor"] != nil || p["PortNum"] != nil else { return nil }
+        return ["locationID","idVendor","idProduct","PortNum","Device Speed","bcdUSB"].enumerated().map { i,key in
+            guard let n = p[key] as? NSNumber else { return "—" }
+            return String(format:i == 0 ? "0x%08X" : (i == 3 || i == 4 ? "%u" : "0x%04X"),n.uint32Value)
+        }.joined(separator:"\t")
+    }
+    mutating func sample(_ entries:[Entry],time:Date) {
+        let stamp = ISO8601DateFormatter().string(from:time)
+        var current = [String:String]()
+        for e in entries where e.removed == nil {
+            if let value = Self.row(e) { current[e.id] = value }
+            else { current[e.id] = last[e.id] }
+        }
+        for id in last.keys.sorted() where current[id] == nil {
+            lines.append(stamp+"\t−\t"+(last[id] ?? ""))
+        }
+        for id in current.keys.sorted() where last[id] != current[id] {
+            let mark = !started ? "=" : (last[id] == nil ? "+" : "~")
+            lines.append(stamp+"\t"+mark+"\t"+(current[id] ?? ""))
+        }
+        last = current
+        started = true
+    }
 }

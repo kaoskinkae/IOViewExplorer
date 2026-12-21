@@ -4,13 +4,19 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.2
+# IOViewExplorer 1.3
 
 Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann die Verbindung getrennt wird.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.2 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip)
+**[1.3 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip)
+
+## Neu in 1.3
+
+Die Eigenschaften bleiben beim Aktualisieren sichtbar. Vergleiche zwei Aufnahmen im Menü Datei und öffne den privaten HTML-Bericht. Die USB-Prüfung protokolliert Verbindungen und Trennungen. Das geschützte ZIP enthält keine Aufnahmen, ACPI-Tabellen oder persönlichen Kennungen. Prüfe den Inhalt vor der Weitergabe.
+
+Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeiten der Treiber sind daraus nicht ersichtlich.
 
 ## Farben im Baum
 
@@ -25,7 +31,7 @@ Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann di
 
 Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die alte Version, entpacke die Datei und verschiebe die App in den Ordner Programme.
 
-Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 **IOViewExplorer → Nach Updates suchen…**.
+Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 **IOViewExplorer → Nach Updates suchen…**.
 
 Die App wurde auf Intel getestet. Tests auf Apple Silicon stehen noch aus. Apple hat die App nicht notarisiert. macOS kann den Start blockieren.
 

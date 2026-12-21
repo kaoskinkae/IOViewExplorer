@@ -1,18 +1,24 @@
-![IOViewExplorer 1.2 by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.3 by kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.2
+# IOViewExplorer 1.3
 
 See which devices macOS detects, check their properties and find out when a device disconnects.
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-[![Download 1.2 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Universal.zip)
+[![Download 1.3 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.2/IOViewExplorer-1.2-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.3/IOViewExplorer-1.3-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+
+## What’s new 1.3
+
+The properties panel stays visible during refresh. Compare two snapshots in File to see changes in a private HTML report. In Registry, run a USB audit to log connections and removals. The protected community ZIP excludes raw snapshots, ACPI tables and personal identifiers. Review hardware details before sharing.
+
+View can number the tree or show a global list by registry ID. This order does not establish driver startup times.
 
 ## Tree colors
 
@@ -27,7 +33,7 @@ See which devices macOS detects, check their properties and find out when a devi
 
 Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unzip the file and move the app to Applications.
 
-If you use version 1.0, install the new version manually. If you use version 1.1, choose **IOViewExplorer → Check for updates…**.
+If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2, choose **IOViewExplorer → Check for updates…**.
 
 Tested on Intel. Physical testing on Apple Silicon is pending. Apple has not notarized the app. macOS may block it.
 

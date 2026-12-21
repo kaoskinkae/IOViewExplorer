@@ -167,14 +167,18 @@ enum HardwareAudit {
     }
 }
 extension HardwareAudit {
-    static func export(to destination:URL,privateMode:Bool = false) throws -> String {
+    static func export(to destination:URL,privateMode:Bool = false,community:Int? = nil) throws -> String {
         let fm = FileManager.default
         let base = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let folder = base.appendingPathComponent(privateMode ? "IOViewExplorer-PCI" : "IOViewExplorer-"+platform)
+        let folder = base.appendingPathComponent(community != nil ? "IOViewExplorer-Community" : privateMode ? "IOViewExplorer-PCI" : "IOViewExplorer-"+platform)
         try fm.createDirectory(at:folder,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
         defer { try? fm.removeItem(at:base) }
         let status:String
-        if privateMode {
+        if let lang = community {
+            let count = try pci(folder,privateMode:true)
+            try Report13.community(folder,count:count,language:lang)
+            status = "Community"
+        } else if privateMode {
             _ = try pci(folder,privateMode:true)
             status = "PCI"
         } else {
@@ -199,5 +203,86 @@ extension HardwareAudit {
         guard try run("/usr/bin/ditto",["-c","-k","--norsrc","--keepParent",folder.path,zip.path],base) else { throw Archive.Failure.invalid }
         try Data(contentsOf:zip).write(to:destination,options:.atomic)
         return status
+    }
+}
+
+let reportTerms = [
+"Protected community report|Compare snapshots|USB audit|Excluded|Serial numbers, UUIDs, MAC addresses, user and computer names|Hardware combinations may identify your computer. Review before sharing.|Before|After|Property|Private report. May contain personal data.|Ambiguous path|Search",
+"Informe protegido para la comunidad|Comparar capturas|Auditoría USB|Datos excluidos|Números de serie, UUID, direcciones MAC, nombres de usuario y del equipo|La combinación de componentes puede identificar tu equipo. Revisa antes de compartir.|Antes|Después|Propiedad|Informe privado. Puede incluir datos personales.|Ruta ambigua|Buscar",
+"Rapport protégé pour la communauté|Comparer les captures|Audit USB|Données exclues|Numéros de série, UUID, adresses MAC, noms d’utilisateur et de machine|Le matériel peut identifier votre Mac. Vérifiez avant de partager.|Avant|Après|Propriété|Rapport privé. Données personnelles possibles.|Chemin ambigu|Rechercher",
+"Rapporto protetto per la comunità|Confronta istantanee|Audit USB|Dati esclusi|Numeri di serie, UUID, indirizzi MAC, nomi utente e computer|I componenti possono identificare il Mac. Verifica prima di condividere.|Prima|Dopo|Proprietà|Rapporto privato. Possibili dati personali.|Percorso ambiguo|Cerca",
+"Geschützter Community-Bericht|Momentaufnahmen vergleichen|USB-Prüfung|Ausgeschlossen|Seriennummern, UUIDs, MAC-Adressen, Benutzer- und Gerätenamen|Hardware kann den Mac identifizieren. Vor Weitergabe prüfen.|Vorher|Nachher|Eigenschaft|Privater Bericht. Kann persönliche Daten enthalten.|Mehrdeutiger Pfad|Suchen",
+"Relatório protegido para a comunidade|Comparar capturas|Auditoria USB|Dados excluídos|Números de série, UUID, endereços MAC, nomes de utilizador e computador|O hardware pode identificar o Mac. Reveja antes de partilhar.|Antes|Depois|Propriedade|Relatório privado. Pode incluir dados pessoais.|Caminho ambíguo|Pesquisar"
+].map{$0.components(separatedBy:"|")}
+
+enum Report13 {
+    static func esc(_ value:String)->String {
+        value.replacingOccurrences(of:"&",with:"&amp;").replacingOccurrences(of:"<",with:"&lt;").replacingOccurrences(of:">",with:"&gt;").replacingOccurrences(of:"\"",with:"&quot;")
+    }
+    static func page(_ title:String,_ info:String,_ body:String,_ terms:[String])->String {
+        """
+        <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+        <title>IOViewExplorer 1.3</title><style>
+        body{font:16px system-ui;color:#172e46;max-width:1180px;margin:4% auto;padding:16px}
+        header{background:#092443;color:#63efda;padding:24px;border-radius:16px}
+        h1{color:white;font-size:26px}input{font:inherit;padding:10px;width:90%;margin:16px 0}
+        table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:10px;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid #ccd}
+        td,pre{white-space:pre-wrap;overflow-wrap:anywhere}tr:nth-child(even),pre{background:#eff6fc}pre{padding:16px;overflow:auto}
+        </style><header>IOViewExplorer 1.3<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
+        <input type=search placeholder="\(terms[11])" oninput="document.querySelectorAll('tbody tr,pre.item').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase()))">
+        \(body)
+        """
+    }
+    static func community(_ dir:URL,count:Int,language:Int)throws {
+        let t=reportTerms[language]
+        let usb=readTree("IOUSB")?.all.compactMap(USBTrace.row) ?? []
+        let notice=[t[0],t[3]+" · "+t[4],t[3]+" · .ioreg, DSDT, ACPI, .plist, .dsl",t[5],"PCI · \(count)    USB · \(usb.count)"].joined(separator:"\n")
+        let data=([USBTrace.columns]+usb).joined(separator:"\n")
+        try (notice+"\n\n"+data).write(to:dir.appendingPathComponent("Audit.txt"),atomically:true,encoding:.utf8)
+        let pci=try String(contentsOf:dir.appendingPathComponent("pcidevices.txt"),encoding:.utf8)
+        let body=["USB", "PCI"].enumerated().map { i,name in
+            "<h2>"+name+"</h2><pre class=item>"+esc(i==0 ? data : pci)+"</pre>"
+        }.joined()
+        try page(t[0],notice,body,t).write(to:dir.appendingPathComponent("Report.html"),atomically:true,encoding:.utf8)
+    }
+}
+extension Report13 {
+    static func compare(_ before:URL,_ after:URL,plane:String,language:Int)throws -> String {
+        let a=try Archive(url:before), b=try Archive(url:after)
+        guard a.planes.contains(plane),b.planes.contains(plane),let left=a.tree(plane),let right=b.tree(plane) else { throw Archive.Failure.invalid }
+        let info=reportTerms[language]
+        let x=Dictionary(grouping:left.all,by:{$0.path})
+        let y=Dictionary(grouping:right.all,by:{$0.path})
+        var html="<table><thead><tr><th>Δ · "+esc(plane)+"</th><th>"+info[8]+"</th><th>"+info[6]+"</th><th>"+info[7]+"</th></tr></thead><tbody>"
+        var counts=[0,0,0,0]
+        let symbols=["🟢 +","🔴 −","🟠 Δ","⚪ ?"]
+        func row(_ n:Int,_ path:String,_ key:String,_ old:String,_ new:String) {
+            counts[n]+=1
+            html+="<tr><td>"+symbols[n]+" "+esc(path)+"</td><td>"+esc(key)+"</td><td>"+esc(old)+"</td><td>"+esc(new)+"</td></tr>"
+        }
+        func map(_ entry:Entry)throws -> NSDictionary {
+            guard let data=propertyData(entry.ref),let dict=try PropertyListSerialization.propertyList(from:data,format:nil) as? NSDictionary else { throw Archive.Failure.invalid }
+            return dict
+        }
+        func display(_ v:Any?) -> String {
+            guard let v else { return "—" }
+            if let d=v as? Data { return d.map{String(format:"%02X",$0)}.joined(separator:" ") }
+            return String(describing:v)
+        }
+        for path in Set(x.keys).union(y.keys).sorted() {
+            let l=x[path] ?? [],r=y[path] ?? []
+            if l.count>1 || r.count>1 { row(3,path,info[10],String(l.count),String(r.count));continue }
+            guard let old=l.first else { row(0,path,"+","—",r.first?.kind ?? "");continue }
+            guard let new=r.first else { row(1,path,"−",old.kind,"—");continue }
+            if old.kind != new.kind { row(2,path,"IOClass",old.kind,new.kind) }
+            let m=try map(old),n=try map(new)
+            for key in Set(m.allKeys.compactMap{$0 as? String}).union(n.allKeys.compactMap{$0 as? String}).sorted() {
+                let v=m[key] as? NSObject,w=n[key] as? NSObject
+                if v != w { row(2,path,key,display(v),display(w)) }
+            }
+        }
+        let summary=counts.indices.map{symbols[$0]+" "+String(counts[$0])}.joined(separator:"    ")
+        return page(info[1]+" · "+plane,[info[9],info[6]+" · "+before.lastPathComponent,info[7]+" · "+after.lastPathComponent,summary].joined(separator:"\n"),html+"</tbody></table>",info)
     }
 }
