@@ -4,7 +4,7 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.5
+# IOViewExplorer 1.5.1
 
 Usa **Ricarica albero (⌘R)** per aggiornare la vista e ridisegnare le linee. Le linee vengono ridisegnate anche quando ripristini o riapri la finestra.
 
@@ -12,13 +12,13 @@ Scopri quali dispositivi rileva macOS, consulta le proprietà e verifica quando 
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Scarica la 1.5 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Source.zip)
+**[Scarica la 1.5.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Source.zip)
 
 La barra di stato conta le voci nuove (+), disconnesse (−) e modificate (~) anche nei rami chiusi. Attiva le icone in Impostazioni → Vista. Le immagini mostrano dati di esempio.
 
-![IOViewExplorer 1.5 ☀](Screenshots/Claro.png)
+![IOViewExplorer 1.5.1 ☀](Screenshots/Claro.png)
 
-![IOViewExplorer 1.5 ☾](Screenshots/Oscuro.png)
+![IOViewExplorer 1.5.1 ☾](Screenshots/Oscuro.png)
 
 ## Perché ho creato IOViewExplorer
 
