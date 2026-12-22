@@ -49,6 +49,10 @@ for language in 0..<6 {
     explorer.rebuild()
     let menus=NSApp.mainMenu!.items.compactMap(\.submenu)
     precondition(menus[4].items.compactMap(\.submenu).isEmpty)
+    for tag in [53,55,56] { precondition(menus[4].item(withTag:tag)?.isHidden == true) }
+    let visible = menus[4].items.filter { !$0.isHidden }
+    precondition(visible.last?.isSeparatorItem == false)
+    precondition(visible.contains { $0.tag == 52 })
     for tag in [38,52,53,55,56,1700,1701,1702,1703,1704,1705] {
         precondition(menus.filter{$0.item(withTag:tag) != nil}.count == 1)
     }

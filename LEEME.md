@@ -1,4 +1,4 @@
-# IOViewExplorer 1.7
+# IOViewExplorer 1.8
 
 Almacenamiento muestra una fila por disco físico con formato, capacidad total y espacio ocupado. El punto verde identifica el disco de arranque de macOS. Una raya indica que no se pudo calcular la ocupación.
 
@@ -6,14 +6,16 @@ Para macOS 26 o posterior. Compilación universal con firma local. Sin notarizac
 
 ## Auditorías
 
-El menú superior Auditorías reúne el registro de cambios por tiempo, USB, monitores y framebuffer, comparación de capturas y exportaciones de hardware, PCI y comunidad. Al abrir una captura guardada solo se ofrece la comparación.
+Pulsa una fila de **Red**, **Bluetooth** o **Thunderbolt / USB4** para ver sus datos. Red y Bluetooth ocultan las MAC también en el TXT. Revisa los nombres y las IP antes de compartirlo. Bluetooth distingue los dispositivos conectados de los que macOS recuerda como desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones.
+
+En **Kexts de Hackintosh**, pulsa **Buscar actualizaciones**. 🟢 Al día · 🔴 Hay una versión más reciente · ⚪ Sin verificar o versión local superior. **Descargas** abre la publicación del autor en GitHub. Comprueba la compatibilidad con macOS antes de elegir un archivo. La aplicación no instala kexts ni modifica la EFI.
 
 Las fichas son informativas. Selecciona una fila para ver sus detalles. Usa la flecha circular para actualizar y el icono TXT para guardar todas las páginas. El informe puede contener rutas, nombres y direcciones de red. Revísalo antes de compartirlo.
 
 - **USB conectados** muestra dispositivos y su rama HS o SS cuando está identificada. La auditoría USB temporizada crea un TXT de cambios al finalizar el tiempo elegido. Durante la sesión puedes consultar los segundos restantes en Auditorías.
 - **Red** indica la ruta IPv4 principal con una estrella. Al seleccionar un servicio activo de menor prioridad puedes ponerlo primero en el orden de macOS tras confirmar. Esto puede requerir autorización y afectar a la conexión. La ruta activa depende de la disponibilidad.
-- **Bluetooth** muestra el controlador y los periféricos conectados que comunica macOS.
-- **Almacenamiento** enumera volúmenes. Varios volúmenes APFS pueden compartir espacio. La barra representa el espacio usado.
+- **Bluetooth** muestra el controlador y los periféricos conectados y desconectados que comunica macOS.
+- **Almacenamiento** enumera discos físicos. La barra representa el espacio usado.
 - **Sonido** combina códecs HDA, identificadores y dispositivos de Core Audio.
 - **Kexts de Hackintosh** usa el catálogo local de Hackintool si está disponible y una lista propia más limitada en los demás casos. Solo se examinan las extensiones cargadas, /Library/Extensions y EFI/OC/Kexts de volúmenes ya montados. No monta la EFI. Cargado indica detección mediante kmutil. Instalado indica que se ha encontrado un archivo.
 - **DSDT · IOReg · PCI** permite aceptar la creación del ZIP con una carpeta junto a él o exportar solo texto. El ZIP incluye IOViewExplorer.ioreg, Audit.txt y pcidevices en TXT, JSON, PLIST y DSL. DSDT.aml requiere ACPI. DSDT.dsl y su copia DSDT.dst requieren una descompilación correcta con iASL. Elige un nombre de carpeta nuevo.
@@ -54,12 +56,3 @@ El número junto al nombre es la posición del identificador en el conjunto de e
 
 En Auditorías → Auditoría USB elige la duración y escribe una etiqueta opcional como «Frontal izquierdo». La sesión observa todo IOUSB. Prueba un puerto por sesión y deja unos segundos entre acciones. El TXT incluye la etiqueta, la hora UTC, el identificador de ubicación, fabricante, producto, puerto, código de velocidad y versión USB cuando estén disponibles. El código de velocidad no mide el rendimiento. El signo = marca las entradas iniciales, + las altas, − las bajas y ~ los cambios de los campos registrados. El intervalo aproximado de un segundo puede omitir eventos breves.
 
-## Comparar dos capturas
-
-Selecciona un plano presente en ambos archivos. En Auditorías → Comparar capturas elige primero la captura anterior y luego la nueva. Elige TXT para un listado de texto o HTML para buscar los cambios. Abre el HTML local en el navegador y busca una ruta o propiedad. Verde marca altas, rojo bajas y naranja propiedades modificadas. El signo de interrogación marca rutas duplicadas que no se pueden emparejar con certeza. La comparación usa rutas, así que un traslado puede aparecer como baja y alta. El HTML puede contener información personal.
-
-## Compartir un informe
-
-Abre Auditorías → Informe protegido para la comunidad. Audit.txt y Report.html indican las exclusiones. El ZIP protegido solo contiene esos dos informes y los listados PCI en TXT y JSON. Incluye datos técnicos numéricos de PCI y USB. Excluye números de serie, UUID, direcciones MAC, nombres personales, capturas completas y tablas ACPI. Revisa los datos antes de enviarlos. Una configuración de hardware puede ser reconocible.
-
-La exportación completa, las comparaciones y los archivos de sesiones USB son independientes del modo protegido. No los compartas sin revisarlos.

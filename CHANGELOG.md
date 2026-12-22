@@ -1,3 +1,13 @@
+## 1.8 (31) · Auditorías de hardware
+
+Pulsa una fila de **Red**, **Bluetooth** o **Thunderbolt / USB4** para ver sus datos. Red y Bluetooth ocultan las MAC también en el TXT. Revisa los nombres y las IP antes de compartirlo. Bluetooth distingue los dispositivos conectados de los que macOS recuerda como desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones.
+
+En **Kexts de Hackintosh**, pulsa **Buscar actualizaciones**. 🟢 Al día · 🔴 Hay una versión más reciente · ⚪ Sin verificar o versión local superior. **Descargas** abre la publicación del autor en GitHub. Comprueba la compatibilidad con macOS antes de elegir un archivo. La aplicación no instala kexts ni modifica la EFI.
+
+El menú Ir usa «Siguiente del mismo nivel» y «Anterior del mismo nivel». Quedan ocultas la comparación de capturas, la exportación PCI limitada y el informe para la comunidad. Se mantiene la exportación completa DSDT · IOReg · PCI.
+
+Pruebas en Intel. Faltan pruebas físicas en Apple Silicon y con periféricos Thunderbolt.
+
 ## 1.7 (21) · Physical storage
 
 Storage shows one row per physical disk with its format, total capacity and used space. The green dot marks the macOS startup disk. A dash means usage could not be determined.

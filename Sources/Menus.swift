@@ -10,11 +10,11 @@ private let headings = [
 "Arquivo|Editar|Registro|Visualização|Ir|Marcadores|Janela|Ajuda"]
 private let actions = [
 "Hide|Reset Explorer|Close|Undo|Redo|Cut|Copy|Paste|Select All|Find…|Auto Update|Expand All|Collapse All|Collapse Around Selection|Parent|First Child|Next Sibling|Previous Sibling|Next Path|Previous Path|Add Bookmark|Minimize|Zoom|Bring All to Front|Copy Path|Remove Bookmark|Go to Path…",
-"Ocultar|Reiniciar explorador|Cerrar|Deshacer|Rehacer|Cortar|Copiar|Pegar|Seleccionar todo|Buscar…|Actualización automática|Expandir todo|Contraer todo|Contraer salvo la selección|Padre|Primer hijo|Hermano siguiente|Hermano anterior|Ruta siguiente|Ruta anterior|Añadir marcador|Minimizar|Zoom|Traer todo al frente|Copiar ruta|Eliminar marcador|Ir a la ruta…",
+"Ocultar|Reiniciar explorador|Cerrar|Deshacer|Rehacer|Cortar|Copiar|Pegar|Seleccionar todo|Buscar…|Actualización automática|Expandir todo|Contraer todo|Contraer salvo la selección|Padre|Primer hijo|Siguiente del mismo nivel|Anterior del mismo nivel|Ruta siguiente|Ruta anterior|Añadir marcador|Minimizar|Zoom|Traer todo al frente|Copiar ruta|Eliminar marcador|Ir a la ruta…",
 "Masquer|Réinitialiser l’explorateur|Fermer|Annuler|Rétablir|Couper|Copier|Coller|Tout sélectionner|Rechercher…|Actualisation automatique|Tout développer|Tout réduire|Isoler la sélection|Parent|Premier enfant|Suivant|Précédent|Chemin suivant|Chemin précédent|Ajouter un signet|Réduire|Zoom|Tout ramener au premier plan|Copier le chemin|Supprimer le signet|Aller au chemin…",
 "Nascondi|Reimposta esploratore|Chiudi|Annulla|Ripristina|Taglia|Copia|Incolla|Seleziona tutto|Trova…|Aggiornamento automatico|Espandi tutto|Comprimi tutto|Isola selezione|Genitore|Primo figlio|Successivo|Precedente|Percorso successivo|Percorso precedente|Aggiungi preferito|Riduci|Zoom|Porta tutto in primo piano|Copia percorso|Rimuovi preferito|Vai al percorso…",
 "Ausblenden|Explorer zurücksetzen|Schließen|Widerrufen|Wiederholen|Ausschneiden|Kopieren|Einsetzen|Alles auswählen|Suchen…|Automatisch aktualisieren|Alle aufklappen|Alle zuklappen|Auswahl isolieren|Übergeordnet|Erstes Kind|Nächstes Element|Vorheriges Element|Nächster Pfad|Vorheriger Pfad|Lesezeichen hinzufügen|Im Dock ablegen|Zoom|Alle nach vorne bringen|Pfad kopieren|Lesezeichen entfernen|Gehe zum Pfad…",
-"Ocultar|Reiniciar explorador|Fechar|Desfazer|Refazer|Recortar|Copiar|Colar|Selecionar tudo|Buscar…|Atualização automática|Expandir tudo|Recolher tudo|Isolar seleção|Pai|Primeiro filho|Próximo irmão|Irmão anterior|Próximo caminho|Caminho anterior|Adicionar marcador|Minimizar|Zoom|Trazer tudo para frente|Copiar caminho|Remover marcador|Ir ao caminho…"]
+"Ocultar|Reiniciar explorador|Fechar|Desfazer|Refazer|Recortar|Copiar|Colar|Selecionar tudo|Buscar…|Atualização automática|Expandir tudo|Recolher tudo|Isolar seleção|Pai|Primeiro filho|Seguinte no mesmo nível|Anterior no mesmo nível|Próximo caminho|Caminho anterior|Adicionar marcador|Minimizar|Zoom|Trazer tudo para frente|Copiar caminho|Remover marcador|Ir ao caminho…"]
 
 let historyLabels = [
 "Show terminated objects|Clear history|Export history…|Terminated|Added",
@@ -39,7 +39,9 @@ extension Explorer {
         // Keep the existing menu indices used by commands and insert Audits after Registry.
         let auditTitle = ["Audits","Auditorías","Audits","Verifiche","Prüfungen","Auditorias"][index]
         let audits = NSMenu(title:auditTitle)
-        bar.insertItem(withTitle:auditTitle,action:nil,keyEquivalent:"",at:4).submenu = audits
+        let auditMenuItem = bar.insertItem(withTitle:auditTitle,action:nil,keyEquivalent:"",at:4)
+        auditMenuItem.submenu = audits
+        let hideReportTools = true
         let auditIndex = menus.count
         menus.append(audits)
         let a = actions[index].components(separatedBy:"|")
@@ -105,12 +107,12 @@ extension Explorer {
             monitors.target=self
             icon(monitors,"display")
             for kind in PanelKind.allCases {
-                let item=audits.addItem(withTitle:words[kind.rawValue]+"…",action:#selector(showPanel(_:)),keyEquivalent:"")
+                let item=audits.addItem(withTitle:kind.title(words)+"…",action:#selector(showPanel(_:)),keyEquivalent:"")
                 item.target=self
                 item.tag=1700+kind.rawValue
                 icon(item,kind.icon)
             }
-            if model.audit == nil { audits.addItem(.separator()) }
+            if model.audit == nil && !hideReportTools { audits.addItem(.separator()) }
         }
         if model.audit == nil {
             icon(add(auditIndex,56,"",reportTerms[index][1]+"…"),"rectangle.split.2x1")
@@ -145,6 +147,8 @@ extension Explorer {
         native(7,22,"performZoom:","")
         native(7,23,"arrangeInFront:","")
         _ = add(8,32,"?",titles[8]+" · IOViewExplorer")
+        for tag in [53,55,56] { audits.item(withTag:tag)?.isHidden = hideReportTools }
+        auditMenuItem.isHidden = !audits.items.contains { !$0.isHidden && !$0.isSeparatorItem }
         NSApp.mainMenu = bar
         NSApp.windowsMenu = menus[7]
         NSApp.helpMenu = menus[8]

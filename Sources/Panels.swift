@@ -13,8 +13,9 @@ let panelText = [
 ].map{$0.components(separatedBy:"|")}
 
 enum PanelKind:Int,CaseIterable {
-    case usb,network,bluetooth,storage,audio,kext
-    var icon:String { ["cable.connector","network","antenna.radiowaves.left.and.right","internaldrive","speaker.wave.2","puzzlepiece.extension"][rawValue] }
+    case usb,network,bluetooth,storage,audio,kext,thunderbolt
+    func title(_ w:[String])->String { self == .thunderbolt ? "Thunderbolt / USB4" : w[rawValue] }
+    var icon:String { ["cable.connector","network","antenna.radiowaves.left.and.right","internaldrive","speaker.wave.2","puzzlepiece.extension","bolt.horizontal.circle"][rawValue] }
 }
 struct PanelRow:Identifiable {
     let id:String
@@ -25,6 +26,9 @@ struct PanelRow:Identifiable {
     var detail:[String]
     var symbol:String = ""
     var priority = false
+    var specs:[String] = []
+    var releaseState=0
+    var releaseURL:URL?
     var bootDisk = false
     var fraction:Double?
 }
@@ -36,7 +40,7 @@ struct PanelData {
         var lines = [note,headers.joined(separator:"\t")]
         for row in rows {
             lines.append([row.name,row.a,row.b,row.c].joined(separator:"\t"))
-            lines += row.detail.map{"    "+$0}
+            lines += (row.specs.isEmpty ? row.detail : row.specs).map{"    "+$0}
         }
         return lines.joined(separator:"\n")
     }
@@ -69,6 +73,7 @@ struct PanelData {
     }
     static func load(_ kind:PanelKind,_ w:[String]) throws -> PanelData {
         switch kind {
+        case .thunderbolt: return thunderbolt(try profile("SPThunderboltDataType"),w)
         case .usb: return try usb(w)
         case .bluetooth: return try bluetooth(w)
         case .network: return try NetworkOrder.rows(w)
@@ -102,6 +107,8 @@ struct AuditPanel:View {
     var w:[String] { panelText[lang] }
     @State var data = PanelData(headers:[],rows:[])
     @State var selected = 0
+    @State var inspected:PanelRow?
+    @State var checking=false
     @State var busy = false
     @State var message = ""
     var size:Int { kind == .kext ? 12 : 5 }
@@ -109,14 +116,14 @@ struct AuditPanel:View {
     var body:some View {
         VStack(spacing:10) {
             HStack {
-                Label(w[kind.rawValue],systemImage:kind.icon).font(.headline)
+                Label(kind.title(w),systemImage:kind.icon).font(.headline)
                 Text(String(data.rows.count)).foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
                 if kind == .storage && !data.note.isEmpty {
                     Circle().fill(Color.green).frame(width:8,height:8)
                 }
-                Text(data.note).font(.callout).foregroundStyle(.secondary).lineLimit(1)
-                Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy).help(w[7])
+                Text(kind == .thunderbolt && data.rows.isEmpty ? "" : data.note).font(.callout).foregroundColor(kind == .audio && data.note.contains(".kext") ? .red : .secondary).help(data.note).lineLimit(1)
+                Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy || checking).help(w[7])
             }
             if data.headers.count == 4 { line(data.headers).font(.caption).foregroundStyle(.secondary) }
             Divider()
@@ -127,13 +134,13 @@ struct AuditPanel:View {
                         Text(["Reading physical disks…","Leyendo discos físicos…","Lecture des disques physiques…","Lettura dei dischi fisici…","Physische Laufwerke werden gelesen…","Lendo discos físicos…"][lang])
                     }.frame(height:100)
                 } else if busy && kind != .storage { ProgressView().controlSize(.small) }
-                else if data.rows.isEmpty { Text(message.isEmpty ? w[12] : message).foregroundStyle(.secondary) }
+                else if data.rows.isEmpty { Text(message.isEmpty ? (kind == .thunderbolt ? data.note : w[12]) : message).foregroundStyle(.secondary) }
                 else {
                     ForEach(Array(data.rows.indices.dropFirst(page*size).prefix(size)),id:\.self) { i in
                         let r=data.rows[i]
-                        Button { selected=i } label:{
+                        Button { selected=i; if !r.specs.isEmpty { inspected=r } } label:{
                             VStack(spacing:2) {
-                                line([r.name,r.a,r.b,r.c],boot:r.bootDisk)
+                                line([r.name,r.a,r.b,r.c],boot:r.bootDisk,release:r.releaseState)
                                 if let fraction = r.fraction {
                                     GeometryReader { geo in
                                         Capsule().fill(Color.secondary.opacity(0.18))
@@ -188,15 +195,36 @@ struct AuditPanel:View {
                         }
                     }
                 }
-                TXTButton(lang:lang) { saveAuditText(data.report,w[kind.rawValue],lang) }.disabled(busy || data.rows.isEmpty)
+                if kind == .kext {
+                    Button(updateWords[lang][0]) { checkVersions() }.disabled(checking || busy || data.rows.isEmpty)
+                    if checking { ProgressView().controlSize(.small) }
+                    if data.rows.indices.contains(selected),let url=data.rows[selected].releaseURL {
+                        Button(updateWords[lang][5]) { NSWorkspace.shared.open(url) }.disabled(checking)
+                    }
+                }
+                TXTButton(lang:lang) { saveAuditText(data.report,kind.title(w),lang) }.disabled(checking || busy || (data.rows.isEmpty && data.note.isEmpty))
             }
         }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .kext ? 498 : 398)
+        .sheet(item:$inspected) { row in
+            VStack(alignment:.leading,spacing:12) {
+                Label(row.name,systemImage:row.symbol.isEmpty ? kind.icon : row.symbol).font(.headline)
+                Divider()
+                ForEach(row.specs.indices,id: \.self) { i in
+                    let pair=row.specs[i].components(separatedBy:"   ")
+                    HStack(alignment:.top) {
+                        Text(pair[0]).foregroundStyle(.secondary).frame(width:128,alignment:.leading)
+                        Text(pair.dropFirst().joined(separator:" ")).textSelection(.enabled).lineLimit(4)
+                    }
+                }
+                HStack { Spacer(); Button(auditTerms18[lang][10]) { inspected=nil }.keyboardShortcut(.defaultAction) }
+            }.font(.system(size:12)).padding(20).frame(width:465)
+        }
         .background(Color(nsColor:.windowBackgroundColor)).onAppear { refresh() }
     }
-    func line(_ cells:[String],boot:Bool=false)->some View {
+    func line(_ cells:[String],boot:Bool=false,release:Int=0)->some View {
         HStack(spacing:8) {
             ForEach(0..<4,id:\.self) { i in
-                Text(cells[i]).lineLimit(1).truncationMode(.middle).help(cells[i])
+                Text(cells[i]).foregroundColor(release==0 || i != 0 ? nil : release==1 ? Color.green : release==2 ? Color.red : Color.secondary).lineLimit(1).truncationMode(.middle).help(cells[i])
                     .padding(.leading,kind == .storage && i == 0 ? 14 : 0)
                     .overlay(alignment:.leading) {
                         if boot && i == 0 {
@@ -206,6 +234,25 @@ struct AuditPanel:View {
                     .frame(width:(kind == .kext ? [180,90,110,314] : [239,108,166,181])[i],alignment:.leading)
             }
         }.padding(.horizontal,7)
+    }
+    func checkVersions() {
+        checking=true
+        Task { @MainActor in
+            let tags=await KextRelease.fetch(data.rows.map{$0.name})
+            let labels=updateWords[lang]
+            for i in data.rows.indices {
+                var row=data.rows[i]
+                let repo=KextRelease.sources[row.name.lowercased()] ?? ""
+                let remote=tags[repo] ?? ""
+                row.releaseState=KextRelease.status(row.a,remote)
+                row.releaseURL=remote.isEmpty ? nil : URL(string:"https://github.com/"+repo+"/releases/tag/"+remote)
+                row.b=labels[row.releaseState]
+                row.detail[2]=w[27]+"   "+row.a+"   ·   GitHub   "+(remote.isEmpty ? "—":remote)
+                data.rows[i]=row
+            }
+            data.note="GitHub · "+String(tags.count)+"   ·   "+labels[3]+" "+String(data.rows.filter{$0.releaseState==3}.count)
+            checking=false
+        }
     }
     func refresh() {
         guard !busy else {return}
@@ -232,7 +279,7 @@ extension Explorer {
         guard let kind=PanelKind(rawValue:sender.tag-1700) else {return}
         if let win=panelWindows[kind] { win.makeKeyAndOrderFront(nil);return }
         let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .kext ? 498 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
-        win.title=panelText[index][kind.rawValue]+" · IOViewExplorer "+appVersion
+        win.title=kind.title(panelText[index])+" · IOViewExplorer "+appVersion
         win.contentView=NSHostingView(rootView:AuditPanel(kind:kind,lang:index))
         win.isReleasedWhenClosed=false
         win.delegate=self
@@ -266,6 +313,10 @@ extension PanelData {
         if let s=d[k] as? String {return s.components(separatedBy:.controlCharacters).joined(separator:" ")}
         return "—"
     }
+    static func masked(_ value:String)->String {
+        value.replacingOccurrences(of:#"(?i)(?<![0-9a-f])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![0-9a-f])|\b[0-9a-f]{12}\b"#,with:"••:••:••:••:••:••",options:.regularExpression)
+    }
+    static let hiddenMAC="MAC   ••:••:••:••:••:••"
     static func disks(_ w:[String])throws -> PanelData {
         func query(_ args:[String]) throws -> Map {
             let bytes = try command("/usr/sbin/diskutil",args)
@@ -325,7 +376,46 @@ extension PanelData {
         }
         return PanelData(headers:[w[8],format,totalTitle,usedTitle],rows:rows,note:rows.contains(where:{$0.bootDisk}) ? active : "")
     }
+    static func thunderbolt(_ buses:[Map],_ w:[String])->PanelData {
+        let lang=panelText.firstIndex(of:w) ?? 0
+        let t=auditTerms18[lang]
+        let absent=["No Thunderbolt or USB4 buses","Sin buses Thunderbolt ni USB4","Aucun bus Thunderbolt ou USB4","Nessun bus Thunderbolt o USB4","Keine Thunderbolt- oder USB4-Busse","Sem barramentos Thunderbolt ou USB4"][lang]
+        let speed=["Speed","Velocidad","Vitesse","Velocità","Tempo","Velocidade"][lang]
+        var rows=[PanelRow]()
+        func visit(_ entry:Map,_ bus:String,_ parent:String) {
+            guard entry["Thunderbolt"] as? String != "no_hardware" else {return}
+            func value(_ d:Map,_ keys:[String])->String {
+                for key in keys where str(d,key) != "—" {return masked(str(d,key))}
+                return "—"
+            }
+            let name=value(entry,["device_name_key","_name","device_name"])
+            let ports=entry.keys.sorted().filter{$0.hasPrefix("receptacle_") && entry[$0] is Map}
+            let firmware=value(entry,["firmware_version_key","firmware_version","device_firmware_version_key"])
+            let manufacturer=value(entry,["vendor_name_key","vendor_name"])
+            let rates=ports.compactMap { key -> String? in
+                guard let port=entry[key] as? Map else {return nil}
+                let rate=value(port,["current_speed_key","link_speed_key"])
+                return rate == "—" ? nil : rate
+            }
+            let rate=rates.first ?? value(entry,["current_speed_key","link_speed_key","speed"])
+            let details=["Bus   "+bus+" · "+parent,t[0]+"   "+manufacturer,t[15]+"   "+firmware]
+            var row=PanelRow(id:String(rows.count),name:name,a:bus,b:rate,c:firmware,detail:details)
+            row.specs=details+[speed+"   "+rate]
+            for key in ports {
+                guard let p=entry[key] as? Map else {continue}
+                let status=value(p,["receptacle_status_key","status"])
+                let portRate=value(p,["current_speed_key","link_speed_key"])
+                let index=key.components(separatedBy:"_").dropFirst().first ?? "—"
+                row.specs.append(w[9]+" "+index+"   "+status+" · "+portRate)
+            }
+            rows.append(row)
+            for child in entry["_items"] as? [Map] ?? [] {visit(child,bus,name)}
+        }
+        for (i,bus) in buses.enumerated() {visit(bus,String(i+1),w[22])}
+        return PanelData(headers:[w[8],"Bus",speed,t[15]],rows:rows,note:rows.isEmpty ? absent : "")
+    }
     static func bluetooth(_ w:[String])throws -> PanelData {
+        let t=auditTerms18[panelText.firstIndex(of:w) ?? 0]
         let report=try profile("SPBluetoothDataType").first ?? [:]
         let d=report["controller_properties"] as? Map ?? [:]
         var list=[PanelRow]()
@@ -334,21 +424,40 @@ extension PanelData {
         let driver=(try? loaded())?.keys.filter{$0.lowercased().contains("bluetooth") || $0.contains("BlueTool")}.sorted().map{String($0.split(separator:".").last ?? "")}.joined(separator:" · ") ?? ""
         if !d.isEmpty {
             let transport=str(d,"controller_transport")
-            let state=str(d,"controller_state").replacingOccurrences(of:"attrib_",with:"").uppercased()
+            let state=["attrib_on":t[8],"attrib_off":t[9]][str(d,"controller_state")] ?? "—"
             let via=transport == "USB" ? "USB · "+usbPort : transport
-            let detail=["Chipset   "+str(d,"controller_chipset")+"   ·   VID   "+str(d,"controller_vendorID"),"Firmware   "+str(d,"controller_firmwareVersion"),driver]
+            let detail=["Chipset   "+str(d,"controller_chipset")+"   ·   VID   "+str(d,"controller_vendorID"),t[15]+"   "+str(d,"controller_firmwareVersion"),driver]
             list.append(PanelRow(id:"controller",name:w[22],a:state,b:via,c:str(d,"controller_firmwareVersion"),detail:detail))
         }
-        for item in connected {
-            for name in item.keys.sorted() {
-                let info=item[name] as? Map ?? [:]
-                let battery=info.keys.filter{$0.hasPrefix("device_battery")}.sorted().map{str(info,$0)}.joined(separator:" / ")
-                let kind=str(info,"device_minorType")
-                let details=["VID / PID   "+str(info,"device_vendorID")+" / "+str(info,"device_productID"),"Firmware   "+str(info,"device_firmwareVersion"),"RSSI   "+str(info,"device_RSSI")]
-                list.append(PanelRow(id:String(list.count),name:name,a:"Bluetooth",b:kind,c:battery.isEmpty ? "—" : battery,detail:details))
+        if !list.isEmpty {
+            list[0].specs=[w[22]+"   "+list[0].a,w[10]+"   "+list[0].b,hiddenMAC,"Chipset   "+str(d,"controller_chipset"),t[15]+"   "+list[0].c,t[1]+"   "+driver]
+        }
+        let lang=panelText.firstIndex(of:w) ?? 0
+        let live=["Connected","Conectado","Connecté","Connesso","Verbunden","Ligado"][lang]
+        let known=["Disconnected","Desconectado","Déconnecté","Disconnesso","Getrennt","Desligado"][lang]
+        let services=["Services","Servicios","Services","Servizi","Dienste","Serviços"][lang]
+        let offline=report["device_not_connected"] as? [Map] ?? []
+        var seen=Set<String>()
+        for (group,status) in [(connected,live),(offline,known)] {
+            for item in group {
+                for name in item.keys.sorted() {
+                    guard let info=item[name] as? Map else {continue}
+                    if let key=info["device_address"] as? String,!key.isEmpty,!seen.insert(key.lowercased()).inserted {continue}
+                    let battery=info.keys.filter{$0.hasPrefix("device_battery")}.sorted().map{str(info,$0)}.joined(separator:" / ")
+                    let rawType=str(info,"device_minorType")
+                    let kind=["Mouse":t[4],"Keyboard":t[5],"Video Display":t[6],"Mobile Phone":t[7]][rawType] ?? rawType
+                    let firmware=str(info,"device_firmwareVersion")
+                    let ids=str(info,"device_vendorID")+" / "+str(info,"device_productID")
+                    let signal=str(info,info["device_rssi"] == nil ? "device_RSSI" : "device_rssi")
+                    let features=(info["device_services"] as? [String])?.joined(separator:", ") ?? str(info,"device_services")
+                    let details=["VID / PID   "+ids,t[15]+"   "+firmware,"RSSI   "+signal]
+                    var row=PanelRow(id:String(list.count),name:masked(name),a:status,b:masked(kind),c:masked(battery.isEmpty ? firmware : battery),detail:details.map(masked))
+                    row.specs=([t[14]+"   "+status,t[12]+"   "+kind,hiddenMAC]+details+[t[11]+"   "+(battery.isEmpty ? "—":battery),services+"   "+features]).map(masked)
+                    list.append(row)
+                }
             }
         }
-        return PanelData(headers:[w[8],"Bluetooth",w[10],"Firmware / %"],rows:list,note:connected.isEmpty ? w[23] : "")
+        return PanelData(headers:[w[8],t[14],t[12],t[15]+" / %"],rows:list,note:connected.isEmpty ? w[23] : live+" · "+String(list.filter{$0.a == live}.count))
     }
     static func loaded() throws -> [String:String] {
         let raw=try command("/usr/bin/kmutil",["showloaded","--list-only"])
@@ -393,13 +502,17 @@ extension PanelData {
         }
         rows.sort{$0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending}
         let source = external ? "Hackintool" : "IOViewExplorer"
-        return PanelData(headers:["Kext",w[27],["State","Estado","État","Stato","Status","Estado"][panelText.firstIndex(of:w) ?? 0],"Bundle ID"],rows:rows,note:source+" · "+w[20])
+        return PanelData(headers:["Kext",w[27],auditTerms18[panelText.firstIndex(of:w) ?? 0][14],["Bundle ID","Identificador","Identifiant","Identificatore","Kennung","Identificador"][panelText.firstIndex(of:w) ?? 0]],rows:rows,note:source+" · "+w[20])
     }
     static func sound(_ w:[String])throws -> PanelData {
         var rows=[PanelRow]()
         let tree=readTree("IOService")?.all ?? []
         let hdef=tree.first{$0.name.hasPrefix("HDEF")}
-        let drivers=(try? loaded())?.keys.filter{$0.lowercased().contains("hda") || $0.contains("AppleALC")}.sorted().joined(separator:" · ") ?? ""
+        let audio=(try? loaded()) ?? [:]
+        let drivers=audio.keys.sorted().compactMap { key -> String? in
+            guard let name=key.split(separator:".").last, ["simplehda","applealc","voodoohda","applealcu"].contains(name.lowercased()),let version=audio[key] else {return nil}
+            return String(name)+".kext v"+version
+        }.joined(separator:" · ")
         func number(_ entry:Entry?,_ k:String)->Int? { FBPort.number(FBPort.prop(entry,k)) }
         for codec in tree where codec.kind == "IOHDACodecDevice" {
             let id=FBPort.hex(number(codec,"IOHDACodecVendorID"),8)
@@ -424,7 +537,7 @@ extension PanelData {
                 rows.append(PanelRow(id:String(rows.count),name:star+str(item,"_name"),a:w[input ? 29:30],b:transport,c:rate,detail:detail,symbol:input ? "mic":"speaker.wave.2"))
             }
         }
-        return PanelData(headers:[w[8],"I/O",w[10]+" / Codec","Hz / Rev."],rows:rows,note:hdef?.name ?? "Core Audio")
+        return PanelData(headers:[w[8],"I/O",w[10]+" / Codec","Hz / Rev."],rows:rows,note:drivers.isEmpty ? (hdef?.name ?? "Core Audio") : auditTerms18[panelText.firstIndex(of:w) ?? 0][16]+" · "+drivers)
     }
 }
 
@@ -449,6 +562,7 @@ enum NetworkOrder {
         guard let prefs=SCPreferencesCreate(nil,"IOViewExplorer" as CFString,nil),
               let set=SCNetworkSetCopyCurrent(prefs),
               let order=SCNetworkSetGetServiceOrder(set) as? [String] else {throw Archive.Failure.invalid}
+        let t=auditTerms18[panelText.firstIndex(of:w) ?? 0]
         let global=SCDynamicStoreCopyValue(nil,"State:/Network/Global/IPv4" as CFString) as? [String:Any]
         var list=[PanelRow]()
         for (i,key) in order.enumerated() {
@@ -461,9 +575,84 @@ enum NetworkOrder {
             let router=state["Router"] as? String ?? "—"
             let dns=SCDynamicStoreCopyValue(nil,("State:/Network/Service/"+key+"/DNS") as CFString) as? [String:Any]
             let servers=(dns?["ServerAddresses"] as? [String])?.joined(separator:", ") ?? "—"
-            let detail=["IPv4   "+ip+"   ·   Router   "+router,"DNS   "+servers,w[28]+"   "+String(i+1)]
-            list.append(PanelRow(id:key,name:name,a:bsd,b:ip,c:active ? "★ "+w[21] : String(i+1),detail:detail,symbol:name.contains("Wi-Fi") ? "wifi":"network",priority:i>0 && SCNetworkServiceGetEnabled(s)))
+            let detail=["IPv4   "+ip+"   ·   "+t[3]+"   "+router,"DNS   "+servers,w[28]+"   "+String(i+1)]
+            let wifi=SCNetworkInterfaceGetInterfaceType(iface) == kSCNetworkInterfaceTypeIEEE80211
+            let type=wifi ? "Wi-Fi" : (SCNetworkInterfaceGetInterfaceType(iface) as String? ?? "—")
+            let state6=SCDynamicStoreCopyValue(nil,("State:/Network/Service/"+key+"/IPv6") as CFString) as? [String:Any]
+            let ip6=(state6?["Addresses"] as? [String])?.first ?? "—"
+            var media="—"
+            if bsd.hasPrefix("en"),let raw=try? PanelData.command("/sbin/ifconfig",[bsd]) {
+                let lines=String(decoding:raw,as:UTF8.self).components(separatedBy:"\n")
+                if let line=lines.first(where:{$0.contains("media:")}) {
+                    media=line.components(separatedBy:"media:").last?.trimmingCharacters(in:.whitespaces) ?? "—"
+                }
+            }
+            var row=PanelRow(id:key,name:PanelData.masked(name),a:bsd,b:ip,c:active ? "★ "+w[21] : String(i+1),detail:detail.map(PanelData.masked),symbol:wifi ? "wifi":"network",priority:i>0 && SCNetworkServiceGetEnabled(s))
+            row.specs=([w[10]+"   "+type,"BSD   "+bsd,PanelData.hiddenMAC,"IPv4   "+ip,"IPv6   "+ip6,t[3]+"   "+router,"DNS   "+servers,t[2]+"   "+media.replacingOccurrences(of:"autoselect",with:t[13]),w[28]+"   "+String(i+1)]).map(PanelData.masked)
+            list.append(row)
         }
         return PanelData(headers:[w[8],"BSD","IPv4",w[28]],rows:list)
     }
 }
+
+
+let updateWords = [
+"Check updates|Current|Update available|Unverified|Local version newer|Downloads",
+"Buscar actualizaciones|Al día|Actualizar|Sin verificar|Versión local superior|Descargas",
+"Vérifier les mises à jour|À jour|Mise à jour|Non vérifié|Version locale supérieure|Téléchargements",
+"Cerca aggiornamenti|Aggiornato|Aggiornare|Non verificato|Versione locale superiore|Download",
+"Updates suchen|Aktuell|Update verfügbar|Ungeprüft|Lokale Version neuer|Downloads",
+"Procurar atualizações|Atualizado|Atualizar|Não verificado|Versão local superior|Transferências"].map{$0.components(separatedBy:"|")}
+
+enum KextRelease {
+    static let sources = [
+        "lilu":"acidanthera/Lilu","applealc":"acidanthera/AppleALC",
+        "whatevergreen":"acidanthera/WhateverGreen","restrictevents":"acidanthera/RestrictEvents",
+        "virtualsmc":"acidanthera/VirtualSMC","nvmefix":"acidanthera/NVMeFix",
+        "cputscsync":"acidanthera/CpuTscSync","intelmausi":"acidanthera/IntelMausi",
+        "brcmpatchram3":"acidanthera/BrcmPatchRAM","simplehda":"laobamac/SimpleHDA",
+        "airportitlwm":"OpenIntelWireless/itlwm","itlwm":"OpenIntelWireless/itlwm",
+        "intelbluetoothfirmware":"OpenIntelWireless/IntelBluetoothFirmware",
+        "realtekrtl8111":"Mieze/RTL8111_driver_for_OS_X"
+    ]
+    static func version(_ raw:String)->[Int]? {
+        let v=raw.first?.lowercased()=="v" ? String(raw.dropFirst()) : raw
+        let fields=v.components(separatedBy:".")
+        guard (2...4).contains(fields.count),fields.allSatisfy({!$0.isEmpty && $0.allSatisfy{$0.isNumber} && Int($0) != nil}) else {return nil}
+        return fields.compactMap{Int($0)} + Array(repeating:0,count:4-fields.count)
+    }
+    static func status(_ local:String,_ remote:String)->Int {
+        guard let a=version(local),let b=version(remote) else {return 3}
+        return a==b ? 1 : a.lexicographicallyPrecedes(b) ? 2 : 4
+    }
+    static func fetch(_ names:[String]) async -> [String:String] {
+        let projects=Set(names.compactMap{sources[$0.lowercased()]})
+        return await withTaskGroup(of:(String,String?).self) { group in
+            for repo in projects {
+                group.addTask {
+                    let url=URL(string:"https://api.github.com/repos/"+repo+"/releases/latest")!
+                    var req=URLRequest(url:url,timeoutInterval:12)
+                    req.setValue("IOViewExplorer",forHTTPHeaderField:"User-Agent")
+                    guard let (bytes,response)=try? await URLSession.shared.data(for:req),
+                          (response as? HTTPURLResponse)?.statusCode == 200,
+                          let json=try? JSONSerialization.jsonObject(with:bytes) as? [String:Any],
+                          json["draft"] as? Bool == false,json["prerelease"] as? Bool == false,
+                          let tag=json["tag_name"] as? String,version(tag) != nil else {return (repo,nil)}
+                    return (repo,tag)
+                }
+            }
+            var result=[String:String]()
+            for await (key,value) in group {result[key]=value}
+            return result
+        }
+    }
+}
+
+let auditTerms18 = [
+"Vendor|Driver|Link|Router|Mouse|Keyboard|Display|Phone|On|Off|OK|Battery|Type|Automatic|State|Firmware|Loaded",
+"Fabricante|Controlador|Enlace|Puerta de enlace|Ratón|Teclado|Pantalla|Teléfono|Activado|Desactivado|Aceptar|Batería|Tipo|Automático|Estado|Firmware|En memoria",
+"Fabricant|Pilote|Liaison|Passerelle|Souris|Clavier|Écran|Téléphone|Activé|Désactivé|OK|Batterie|Type|Automatique|État|Micrologiciel|En mémoire",
+"Produttore|Driver|Collegamento|Gateway|Mouse|Tastiera|Schermo|Telefono|Attivo|Disattivo|OK|Batteria|Tipo|Automatico|Stato|Firmware|In memoria",
+"Hersteller|Treiber|Verbindung|Gateway|Maus|Tastatur|Bildschirm|Telefon|Ein|Aus|OK|Batterie|Typ|Automatisch|Status|Firmware|Geladen",
+"Fabricante|Controlador|Ligação|Gateway|Rato|Teclado|Ecrã|Telefone|Ativo|Inativo|OK|Bateria|Tipo|Automático|Estado|Firmware|Em memória"
+].map{$0.components(separatedBy:"|")}
