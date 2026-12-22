@@ -4,7 +4,11 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.7
+# IOViewExplorer 1.8
+
+Klicke in Netzwerk, Bluetooth oder Thunderbolt / USB4 auf eine Zeile für Details. Netzwerk und Bluetooth verbergen MAC-Adressen auch im TXT-Bericht. Prüfe Namen und IP-Adressen vor dem Teilen. Bluetooth unterscheidet verbundene und getrennte Geräte. Ton zeigt geladene Audio-Kexts mit Version in Rot.
+
+Prüfe Kext-Updates auf GitHub. 🟢 Aktuell · 🔴 Update verfügbar · ⚪ Ungeprüft oder lokal neuer. Downloads öffnet die Veröffentlichung des Autors. Die App installiert keine Kexts und ändert die EFI nicht.
 
 Der Speicherbereich zeigt pro physischem Laufwerk Format, Gesamtkapazität und belegten Platz. Der grüne Punkt markiert das macOS-Startlaufwerk. Ein Strich steht für einen unbekannten Wert.
 
@@ -18,7 +22,7 @@ Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann di
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.7 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip)
+**[1.8 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip)
 
 Die Statusleiste zählt neue (+), getrennte (−) und geänderte (~) Einträge auch in eingeklappten Zweigen. Gerätesymbole lassen sich unter Einstellungen → Ansicht aktivieren. Die Bilder zeigen Beispieldaten.
 
@@ -44,7 +48,7 @@ Die kompakte Symbolleiste lässt mehr Platz für Geräte. Die Kreispfeile neben 
 
 **Prüfungen → USB**
 
-Schließe jeweils ein USB-Gerät an. Der TXT-Bericht enthält die UTC-Zeit und verfügbare HS- oder SS-Ports. Vergleiche Aufnahmen als HTML oder TXT.
+Schließe jeweils ein USB-Gerät an. Der TXT-Bericht enthält die UTC-Zeit und verfügbare HS- oder SS-Ports.
 
 Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeiten der Treiber sind daraus nicht ersichtlich.
 
@@ -63,7 +67,7 @@ Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die 
 
 Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 / 1.5 **IOViewExplorer → Nach Updates suchen…**.
 
-Auf Intel getestet. Tests der 1.7 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
+Auf Intel getestet. Tests der 1.8 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 
@@ -81,11 +85,7 @@ Bestätige, um ZIP und Ordner zu speichern. DSDT.aml erfordert ACPI. DSDT.dsl un
 - `IOViewExplorer.ioreg` · `Audit.txt`
 - `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
-### 2. Nur PCI-Geräte
-
-Wähle **PCI ohne Seriennummern exportieren…**. Du erhältst eine TXT- und eine JSON-Datei.
-
-### 3. Getrennte Verbindungen
+### 2. Getrennte Verbindungen
 
 **Prüfungen → Zeitprüfung** · 1–60 min · TXT · UTC
 

@@ -1,10 +1,14 @@
-![IOViewExplorer 1.7 by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.8 by kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.7
+# IOViewExplorer 1.8
+
+Click a **Network**, **Bluetooth** or **Thunderbolt / USB4** row for details. Network and Bluetooth mask MAC addresses in the panel and TXT. Check names and IP addresses before sharing. Bluetooth separates connected and remembered offline devices. Sound highlights loaded audio kexts and versions in red.
+
+In **Hackintosh kexts**, check for updates on GitHub. 🟢 Current · 🔴 Update available · ⚪ Unverified or newer local build. Downloads opens the author’s release page. Check compatibility before downloading. The app does not install kexts or edit your EFI.
 
 Storage shows one row per physical disk with its format, total capacity and used space. The green dot marks the macOS startup disk. A dash means usage could not be determined.
 
@@ -18,9 +22,9 @@ See which devices macOS detects, check their properties and find out when a devi
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-[![Download 1.7 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)
+[![Download 1.8 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 The status bar counts new (+), disconnected (−) and modified (~) entries, including collapsed branches. Turn on device icons in Settings → View. The screenshots use sample data.
 
@@ -46,7 +50,7 @@ The compact toolbar leaves more room for devices. Use the circular arrows beside
 
 **Audits → USB**
 
-Plug in one device at a time. The timed USB report logs changes in UTC and includes HS or SS port names when available. Compare two snapshots as HTML or TXT.
+Plug in one device at a time. The timed USB report logs changes in UTC and includes HS or SS port names when available.
 
 View can number the tree or show a global list by registry ID. This order does not establish driver startup times.
 
@@ -65,7 +69,7 @@ Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unz
 
 If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choose **IOViewExplorer → Check for updates…**.
 
-Tested on Intel. Physical testing of 1.7 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
+Tested on Intel. Physical testing of 1.8 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
 
 ## Find a USB device
 
@@ -85,11 +89,7 @@ Confirm to save a ZIP and a folder. DSDT.aml needs ACPI. DSDT.dsl and its text c
 - `IOViewExplorer.ioreg` · `Audit.txt`
 - `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
-### 2. PCI list only
-
-Choose **Export limited PCI report…**. You get two files, TXT and JSON, without serial numbers.
-
-### 3. Disconnect log
+### 2. Disconnect log
 
 **Audits → Timed audit** · 1–60 min · TXT · UTC
 

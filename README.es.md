@@ -1,10 +1,14 @@
-![IOViewExplorer 1.7 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.8 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.7
+# IOViewExplorer 1.8
+
+Pulsa una fila de **Red**, **Bluetooth** o **Thunderbolt / USB4** para ver sus datos. Red y Bluetooth ocultan las MAC también en el TXT. Revisa los nombres y las IP antes de compartirlo. Bluetooth distingue los dispositivos conectados de los que macOS recuerda como desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones.
+
+En **Kexts de Hackintosh**, pulsa **Buscar actualizaciones**. 🟢 Al día · 🔴 Hay una versión más reciente · ⚪ Sin verificar o versión local superior. **Descargas** abre la publicación del autor en GitHub. Comprueba la compatibilidad con macOS antes de elegir un archivo. La aplicación no instala kexts ni modifica la EFI.
 
 Almacenamiento muestra una fila por disco físico con formato, capacidad total y espacio ocupado. El punto verde identifica el disco de arranque de macOS. Una raya indica que no se pudo calcular la ocupación.
 
@@ -18,7 +22,7 @@ Consulta qué dispositivos detecta macOS, revisa sus propiedades y averigua cuá
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Descargar 1.7 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.8 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 La barra inferior cuenta las altas (+), bajas (−) y entradas modificadas (~), incluso en ramas plegadas. Activa los iconos en Ajustes → Visualización. Las capturas usan datos de ejemplo.
 
@@ -44,7 +48,7 @@ La barra compacta deja más espacio para los dispositivos. Pulsa las flechas cir
 
 **Auditorías → USB**
 
-En Auditoría USB conecta un dispositivo cada vez. El TXT registra los cambios en hora UTC e identifica los puertos HS o SS cuando están disponibles. También puedes comparar capturas en HTML o TXT.
+En Auditoría USB conecta un dispositivo cada vez. El TXT registra los cambios en hora UTC e identifica los puertos HS o SS cuando están disponibles.
 
 En Visualización puedes numerar el árbol o ver una lista global por ID de registro. Ese orden no indica cuándo arrancó cada controlador. [Guía de la 1.3](LEEME.md)
 
@@ -63,7 +67,7 @@ Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterio
 
 Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 1.7 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 1.8 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 
@@ -83,11 +87,7 @@ Pulsa Acepto para guardar un ZIP y una carpeta. DSDT.aml requiere ACPI. DSDT.dsl
 - `IOViewExplorer.ioreg` · `Audit.txt`
 - `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
-### 2. Solo la lista de dispositivos PCI
-
-Elige **Exportar PCI sin números de serie…**. Obtendrás dos archivos, TXT y JSON, sin la captura del registro ni la DSDT.
-
-### 3. Registro de desconexiones
+### 2. Registro de desconexiones
 
 **Auditorías → Auditoría temporizada** · 1–60 min · TXT · UTC
 

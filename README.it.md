@@ -4,7 +4,11 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.7
+# IOViewExplorer 1.8
+
+Fai clic su una riga di Rete, Bluetooth o Thunderbolt / USB4 per i dettagli. Rete e Bluetooth nascondono gli indirizzi MAC anche nel TXT. Controlla nomi e IP prima di condividere. Bluetooth distingue i dispositivi connessi e disconnessi. Audio evidenzia in rosso i kext audio caricati e le versioni.
+
+Cerca gli aggiornamenti dei kext su GitHub. 🟢 Aggiornato · 🔴 Aggiornamento disponibile · ⚪ Non verificato o versione locale superiore. Download apre la pagina dell’autore senza installare kext o modificare la EFI.
 
 Archiviazione mostra una riga per disco fisico con formato, capacità totale e spazio occupato. Il punto verde indica il disco di avvio di macOS. Un trattino indica un dato non disponibile.
 
@@ -18,7 +22,7 @@ Scopri quali dispositivi rileva macOS, consulta le proprietà e verifica quando 
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Scarica la 1.7 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip)
+**[Scarica la 1.8 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip)
 
 La barra di stato conta le voci nuove (+), disconnesse (−) e modificate (~) anche nei rami chiusi. Attiva le icone in Impostazioni → Vista. Le immagini mostrano dati di esempio.
 
@@ -44,7 +48,7 @@ La barra compatta lascia più spazio ai dispositivi. Le frecce circolari accanto
 
 **Verifiche → USB**
 
-Collega un dispositivo USB alla volta. Il TXT registra eventi in UTC e porte HS o SS quando disponibili. Confronta le istantanee in HTML o TXT.
+Collega un dispositivo USB alla volta. Il TXT registra eventi in UTC e porte HS o SS quando disponibili.
 
 L’albero numerato e l’elenco globale seguono gli ID del registro. Non indicano quando si avviano i driver.
 
@@ -63,7 +67,7 @@ Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedent
 
 Se usi la versione 1.0, installa la nuova versione manualmente. Con la 1.1 / 1.2 / 1.3 / 1.4 / 1.5 scegli **IOViewExplorer → Cerca aggiornamenti…**.
 
-Testata su Intel. La versione 1.7 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
+Testata su Intel. La versione 1.8 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
 
 ## Come trovare un dispositivo USB
 
@@ -81,11 +85,7 @@ Conferma per salvare lo ZIP e la cartella. DSDT.aml richiede ACPI. DSDT.dsl e la
 - `IOViewExplorer.ioreg` · `Audit.txt`
 - `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
-### 2. Solo dispositivi PCI
-
-Scegli **Esporta PCI senza numeri di serie…** per ottenere due file, TXT e JSON.
-
-### 3. Registro delle disconnessioni
+### 2. Registro delle disconnessioni
 
 **Verifiche → Audit a tempo** · 1–60 min · TXT · UTC
 
