@@ -1,10 +1,41 @@
-![IOViewExplorer](Screenshots/Header.png)
+![IOViewExplorer](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Créé par <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Aide à la programmation · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.8
+**macOS Tahoe 26+ · Intel · Apple Silicon**
+
+**[Télécharger la 1.8 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip)
+
+## 🔎 Pourquoi ces audits ?
+
+Suivez un périphérique USB du registre d’E/S au rapport TXT. IOViewExplorer lit via IOKit le même registre que `ioreg`. Pour les disques et les kexts, il utilise aussi `diskutil` et `kmutil`.
+
+### 🟦 Quel port détecte le clavier ?
+
+![USB · HS03](Screenshots/usb-18.png)
+
+**Demo Keyboard → HS03** · `0xAA300000` · [📄 Extrait TXT](Examples/USB.txt)
+
+<details>
+<summary><b>Autres exemples · APFS + Kexts</b></summary>
+
+### 🟢 Quel est le disque de démarrage ?
+
+![APFS · disk0](Screenshots/storage-18.png)
+
+**Orion Demo NVMe → disk0** · APFS · [📄 Extrait TXT](Examples/Storage.txt)
+
+### 🟣 Quel kext est chargé ?
+
+![DemoAudio · 2.1.0](Screenshots/kext-18.png)
+
+**DemoAudio → 2.1.0** · `kmutil` · [📄 Extrait TXT](Examples/Kexts.txt)
+
+</details>
+
+## IOViewExplorer 1.8
 
 Cliquez sur une ligne de Réseau, Bluetooth ou Thunderbolt / USB4 pour afficher les détails. Réseau et Bluetooth masquent les adresses MAC, même dans le TXT. Vérifiez les noms et les IP avant de partager. Bluetooth distingue les appareils connectés et déconnectés. Son indique en rouge les kexts audio chargés et leurs versions.
 
@@ -19,10 +50,6 @@ Consultez les périphériques USB, écrans et connecteurs framebuffer, réseau, 
 Utilisez **Recharger l’arborescence (⌘R)** pour actualiser la vue et retracer les lignes. Elles sont aussi redessinées à la restauration ou à la réouverture de la fenêtre.
 
 Découvrez les appareils détectés par macOS, consultez leurs propriétés et repérez les déconnexions.
-
-**macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
-
-**[Télécharger la 1.8 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip)
 
 La barre d’état compte les entrées ajoutées (+), déconnectées (−) et modifiées (~), même dans les branches repliées. Activez les icônes dans Réglages → Affichage. Les captures utilisent des données fictives.
 
@@ -100,3 +127,11 @@ Confirmez pour enregistrer le ZIP et le dossier. DSDT.aml nécessite ACPI. DSDT.
 **Xcode 26** · `sh Tools/dependency.sh` → `IOViewExplorer.xcodeproj`
 
 © 2026 kaoskinkae
+
+
+## 💙 Merci à la communauté Hackintosh
+
+J’ai partagé des idées avec les deux projets. Merci à [Hackintool](https://github.com/benbaker76/Hackintool) pour son approche de l’analyse USB et PCI et à [About This Hack](https://github.com/2009-Nissan-Cube/About-This-Hack) pour la clarté de ses fiches.
+
+**Nous évoluons en permanence.**  
+[💬 Partager un test ou une idée](https://github.com/kaoskinkae/IOViewExplorer/issues/new) · kaoskinkae · Hackintosh España

@@ -1,0 +1,19 @@
+IOViewExplorer 1.8 · DEMO
+DEMO   ·   Sample data
+Device	Port	Location ID	VID / PID
+Demo Keyboard	HS03	0xAA300000	0xF00D / 0x0001
+    Example Labs   ·   IOUSBHostDevice
+    Demo USB controller   ·   HS03
+    /Root/Demo/XHC/HS03/Demo Keyboard
+Demo Camera	HS06	0xAA600000	0xF00D / 0x0002
+    Example Labs   ·   IOUSBHostDevice
+    Demo USB controller   ·   HS06
+    /Root/Demo/XHC/HS06/Demo Camera
+Demo Audio	HS08	0xAA800000	0xF00D / 0x0003
+    Example Labs   ·   IOUSBHostDevice
+    Demo USB controller   ·   HS08
+    /Root/Demo/XHC/HS08/Demo Audio
+Demo SSD	SS02	0xAB200000	0xF00D / 0x0004
+    Example Labs   ·   IOUSBHostDevice
+    Demo USB controller   ·   SS02
+    /Root/Demo/XHC/SS02/Demo SSD

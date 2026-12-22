@@ -1,0 +1,12 @@
+IOViewExplorer 1.8 · DEMO
+DEMO   ·   Disk in use by macOS
+Device	Format	Total	Used
+Orion Demo NVMe	APFS	500 GB	185 GB
+    disk0   ·   APFS   ·   Disk in use by macOS
+    Total  500 GB   ·   Used  185 GB
+Lagoon Demo SSD	exFAT	1 TB	390 GB
+    disk1   ·   exFAT
+    Total  1 TB   ·   Used  390 GB
+Reef Demo HDD	NTFS	2 TB	1.6 TB
+    disk2   ·   NTFS
+    Total  2 TB   ·   Used  1.6 TB
