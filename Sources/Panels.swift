@@ -1,3 +1,4 @@
+import CoreWLAN
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -26,6 +27,7 @@ struct PanelRow:Identifiable {
     var detail:[String]
     var symbol:String = ""
     var priority = false
+    var privateAddress:String?
     var specs:[String] = []
     var releaseState=0
     var releaseURL:URL?
@@ -107,6 +109,7 @@ struct AuditPanel:View {
     var w:[String] { panelText[lang] }
     @State var data = PanelData(headers:[],rows:[])
     @State var selected = 0
+    @State var expanded:String?
     @State var inspected:PanelRow?
     @State var checking=false
     @State var busy = false
@@ -125,7 +128,7 @@ struct AuditPanel:View {
                 Text(kind == .thunderbolt && data.rows.isEmpty ? "" : data.note).font(.callout).foregroundColor(kind == .audio && data.note.contains(".kext") ? .red : .secondary).help(data.note).lineLimit(1)
                 Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy || checking).help(w[7])
             }
-            if data.headers.count == 4 { line(data.headers).font(.caption).foregroundStyle(.secondary) }
+            if kind != .network && data.headers.count == 4 { line(data.headers).font(.caption).foregroundStyle(.secondary) }
             Divider()
             VStack(spacing:2) {
                 if busy && kind == .storage && data.rows.isEmpty {
@@ -138,9 +141,24 @@ struct AuditPanel:View {
                 else {
                     ForEach(Array(data.rows.indices.dropFirst(page*size).prefix(size)),id:\.self) { i in
                         let r=data.rows[i]
-                        Button { selected=i; if !r.specs.isEmpty { inspected=r } } label:{
+                        Button {
+                            selected=i
+                            if kind == .network { expanded = expanded == r.id ? nil : r.id }
+                            else if !r.specs.isEmpty { inspected=r }
+                        } label:{
                             VStack(spacing:2) {
-                                line([r.name,r.a,r.b,r.c],boot:r.bootDisk,release:r.releaseState)
+                                if kind == .network {
+                                    HStack {
+                                        Image(systemName:expanded==r.id ? "chevron.down":"chevron.right").frame(width:12)
+                                        Image(systemName:r.symbol).foregroundStyle(Color.accentColor)
+                                        Text(r.name).bold()
+                                        Text("("+r.a+")").foregroundStyle(.secondary)
+                                        Spacer()
+                                        if r.c.hasPrefix("★") {Text(r.c).foregroundStyle(.secondary)}
+                                        Circle().fill(r.b == netWords[lang][2] ? Color.green : Color.secondary).frame(width:7,height:7)
+                                        Text(r.b)
+                                    }.padding(.horizontal,9)
+                                } else {line([r.name,r.a,r.b,r.c],boot:r.bootDisk,release:r.releaseState)}
                                 if let fraction = r.fraction {
                                     GeometryReader { geo in
                                         Capsule().fill(Color.secondary.opacity(0.18))
@@ -153,11 +171,12 @@ struct AuditPanel:View {
                             }.frame(height:kind == .kext ? 18 : 24).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         .background(selected==i ? Color.accentColor.opacity(0.16) : Color.primary.opacity(i%2==0 ? 0.045 : 0),in:RoundedRectangle(cornerRadius:5))
+                        if kind == .network && expanded == r.id { LinkDetails(row:r,lang:lang).id(r.id) }
                     }
                 }
             }.frame(maxWidth:.infinity,minHeight:kind == .kext ? 238 : 128,alignment:.top)
             Divider()
-            if data.rows.indices.contains(selected) {
+            if kind != .network && data.rows.indices.contains(selected) {
                 let r=data.rows[selected]
                 HStack(spacing:18) {
                     VStack(spacing:7) {
@@ -213,7 +232,7 @@ struct AuditPanel:View {
                     let pair=row.specs[i].components(separatedBy:"   ")
                     HStack(alignment:.top) {
                         Text(pair[0]).foregroundStyle(.secondary).frame(width:128,alignment:.leading)
-                        Text(pair.dropFirst().joined(separator:" ")).textSelection(.enabled).lineLimit(4)
+                        if pair[0]=="MAC" { PrivateMAC(value:row.privateAddress,lang:lang) } else { Text(pair.dropFirst().joined(separator:" ")).textSelection(.enabled).lineLimit(4) }
                     }
                 }
                 HStack { Spacer(); Button(auditTerms18[lang][10]) { inspected=nil }.keyboardShortcut(.defaultAction) }
@@ -256,6 +275,7 @@ struct AuditPanel:View {
     }
     func refresh() {
         guard !busy else {return}
+        expanded=nil
         busy=true
         let k=kind, words=w
         DispatchQueue.global(qos:.userInitiated).async {
@@ -430,6 +450,7 @@ extension PanelData {
             list.append(PanelRow(id:"controller",name:w[22],a:state,b:via,c:str(d,"controller_firmwareVersion"),detail:detail))
         }
         if !list.isEmpty {
+            list[0].privateAddress=address(d["controller_address"] as? String)
             list[0].specs=[w[22]+"   "+list[0].a,w[10]+"   "+list[0].b,hiddenMAC,"Chipset   "+str(d,"controller_chipset"),t[15]+"   "+list[0].c,t[1]+"   "+driver]
         }
         let lang=panelText.firstIndex(of:w) ?? 0
@@ -452,6 +473,7 @@ extension PanelData {
                     let features=(info["device_services"] as? [String])?.joined(separator:", ") ?? str(info,"device_services")
                     let details=["VID / PID   "+ids,t[15]+"   "+firmware,"RSSI   "+signal]
                     var row=PanelRow(id:String(list.count),name:masked(name),a:status,b:masked(kind),c:masked(battery.isEmpty ? firmware : battery),detail:details.map(masked))
+                    row.privateAddress=address(info["device_address"] as? String)
                     row.specs=([t[14]+"   "+status,t[12]+"   "+kind,hiddenMAC]+details+[t[11]+"   "+(battery.isEmpty ? "—":battery),services+"   "+features]).map(masked)
                     list.append(row)
                 }
@@ -563,6 +585,8 @@ enum NetworkOrder {
               let set=SCNetworkSetCopyCurrent(prefs),
               let order=SCNetworkSetGetServiceOrder(set) as? [String] else {throw Archive.Failure.invalid}
         let t=auditTerms18[panelText.firstIndex(of:w) ?? 0]
+        let nw=netWords[panelText.firstIndex(of:w) ?? 0]
+        let nodes=readTree("IOService")?.all ?? []
         let global=SCDynamicStoreCopyValue(nil,"State:/Network/Global/IPv4" as CFString) as? [String:Any]
         var list=[PanelRow]()
         for (i,key) in order.enumerated() {
@@ -581,17 +605,38 @@ enum NetworkOrder {
             let state6=SCDynamicStoreCopyValue(nil,("State:/Network/Service/"+key+"/IPv6") as CFString) as? [String:Any]
             let ip6=(state6?["Addresses"] as? [String])?.first ?? "—"
             var media="—"
+            var mac=SCNetworkInterfaceGetHardwareAddressString(iface) as String?
             if bsd.hasPrefix("en"),let raw=try? PanelData.command("/sbin/ifconfig",[bsd]) {
                 let lines=String(decoding:raw,as:UTF8.self).components(separatedBy:"\n")
+                if let ether=lines.first(where:{$0.trimmingCharacters(in:.whitespaces).hasPrefix("ether ")}) {
+                    mac=ether.split(whereSeparator:{$0.isWhitespace}).dropFirst().first.map(String.init)
+                }
                 if let line=lines.first(where:{$0.contains("media:")}) {
                     media=line.components(separatedBy:"media:").last?.trimmingCharacters(in:.whitespaces) ?? "—"
                 }
             }
             var row=PanelRow(id:key,name:PanelData.masked(name),a:bsd,b:ip,c:active ? "★ "+w[21] : String(i+1),detail:detail.map(PanelData.masked),symbol:wifi ? "wifi":"network",priority:i>0 && SCNetworkServiceGetEnabled(s))
             row.specs=([w[10]+"   "+type,"BSD   "+bsd,PanelData.hiddenMAC,"IPv4   "+ip,"IPv6   "+ip6,t[3]+"   "+router,"DNS   "+servers,t[2]+"   "+media.replacingOccurrences(of:"autoselect",with:t[13]),w[28]+"   "+String(i+1)]).map(PanelData.masked)
+            row.privateAddress=PanelData.address(mac)
+            row.b=nw[(ip != "—" || ip6 != "—") ? 2 : 3]
+            let interface=nodes.first{$0.name==bsd}
+            let ancestors=nodes.filter{interface?.id.hasPrefix($0.id+"/")==true}.reversed()
+            let model=ancestors.compactMap{FBPort.text(FBPort.prop($0,"model"))}.first ?? ancestors.first?.kind ?? "—"
+            let driver=ancestors.compactMap{FBPort.text(FBPort.prop($0,"CFBundleIdentifier"))}.first ?? "—"
+            row.specs.insert(nw[4]+"   "+PanelData.masked(model),at:2)
+            row.specs.insert(nw[5]+"   "+PanelData.masked(driver),at:3)
+            if wifi {
+                let radio=CWWiFiClient.shared().interface(withName:bsd)
+                let channel=radio?.wlanChannel().map{String($0.channelNumber)} ?? "—"
+                let rate=radio?.transmitRate() ?? 0
+                let ssid=PanelData.masked(radio?.ssid() ?? "—")
+                let phy=radio?.activePHYMode().rawValue ?? 0
+                let modes=[0:"—",1:"802.11a",2:"802.11b",3:"802.11g",4:"802.11n",5:"802.11ac",6:"802.11ax"]
+                row.specs += [nw[8]+"   "+ssid,nw[6]+"   "+channel,"PHY   "+(modes[Int(phy)] ?? "—"),nw[7]+"   "+(rate>0 ? String(format:"%.1f Mbps",rate):"—")]
+            }
             list.append(row)
         }
-        return PanelData(headers:[w[8],"BSD","IPv4",w[28]],rows:list)
+        return PanelData(headers:[w[8],"BSD",t[14],w[28]],rows:list)
     }
 }
 
@@ -656,3 +701,57 @@ let auditTerms18 = [
 "Hersteller|Treiber|Verbindung|Gateway|Maus|Tastatur|Bildschirm|Telefon|Ein|Aus|OK|Batterie|Typ|Automatisch|Status|Firmware|Geladen",
 "Fabricante|Controlador|Ligação|Gateway|Rato|Teclado|Ecrã|Telefone|Ativo|Inativo|OK|Bateria|Tipo|Automático|Estado|Firmware|Em memória"
 ].map{$0.components(separatedBy:"|")}
+
+let netWords = [
+"Show MAC|Hide MAC|Connected|Disconnected|Controller|Driver|Channel|Transmit rate|Network name|Details",
+"Mostrar MAC|Ocultar MAC|Conectado|No conectado|Controlador|Driver|Canal|Transmisión|Nombre de red|Detalles",
+"Afficher la MAC|Masquer la MAC|Connecté|Déconnecté|Contrôleur|Pilote|Canal|Débit|Nom du réseau|Détails",
+"Mostra MAC|Nascondi MAC|Connesso|Disconnesso|Controller|Driver|Canale|Trasmissione|Nome rete|Dettagli",
+"MAC anzeigen|MAC ausblenden|Verbunden|Getrennt|Controller|Treiber|Kanal|Datenrate|Netzwerkname|Details",
+"Mostrar MAC|Ocultar MAC|Ligado|Desligado|Controlador|Driver|Canal|Transmissão|Nome da rede|Detalhes"
+].map{$0.components(separatedBy:"|")}
+
+struct PrivateMAC:View {
+    let value:String?
+    let lang:Int
+    @State private var visible=false
+    var body:some View {
+        HStack(spacing:6) {
+            if let value {
+                Text(visible ? value : "••:••:••:••:••:••").monospaced()
+                Button {visible.toggle()} label:{
+                    Image(systemName:visible ? "eye.slash":"eye")
+                }.buttonStyle(.plain).help(netWords[lang][visible ? 1:0]).accessibilityLabel(netWords[lang][visible ? 1:0])
+            } else {Text("—")}
+        }.onDisappear {visible=false}.onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)) { _ in visible=false }
+    }
+}
+
+struct LinkDetails:View {
+    let row:PanelRow
+    let lang:Int
+    var body:some View {
+        LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],alignment:.leading,spacing:7) {
+            ForEach(row.specs.indices,id:\.self) { i in
+                let field=row.specs[i].components(separatedBy:"   ")
+                HStack(spacing:5) {
+                    Text(field[0]).foregroundStyle(.secondary).frame(width:111,alignment:.leading)
+                    if field[0]=="MAC" {PrivateMAC(value:row.privateAddress,lang:lang)}
+                    else {
+                        let value=field.dropFirst().joined(separator:" ")
+                        Text(value).lineLimit(1).truncationMode(.middle).help(value).textSelection(.enabled)
+                    }
+                }
+            }
+        }.padding(9).background(Color.secondary.opacity(0.06),in:RoundedRectangle(cornerRadius:8))
+    }
+}
+extension PanelData {
+    static func address(_ raw:String?)->String? {
+        guard let raw else {return nil}
+        let clean=raw.replacingOccurrences(of:"-",with:"").replacingOccurrences(of:":",with:"").uppercased()
+        guard clean.count==12,clean.allSatisfy({$0.isHexDigit}),clean != "000000000000",clean != "FFFFFFFFFFFF" else {return nil}
+        let chars=Array(clean)
+        return stride(from:0,to:12,by:2).map{String(chars[$0...($0+1)])}.joined(separator:":")
+    }
+}

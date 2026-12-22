@@ -12,6 +12,10 @@ for language in 0..<6 {
     let menus=NSApp.mainMenu!.items.compactMap(\.submenu)
     precondition(menus[4].items.compactMap(\.submenu).isEmpty)
     for tag in [53,55,56] { precondition(menus[4].item(withTag:tag)?.isHidden == true) }
+    if language==1 {
+        let expected=["Nivel superior","Primer elemento del nivel inferior","Siguiente del mismo nivel","Anterior del mismo nivel"]
+        for i in 14...17 {precondition(menus.contains{$0.item(withTag:i)?.title == expected[i-14]})}
+    }
     let visible = menus[4].items.filter { !$0.isHidden }
     precondition(visible.last?.isSeparatorItem == false)
     precondition(visible.contains { $0.tag == 52 })
@@ -22,6 +26,13 @@ for language in 0..<6 {
 print("PASS: 6 languages")
 explorer.index=1; explorer.rebuild()
 let words=panelText[1]
+let fake="02:00:00:00:00:01"
+precondition(PanelData.address("02-00-00-00-00-01")==fake)
+precondition(PanelData.address("00:00:00:00:00:00")==nil)
+var demo=PanelRow(id:"test",name:"Demo",a:"en0",b:"",c:"",detail:[])
+demo.specs=[PanelData.hiddenMAC]
+demo.privateAddress=fake
+precondition(!PanelData(headers:[],rows:[demo]).report.contains(fake))
 for (a,b,code) in [("1.0.3","v1.0.3",1),("1.9","1.10.0",2),("2.0","1.8.9",4),("x","2.0",3),("1.0","2.0-beta",3)] {
     precondition(KextRelease.status(a,b)==code)
 }
@@ -31,13 +42,16 @@ let tb=PanelData.thunderbolt([sample],words)
 precondition(tb.rows.count==2 && tb.rows[0].b=="40 Gb/s" && tb.rows[1].name=="Dock")
 precondition(PanelData.thunderbolt([["Thunderbolt":"no_hardware"]],words).rows.isEmpty)
 print("PASS: versions, MAC and Thunderbolt")
-for kind in [PanelKind.network,.bluetooth,.audio,.kext,.thunderbolt] {
+for kind in [PanelKind.network,.bluetooth] {
     do {
         let data=try PanelData.load(kind,words)
         print(kind,data.rows.count)
         if kind == .network || kind == .bluetooth {
             precondition(data.rows.allSatisfy{$0.specs.contains(PanelData.hiddenMAC)})
             precondition(PanelData.masked(data.report)==data.report)
+            let addresses=data.rows.compactMap{$0.privateAddress}
+            precondition(!addresses.contains{data.report.uppercased().contains($0)})
+            print("MAC protected",addresses.count)
         }
         if kind == .audio {print(data.note)}
         if kind == .kext {

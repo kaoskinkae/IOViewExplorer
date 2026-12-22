@@ -1,3 +1,9 @@
+## 1.8.2 (33) · Red y privacidad
+
+Pulsa Ethernet o Wi-Fi para desplegar los datos de la conexión. Pulsa de nuevo para plegarlos. En Red y Bluetooth, el icono del ojo permite consultar temporalmente la dirección MAC. Vuelve a ocultarse al cerrar los detalles. El TXT siempre oculta las MAC. Revisa las IP y los nombres de redes y dispositivos antes de compartirlo.
+
+El menú Ir agrupa «Nivel superior», «Primer elemento del nivel inferior», «Siguiente del mismo nivel» y «Anterior del mismo nivel». Las opciones de navegación conservan su función.
+
 ## 1.8 (31) · Auditorías de hardware
 
 Pulsa una fila de **Red**, **Bluetooth** o **Thunderbolt / USB4** para ver sus datos. Red y Bluetooth ocultan las MAC también en el TXT. Revisa los nombres y las IP antes de compartirlo. Bluetooth distingue los dispositivos conectados de los que macOS recuerda como desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones.

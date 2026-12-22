@@ -1,4 +1,11 @@
-# IOViewExplorer 1.8
+# IOViewExplorer 1.8.2
+
+## 1.8.2 (33) · Red y privacidad
+
+Pulsa Ethernet o Wi-Fi para desplegar los datos de la conexión. Pulsa de nuevo para plegarlos. En Red y Bluetooth, el icono del ojo permite consultar temporalmente la dirección MAC. Vuelve a ocultarse al cerrar los detalles. El TXT siempre oculta las MAC. Revisa las IP y los nombres de redes y dispositivos antes de compartirlo.
+
+El menú Ir agrupa «Nivel superior», «Primer elemento del nivel inferior», «Siguiente del mismo nivel» y «Anterior del mismo nivel». Las opciones de navegación conservan su función.
+
 
 Almacenamiento muestra una fila por disco físico con formato, capacidad total y espacio ocupado. El punto verde identifica el disco de arranque de macOS. Una raya indica que no se pudo calcular la ocupación.
 
