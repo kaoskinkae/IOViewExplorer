@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8 de kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 1.8.2 de kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
@@ -6,7 +6,7 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Descargar 1.8 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.8.2 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 ## 🔎 ¿Por qué hacemos auditorías?
 
@@ -35,7 +35,9 @@ Sigue el recorrido de un dispositivo USB desde el registro de E/S hasta un TXT. 
 
 </details>
 
-## IOViewExplorer 1.8
+## IOViewExplorer 1.8.2
+
+Pulsa Ethernet o Wi-Fi para desplegar los datos de la conexión. Pulsa de nuevo para plegarlos. En Red y Bluetooth, el icono del ojo permite consultar temporalmente la dirección MAC. Vuelve a ocultarse al cerrar los detalles. El TXT siempre oculta las MAC. Revisa las IP y los nombres de redes y dispositivos antes de compartirlo.
 
 Pulsa una fila de **Red**, **Bluetooth** o **Thunderbolt / USB4** para ver sus datos. Red y Bluetooth ocultan las MAC también en el TXT. Revisa los nombres y las IP antes de compartirlo. Bluetooth distingue los dispositivos conectados de los que macOS recuerda como desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones.
 
@@ -94,7 +96,7 @@ Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterio
 
 Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 1.8 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 1.8.2 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 

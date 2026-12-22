@@ -6,7 +6,7 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Scarica la 1.8 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip)
+**[Scarica la 1.8.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
 
 ## 🔎 Perché le verifiche?
 
@@ -35,7 +35,9 @@ Segui un dispositivo USB dal registro I/O al rapporto TXT. IOViewExplorer legge 
 
 </details>
 
-## IOViewExplorer 1.8
+## IOViewExplorer 1.8.2
+
+Fai clic su Ethernet o Wi-Fi per aprire o chiudere i dettagli. In Rete e Bluetooth, l’occhio mostra temporaneamente l’indirizzo MAC. Alla chiusura torna nascosto e resta nascosto nel TXT. Controlla gli IP e i nomi delle reti e dei dispositivi prima di condividere.
 
 Fai clic su una riga di Rete, Bluetooth o Thunderbolt / USB4 per i dettagli. Rete e Bluetooth nascondono gli indirizzi MAC anche nel TXT. Controlla nomi e IP prima di condividere. Bluetooth distingue i dispositivi connessi e disconnessi. Audio evidenzia in rosso i kext audio caricati e le versioni.
 
@@ -94,7 +96,7 @@ Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedent
 
 Se usi la versione 1.0, installa la nuova versione manualmente. Con la 1.1 / 1.2 / 1.3 / 1.4 / 1.5 scegli **IOViewExplorer → Cerca aggiornamenti…**.
 
-Testata su Intel. La versione 1.8 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
+Testata su Intel. La versione 1.8.2 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
 
 ## Come trovare un dispositivo USB
 

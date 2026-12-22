@@ -6,7 +6,7 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[1.8 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip)
+**[1.8.2 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
 
 ## 🔎 Warum Hardwareprüfungen?
 
@@ -35,7 +35,9 @@ Verfolge ein USB-Gerät vom I/O-Register bis zum TXT-Bericht. IOViewExplorer lie
 
 </details>
 
-## IOViewExplorer 1.8
+## IOViewExplorer 1.8.2
+
+Klicke auf Ethernet oder WLAN, um die Details ein- oder auszublenden. Unter Netzwerk und Bluetooth zeigt das Auge die MAC-Adresse bis zum Schließen der Details an. Im TXT bleibt sie verborgen. Prüfe IP-Adressen, Netzwerk- und Gerätenamen vor dem Teilen.
 
 Klicke in Netzwerk, Bluetooth oder Thunderbolt / USB4 auf eine Zeile für Details. Netzwerk und Bluetooth verbergen MAC-Adressen auch im TXT-Bericht. Prüfe Namen und IP-Adressen vor dem Teilen. Bluetooth unterscheidet verbundene und getrennte Geräte. Ton zeigt geladene Audio-Kexts mit Version in Rot.
 
@@ -94,7 +96,7 @@ Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die 
 
 Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 / 1.5 **IOViewExplorer → Nach Updates suchen…**.
 
-Auf Intel getestet. Tests der 1.8 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
+Auf Intel getestet. Tests der 1.8.2 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 

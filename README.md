@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8 by kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 1.8.2 by kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
@@ -6,9 +6,9 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-[![Download 1.8 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Universal.zip)
+[![Download 1.8.2 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8/IOViewExplorer-1.8-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 ## 🔎 Why audits?
 
@@ -37,7 +37,9 @@ Follow a USB device from the live I/O Registry to a TXT report. IOViewExplorer r
 
 </details>
 
-## IOViewExplorer 1.8
+## IOViewExplorer 1.8.2
+
+Click Ethernet or Wi-Fi to expand the connection details. Click again to collapse them. In Network and Bluetooth, use the eye to reveal a MAC address temporarily. Closing the details hides it again. The TXT always masks MAC addresses. Review IP addresses, network names and device names before sharing.
 
 Click a **Network**, **Bluetooth** or **Thunderbolt / USB4** row for details. Network and Bluetooth mask MAC addresses in the panel and TXT. Check names and IP addresses before sharing. Bluetooth separates connected and remembered offline devices. Sound highlights loaded audio kexts and versions in red.
 
@@ -96,7 +98,7 @@ Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unz
 
 If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choose **IOViewExplorer → Check for updates…**.
 
-Tested on Intel. Physical testing of 1.8 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
+Tested on Intel. Physical testing of 1.8.2 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
 
 ## Find a USB device
 
