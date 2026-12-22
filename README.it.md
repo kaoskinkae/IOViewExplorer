@@ -4,7 +4,9 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.6
+# IOViewExplorer 1.7
+
+Archiviazione mostra una riga per disco fisico con formato, capacità totale e spazio occupato. Il punto verde indica il disco di avvio di macOS. Un trattino indica un dato non disponibile.
 
 ## Verifiche
 
@@ -16,7 +18,7 @@ Scopri quali dispositivi rileva macOS, consulta le proprietà e verifica quando 
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Scarica la 1.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip)
+**[Scarica la 1.7 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip)
 
 La barra di stato conta le voci nuove (+), disconnesse (−) e modificate (~) anche nei rami chiusi. Attiva le icone in Impostazioni → Vista. Le immagini mostrano dati di esempio.
 
@@ -61,7 +63,7 @@ Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedent
 
 Se usi la versione 1.0, installa la nuova versione manualmente. Con la 1.1 / 1.2 / 1.3 / 1.4 / 1.5 scegli **IOViewExplorer → Cerca aggiornamenti…**.
 
-Testata su Intel. La versione 1.6 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
+Testata su Intel. La versione 1.7 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
 
 ## Come trovare un dispositivo USB
 

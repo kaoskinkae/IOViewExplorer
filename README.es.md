@@ -1,10 +1,12 @@
-![IOViewExplorer 1.6 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.7 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.6
+# IOViewExplorer 1.7
+
+Almacenamiento muestra una fila por disco físico con formato, capacidad total y espacio ocupado. El punto verde identifica el disco de arranque de macOS. Una raya indica que no se pudo calcular la ocupación.
 
 ## Auditorías
 
@@ -16,7 +18,7 @@ Consulta qué dispositivos detecta macOS, revisa sus propiedades y averigua cuá
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Descargar 1.6 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.7 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 La barra inferior cuenta las altas (+), bajas (−) y entradas modificadas (~), incluso en ramas plegadas. Activa los iconos en Ajustes → Visualización. Las capturas usan datos de ejemplo.
 
@@ -61,7 +63,7 @@ Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterio
 
 Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 1.6 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 1.7 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 

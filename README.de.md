@@ -4,7 +4,9 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.6
+# IOViewExplorer 1.7
+
+Der Speicherbereich zeigt pro physischem Laufwerk Format, Gesamtkapazität und belegten Platz. Der grüne Punkt markiert das macOS-Startlaufwerk. Ein Strich steht für einen unbekannten Wert.
 
 ## Prüfungen
 
@@ -16,7 +18,7 @@ Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann di
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.6 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip)
+**[1.7 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip)
 
 Die Statusleiste zählt neue (+), getrennte (−) und geänderte (~) Einträge auch in eingeklappten Zweigen. Gerätesymbole lassen sich unter Einstellungen → Ansicht aktivieren. Die Bilder zeigen Beispieldaten.
 
@@ -61,7 +63,7 @@ Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die 
 
 Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 / 1.5 **IOViewExplorer → Nach Updates suchen…**.
 
-Auf Intel getestet. Tests der 1.6 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
+Auf Intel getestet. Tests der 1.7 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 

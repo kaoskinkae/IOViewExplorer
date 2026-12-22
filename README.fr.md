@@ -4,7 +4,9 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.6
+# IOViewExplorer 1.7
+
+Stockage affiche une ligne par disque physique avec le format, la capacité totale et l’espace utilisé. Le point vert indique le disque de démarrage de macOS. Un tiret indique une valeur indisponible.
 
 ## Audits
 
@@ -16,7 +18,7 @@ Découvrez les appareils détectés par macOS, consultez leurs propriétés et r
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Télécharger la 1.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip)
+**[Télécharger la 1.7 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.7/IOViewExplorer-1.7-Source.zip)
 
 La barre d’état compte les entrées ajoutées (+), déconnectées (−) et modifiées (~), même dans les branches repliées. Activez les icônes dans Réglages → Affichage. Les captures utilisent des données fictives.
 
@@ -61,7 +63,7 @@ Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version p
 
 Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
 
-Testée sur Intel. Les tests de la version 1.6 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
+Testée sur Intel. Les tests de la version 1.7 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
 
 ## Repérer un appareil USB
 
