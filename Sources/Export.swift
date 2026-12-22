@@ -223,13 +223,13 @@ enum Report13 {
         """
         <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-        <title>IOViewExplorer 1.5</title><style>
+        <title>IOViewExplorer 1.5.1</title><style>
         body{font:16px system-ui;color:#172e46;max-width:1180px;margin:4% auto;padding:16px}
         header{background:#092443;color:#63efda;padding:24px;border-radius:16px}
         h1{color:white;font-size:26px}input{font:inherit;padding:10px;width:90%;margin:16px 0}
         table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:10px;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid #ccd}
         td,pre{white-space:pre-wrap;overflow-wrap:anywhere}tr:nth-child(even),pre{background:#eff6fc}pre{padding:16px;overflow:auto}
-        </style><header>IOViewExplorer 1.5<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
+        </style><header>IOViewExplorer 1.5.1<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
         <input type=search placeholder="\(terms[11])" oninput="document.querySelectorAll('tbody tr,pre.item').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase()))">
         \(body)
         """

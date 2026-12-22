@@ -1,3 +1,7 @@
+## 1.5.1 (17)
+
+- Keep parent branches and connecting lines visible during search. Matches appear in bold and parent entries in gray. The counter and navigation arrows only include matches. Clear the query with the × button.
+
 ## 1.5 (16)
 
 - See new (+), disconnected (−) and modified (~) registry entries in the status bar, even when branches are collapsed. One device can have several entries.

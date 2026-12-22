@@ -13,7 +13,7 @@ func settle(_ seconds:Double = 0.7) {
     w.displayIfNeeded()
 }
 check(!m.deviceIcons,"icons default")
-check(appVersion == "1.5","version")
+check(appVersion == "1.5.1","version")
 w.setContentSize(NSSize(width:800,height:460))
 explorer.showWindow()
 settle()
@@ -55,6 +55,38 @@ for dark in [false,true] {
     try! bitmap.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"build/visual/"+name+".png"))
 }
 m.deviceIcons = false
+func node(_ name:String,_ depth:Int,_ children:[Entry] = []) -> Entry {
+    Entry(id:"/"+name,number:1,ref:.saved(data),name:name,kind:"IOService",path:"/"+name,depth:depth,children:children)
+}
+let usb = node("XHC@14",2,[node("XHC@14000000",3,[node("HS01@14100000",4),node("SS01",4),node("HS02@14200000",4)])])
+let pci = node("PCI0@0",1,[node("SATA@17",2,[node("AppleIntelPchSeriesAHCI",3)]),usb,node("RTC",2)])
+let tree = node("Root",0,[pci])
+m.entries = tree.all
+m.indexTree(tree)
+m.expanded = []
+m.select(usb)
+m.query = "HS"
+settle()
+check(m.results.count == 3 && m.visible.count == 8,"HS hits and ancestors")
+check(m.searchTree.lines["/HS02@14200000"] == [false,false,false,false],"filtered guides")
+check(m.expanded.isEmpty,"search expansion is temporary")
+explorer.dark = false
+explorer.appearance()
+settle()
+let v = w.contentView!
+let rep = v.bitmapImageRepForCachingDisplay(in:v.bounds)!
+v.cacheDisplay(in:v.bounds,to:rep)
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep:rep)
+NSColor.windowBackgroundColor.setFill()
+v.bounds.fill(using:.destinationOver)
+NSGraphicsContext.restoreGraphicsState()
+try! rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"build/visual/HS.png"))
+m.query = "none-987"
+check(m.visible.isEmpty,"empty search")
+m.query = ""
+check(m.visible.count == 1,"restore expansion")
+print("HS search OK")
 m.entries = []
 check(RegistryState.allCases.allSatisfy{m.totals[$0] == 0},"reset")
 print("PASS 7 symbols, default, counters, collapsed and reset, light/dark")

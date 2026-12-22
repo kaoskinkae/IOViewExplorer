@@ -226,13 +226,41 @@ final class Model: ObservableObject {
         }
         visit(root,[])
     }
+    var results:[Entry] {
+        let hits = entries.filter { query.isEmpty || matches($0.name,query) || (classes && matches($0.kind,query)) || (paths && matches($0.path,query)) }
+        return flatOrder ? hits.sorted { $0.number < $1.number } : hits
+    }
+    struct SearchTree {
+        var rows = [Entry]()
+        var hits = Set<String>()
+        var lines = [String:[Bool]]()
+        var branches = Set<String>()
+    }
+    var searchTree:SearchTree {
+        var tree = SearchTree()
+        let found = results
+        tree.hits = Set(found.map(\.id))
+        if flatOrder { tree.rows = found; return tree }
+        // Keep original entries for selection and inspection. Only filter the display.
+        var included = tree.hits
+        for row in entries.reversed() where row.children.contains(where:{ included.contains($0.id) }) {
+            included.insert(row.id)
+            tree.branches.insert(row.id)
+        }
+        func append(_ row:Entry,_ guides:[Bool]) {
+            tree.rows.append(row)
+            tree.lines[row.id] = guides
+            let children = row.children.filter { included.contains($0.id) }
+            for (i,child) in children.enumerated() {
+                append(child,guides+[i+1 < children.count])
+            }
+        }
+        for row in entries where row.depth == 0 && included.contains(row.id) { append(row,[]) }
+        return tree
+    }
     var visible: [Entry] {
-        if flatOrder {
-            return entries.filter { query.isEmpty || matches($0.name,query) || (classes && matches($0.kind,query)) || (paths && matches($0.path,query)) }.sorted { $0.number < $1.number }
-        }
-        if !query.isEmpty {
-            return entries.filter { matches($0.name,query) || (classes && matches($0.kind,query)) || (paths && matches($0.path,query)) }
-        }
+        if !query.isEmpty { return searchTree.rows }
+        if flatOrder { return results }
         var limit = 0
         return entries.filter { row in
             guard row.depth <= limit else { return false }
@@ -321,23 +349,31 @@ struct Browser: View {
     }
     private func moveResult(_ direction:Int) {
         guard !m.query.isEmpty else { return }
-        let matches = m.visible
+        let matches = m.results
         guard !matches.isEmpty else { return }
         let index = matches.firstIndex { $0.id == m.selected?.id } ?? (direction > 0 ? -1 : 0)
         m.select(matches[(index + direction + matches.count) % matches.count])
     }
-    var searchBox: some View { TextField(preferenceText[m.language][2],text:$m.query).padding(.leading,19).overlay(alignment:.leading) { Image(systemName:"magnifyingglass").foregroundStyle(.secondary).padding(.leading,4) }.focused($searching).onChange(of:m.searchFocus) { searching = true }.textFieldStyle(.plain).frame(height:17).background(Color(nsColor:.textBackgroundColor),in:RoundedRectangle(cornerRadius:4)).overlay(RoundedRectangle(cornerRadius:4).stroke(Color.secondary.opacity(0.35)).allowsHitTesting(false)) }
+    var searchBox: some View { TextField(preferenceText[m.language][2],text:$m.query).padding(.leading,19).padding(.trailing,18).overlay(alignment:.trailing) {
+        if !m.query.isEmpty {
+            Button { m.query = "" } label: { Image(systemName:"xmark.circle.fill").foregroundStyle(.secondary) }
+                .buttonStyle(.plain).padding(.trailing,4).accessibilityLabel(Text(NSLocalizedString("Clear",comment:"")))
+        }
+    }.overlay(alignment:.leading) { Image(systemName:"magnifyingglass").foregroundStyle(.secondary).padding(.leading,4) }.focused($searching).onChange(of:m.searchFocus) { searching = true }.textFieldStyle(.plain).frame(height:17).background(Color(nsColor:.textBackgroundColor),in:RoundedRectangle(cornerRadius:4)).overlay(RoundedRectangle(cornerRadius:4).stroke(Color.secondary.opacity(0.35)).allowsHitTesting(false)) }
     var sidebar: some View {
         VStack(spacing:0) {
             if m.columns && !m.numbered && m.query.isEmpty {
                 Columns(m:m)
             } else {
-            let rows = m.visible
+            let search = m.query.isEmpty ? nil : m.searchTree
+            let rows = search?.rows ?? m.visible
             ScrollViewReader { reader in
-            TreeRows(m:m,rows:rows)
+            TreeRows(m:m,rows:rows,search:search)
             .onChange(of:m.selected?.id) { if let id = m.selected?.id { DispatchQueue.main.async { reader.scrollTo(id) } } }
             .onChange(of:m.query) {
-                if m.query.isEmpty, let node = m.selected {
+                if !m.query.isEmpty, let first = m.results.first {
+                    reader.scrollTo(first.id,anchor:.center)
+                } else if m.query.isEmpty, let node = m.selected {
                     m.reveal(node)
                     DispatchQueue.main.async { reader.scrollTo(node.id) }
                 }
@@ -360,7 +396,7 @@ struct Browser: View {
             }
             Text(m.plane).fontWeight(.medium)
             if !m.query.isEmpty {
-                let matches = m.visible.count
+                let matches = m.results.count
                 Text(matches == 0 ? m.w[9] : String(matches)+" /")
             }
             Text(String(m.entries.count)+" "+labels[0])
@@ -515,15 +551,16 @@ private let treeCommands = [
 private struct TreeRows: View {
     @DisplayModel var m: Model
     let rows: [Entry]
+    let search: Model.SearchTree?
     var body: some View {
         ScrollView {
             LazyVStack(alignment:.leading,spacing:0) {
                 ForEach(Array(rows.enumerated()),id:\.element.id) { index,row in
                     TreeLine(m:m,row:row,guideRevision:m.guideRevision,odd:index%2 == 1,
-                             active:row.id == m.selected?.id, open:m.expanded.contains(row.id),
-                             guides:m.query.isEmpty && !m.flatOrder ? m.treeLines[row.id] ?? [] : [],
+                             active:row.id == m.selected?.id, open:search?.branches.contains(row.id) ?? m.expanded.contains(row.id),
+                             guides:m.flatOrder ? [] : (search?.lines[row.id] ?? m.treeLines[row.id] ?? []),
                              sidebar:m.sidebarEnabled, icons:m.deviceIcons, counts:m.counts, stripes:m.stripes,
-                             flat:m.flatOrder, searching:!m.query.isEmpty, prefix:m.orderTitle(row)).id(row.id)
+                             flat:m.flatOrder, searching:search != nil, hit:search?.hits.contains(row.id) ?? false, prefix:m.orderTitle(row)).id(row.id)
                 }
             }
         }
@@ -535,9 +572,10 @@ private struct TreeRows: View {
             case .up: if i>0 { m.select(rows[i-1]) }
             case .down: if i+1<rows.count { m.select(rows[i+1]) }
             case .right:
+                if search != nil { if i+1 < rows.count && rows[i+1].depth > selected.depth { m.select(rows[i+1]) }; return }
                 if !m.expanded.insert(selected.id).inserted,let first = selected.children.first { m.select(first) }
             case .left:
-                if m.expanded.remove(selected.id) == nil || selected.children.isEmpty {
+                if search != nil || m.expanded.remove(selected.id) == nil || selected.children.isEmpty {
                     if let parent = rows.prefix(i).last(where:{ $0.depth < selected.depth }) { m.select(parent) }
                 }
             default: break
@@ -553,24 +591,24 @@ private struct TreeLine: View {
     let guideRevision: UInt64
     let odd, active, open:Bool
     let guides:[Bool]
-    let sidebar, icons, counts, stripes, flat, searching:Bool
+    let sidebar, icons, counts, stripes, flat, searching, hit:Bool
     let prefix:String
     var body: some View {
-        let branch = !flat && !row.children.isEmpty
+        let branch = !flat && (searching ? open : !row.children.isEmpty)
         let step:CGFloat = 16
         let height:CGFloat = sidebar ? 23 : 16
         HStack(spacing:3) {
-            if !searching && !flat {
+            if !flat {
                 Button {
                     if !m.expanded.insert(row.id).inserted { m.expanded.remove(row.id) }
                 } label: {
                     Image(systemName:branch ? (open ? "chevron.down" : "chevron.right") : "circle.fill")
                         .font(.system(size:branch ? 9 : 4,weight:.bold))
                         .opacity(branch ? 1 : 0.45).frame(width:15,height:height).contentShape(Rectangle())
-                }.buttonStyle(.plain).disabled(!branch)
+                }.buttonStyle(.plain).disabled(!branch || searching)
             }
             if icons, let symbol = row.deviceSymbol { DeviceGlyph(symbol:symbol) }
-            Text(prefix+row.name).font(.system(size:sidebar ? 13 : 11)).lineLimit(1).truncationMode(.middle)
+            Text(prefix+row.name).font(.system(size:sidebar ? 13 : 11,weight:hit ? .bold : .regular)).foregroundStyle(searching ? (hit ? Color.primary : Color.secondary) : (row.statusColor ?? Color.primary)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength:0)
             if let state = row.state { Text(state.mark).font(.system(size:12,weight:.bold)) }
             if sidebar && counts && branch {
@@ -595,7 +633,7 @@ private struct TreeLine: View {
                         path.addLine(to:CGPoint(x:x+step-(branch ? 5 : 1),y:size.height/2))
                     }
                 }
-                if branch && open && !searching {
+                if branch && open {
                     let x = 11.5+CGFloat(guides.count)*step
                     path.move(to:CGPoint(x:x,y:size.height/2+4))
                     path.addLine(to:CGPoint(x:x,y:size.height))
