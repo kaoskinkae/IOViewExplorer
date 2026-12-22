@@ -8,6 +8,18 @@
 
 **[1.8.2 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
 
+## Neu in Version 1.8.2
+
+🌐 **Netzwerk** · Klicke auf Ethernet oder WLAN für Details. Bei WLAN siehst du Kanal, PHY-Modus und Übertragungsrate, sofern verfügbar.
+
+![Netzwerk · Beispieldaten](Screenshots/network-182.png)
+
+*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+
+👁️ **Datenschutz** · Das Auge zeigt die MAC-Adresse in Netzwerk und Bluetooth bis zum Schließen der Details. Im TXT bleibt sie verborgen. Prüfe Namen und IP-Adressen vor dem Teilen.
+
+🌳 **Navigation** · Das Menü „Gehe zu“ beschreibt den Wechsel zwischen Ebenen und Einträgen derselben Ebene.
+
 ## 🔎 Warum Hardwareprüfungen?
 
 Verfolge ein USB-Gerät vom I/O-Register bis zum TXT-Bericht. IOViewExplorer liest über IOKit dasselbe Register wie `ioreg`. Für Laufwerke und Kexts nutzt die App auch `diskutil` und `kmutil`.
@@ -35,11 +47,7 @@ Verfolge ein USB-Gerät vom I/O-Register bis zum TXT-Bericht. IOViewExplorer lie
 
 </details>
 
-## IOViewExplorer 1.8.2
-
-Klicke auf Ethernet oder WLAN, um die Details ein- oder auszublenden. Unter Netzwerk und Bluetooth zeigt das Auge die MAC-Adresse bis zum Schließen der Details an. Im TXT bleibt sie verborgen. Prüfe IP-Adressen, Netzwerk- und Gerätenamen vor dem Teilen.
-
-Klicke in Netzwerk, Bluetooth oder Thunderbolt / USB4 auf eine Zeile für Details. Netzwerk und Bluetooth verbergen MAC-Adressen auch im TXT-Bericht. Prüfe Namen und IP-Adressen vor dem Teilen. Bluetooth unterscheidet verbundene und getrennte Geräte. Ton zeigt geladene Audio-Kexts mit Version in Rot.
+Bluetooth unterscheidet verbundene und getrennte Geräte. Ton zeigt geladene Audio-Kexts mit Version in Rot. Klicke für Details auf einen Thunderbolt- oder USB4-Eintrag.
 
 Prüfe Kext-Updates auf GitHub. 🟢 Aktuell · 🔴 Update verfügbar · ⚪ Ungeprüft oder lokal neuer. Downloads öffnet die Veröffentlichung des Autors. Die App installiert keine Kexts und ändert die EFI nicht.
 

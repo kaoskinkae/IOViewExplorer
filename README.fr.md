@@ -8,6 +8,18 @@
 
 **[Télécharger la 1.8.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
 
+## Nouveautés de la version 1.8.2
+
+🌐 **Réseau** · Cliquez sur Ethernet ou Wi-Fi pour afficher les détails. Le canal, le mode PHY et le débit Wi-Fi sont indiqués si disponibles.
+
+![Réseau · Données fictives](Screenshots/network-182.png)
+
+*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+
+👁️ **Confidentialité** · Dans Réseau et Bluetooth, l’œil révèle l’adresse MAC jusqu’à la fermeture des détails. Elle reste masquée dans le TXT. Vérifiez les noms et IP avant le partage.
+
+🌳 **Navigation** · Le menu Aller indique comment changer de niveau ou parcourir les éléments du même niveau.
+
 ## 🔎 Pourquoi ces audits ?
 
 Suivez un périphérique USB du registre d’E/S au rapport TXT. IOViewExplorer lit via IOKit le même registre que `ioreg`. Pour les disques et les kexts, il utilise aussi `diskutil` et `kmutil`.
@@ -35,11 +47,7 @@ Suivez un périphérique USB du registre d’E/S au rapport TXT. IOViewExplorer 
 
 </details>
 
-## IOViewExplorer 1.8.2
-
-Cliquez sur Ethernet ou Wi-Fi pour afficher ou masquer les détails. Dans Réseau et Bluetooth, l’œil révèle temporairement l’adresse MAC. Elle est à nouveau masquée à la fermeture et reste masquée dans le TXT. Vérifiez les IP et les noms des réseaux et appareils avant tout partage.
-
-Cliquez sur une ligne de Réseau, Bluetooth ou Thunderbolt / USB4 pour afficher les détails. Réseau et Bluetooth masquent les adresses MAC, même dans le TXT. Vérifiez les noms et les IP avant de partager. Bluetooth distingue les appareils connectés et déconnectés. Son indique en rouge les kexts audio chargés et leurs versions.
+Bluetooth distingue les appareils connectés et déconnectés. Son indique en rouge les kexts audio chargés et leurs versions. Cliquez sur une ligne Thunderbolt / USB4 pour les détails.
 
 Vérifiez les mises à jour des kexts sur GitHub. 🟢 À jour · 🔴 Mise à jour disponible · ⚪ Non vérifié ou version locale supérieure. Le lien ouvre la publication de l’auteur, sans installation ni modification de l’EFI.
 

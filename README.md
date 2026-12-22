@@ -10,6 +10,18 @@
 
 [Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
+## What’s new in 1.8.2
+
+🌐 **Network** · Select Ethernet or Wi-Fi to expand the connection. For Wi-Fi, check the channel, PHY mode and transmit rate when available.
+
+![Network · Sample data](Screenshots/network-182.png)
+
+*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+
+👁️ **Privacy** · Use the eye in Network or Bluetooth to reveal a MAC address until you close the details. TXT reports keep it hidden. Review names and IP addresses before sharing.
+
+🌳 **Navigation** · The Go menu now describes how to move up, down or between entries at the same level.
+
 ## 🔎 Why audits?
 
 Follow a USB device from the live I/O Registry to a TXT report. IOViewExplorer reads the same registry as `ioreg` through IOKit. Storage and kext reports also use macOS tools such as `diskutil` and `kmutil`.
@@ -37,11 +49,7 @@ Follow a USB device from the live I/O Registry to a TXT report. IOViewExplorer r
 
 </details>
 
-## IOViewExplorer 1.8.2
-
-Click Ethernet or Wi-Fi to expand the connection details. Click again to collapse them. In Network and Bluetooth, use the eye to reveal a MAC address temporarily. Closing the details hides it again. The TXT always masks MAC addresses. Review IP addresses, network names and device names before sharing.
-
-Click a **Network**, **Bluetooth** or **Thunderbolt / USB4** row for details. Network and Bluetooth mask MAC addresses in the panel and TXT. Check names and IP addresses before sharing. Bluetooth separates connected and remembered offline devices. Sound highlights loaded audio kexts and versions in red.
+Bluetooth distinguishes connected and offline devices. Sound highlights loaded audio kexts and their versions in red. Click a Thunderbolt / USB4 row for details.
 
 In **Hackintosh kexts**, check for updates on GitHub. 🟢 Current · 🔴 Update available · ⚪ Unverified or newer local build. Downloads opens the author’s release page. Check compatibility before downloading. The app does not install kexts or edit your EFI.
 

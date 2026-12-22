@@ -8,6 +8,18 @@
 
 **[Descargar 1.8.2 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
+## Novedades de la 1.8.2
+
+🌐 **Red** · Pulsa Ethernet o Wi-Fi para desplegar la conexión. En Wi-Fi puedes consultar el canal, el modo PHY y la velocidad de transmisión cuando estén disponibles.
+
+![Red · Datos ficticios](Screenshots/network-182.png)
+
+*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+
+👁️ **Privacidad** · En Red y Bluetooth, pulsa el ojo para ver la MAC hasta que cierres los detalles. El TXT la mantiene oculta. Revisa nombres e IP antes de compartirlo.
+
+🌳 **Navegación** · El menú Ir indica cómo subir, bajar o moverte entre elementos del mismo nivel.
+
 ## 🔎 ¿Por qué hacemos auditorías?
 
 Sigue el recorrido de un dispositivo USB desde el registro de E/S hasta un TXT. IOViewExplorer lee mediante IOKit el mismo registro que muestra `ioreg`. Para los discos y los kexts también consulta herramientas de macOS como `diskutil` y `kmutil`.
@@ -35,11 +47,7 @@ Sigue el recorrido de un dispositivo USB desde el registro de E/S hasta un TXT. 
 
 </details>
 
-## IOViewExplorer 1.8.2
-
-Pulsa Ethernet o Wi-Fi para desplegar los datos de la conexión. Pulsa de nuevo para plegarlos. En Red y Bluetooth, el icono del ojo permite consultar temporalmente la dirección MAC. Vuelve a ocultarse al cerrar los detalles. El TXT siempre oculta las MAC. Revisa las IP y los nombres de redes y dispositivos antes de compartirlo.
-
-Pulsa una fila de **Red**, **Bluetooth** o **Thunderbolt / USB4** para ver sus datos. Red y Bluetooth ocultan las MAC también en el TXT. Revisa los nombres y las IP antes de compartirlo. Bluetooth distingue los dispositivos conectados de los que macOS recuerda como desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones.
+Bluetooth distingue los dispositivos conectados y desconectados. Sonido destaca en rojo los kexts de audio cargados y sus versiones. Pulsa una fila de Thunderbolt / USB4 para ver los detalles.
 
 En **Kexts de Hackintosh**, pulsa **Buscar actualizaciones**. 🟢 Al día · 🔴 Hay una versión más reciente · ⚪ Sin verificar o versión local superior. **Descargas** abre la publicación del autor en GitHub. Comprueba la compatibilidad con macOS antes de elegir un archivo. La aplicación no instala kexts ni modifica la EFI.
 

@@ -1,0 +1,31 @@
+IOViewExplorer 1.8.2 · DEMO
+DEMO   ·   Sample data
+Device	BSD	State	Priority
+Ethernet	en0	Connected	★ Primary
+    Connection   Ethernet
+    BSD   en0
+    Controller   Demo Adapter
+    Driver   org.example.Demo
+    MAC   ••:••:••:••:••:••
+    IPv4   192.0.2.10
+    IPv6   —
+    Router   192.0.2.1
+    DNS   192.0.2.53
+    Link   Automatic
+    Priority   1
+Wi-Fi	en1	Connected	2
+    Connection   Wi-Fi
+    BSD   en1
+    Controller   Demo Adapter
+    Driver   org.example.Demo
+    MAC   ••:••:••:••:••:••
+    IPv4   192.0.2.11
+    IPv6   —
+    Router   192.0.2.1
+    DNS   192.0.2.53
+    Link   Automatic
+    Priority   2
+    Network name   Demo Wi-Fi
+    Channel   36
+    PHY   802.11ac
+    Transmit rate   866 Mbps

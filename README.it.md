@@ -8,6 +8,18 @@
 
 **[Scarica la 1.8.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
 
+## Novità della versione 1.8.2
+
+🌐 **Rete** · Fai clic su Ethernet o Wi-Fi per i dettagli. Per il Wi-Fi puoi vedere canale, modalità PHY e velocità di trasmissione se disponibili.
+
+![Rete · Dati di esempio](Screenshots/network-182.png)
+
+*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+
+👁️ **Privacy** · In Rete e Bluetooth, l’occhio rivela il MAC finché non chiudi i dettagli. Resta nascosto nel TXT. Controlla nomi e IP prima di condividere.
+
+🌳 **Navigazione** · Il menu Vai indica come cambiare livello o spostarsi tra elementi dello stesso livello.
+
 ## 🔎 Perché le verifiche?
 
 Segui un dispositivo USB dal registro I/O al rapporto TXT. IOViewExplorer legge tramite IOKit lo stesso registro di `ioreg`. Per dischi e kext usa anche `diskutil` e `kmutil`.
@@ -35,11 +47,7 @@ Segui un dispositivo USB dal registro I/O al rapporto TXT. IOViewExplorer legge 
 
 </details>
 
-## IOViewExplorer 1.8.2
-
-Fai clic su Ethernet o Wi-Fi per aprire o chiudere i dettagli. In Rete e Bluetooth, l’occhio mostra temporaneamente l’indirizzo MAC. Alla chiusura torna nascosto e resta nascosto nel TXT. Controlla gli IP e i nomi delle reti e dei dispositivi prima di condividere.
-
-Fai clic su una riga di Rete, Bluetooth o Thunderbolt / USB4 per i dettagli. Rete e Bluetooth nascondono gli indirizzi MAC anche nel TXT. Controlla nomi e IP prima di condividere. Bluetooth distingue i dispositivi connessi e disconnessi. Audio evidenzia in rosso i kext audio caricati e le versioni.
+Bluetooth distingue i dispositivi connessi e disconnessi. Audio evidenzia in rosso i kext caricati e le versioni. Fai clic su una riga Thunderbolt / USB4 per i dettagli.
 
 Cerca gli aggiornamenti dei kext su GitHub. 🟢 Aggiornato · 🔴 Aggiornamento disponibile · ⚪ Non verificato o versione locale superiore. Download apre la pagina dell’autore senza installare kext o modificare la EFI.
 

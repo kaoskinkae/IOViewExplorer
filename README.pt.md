@@ -8,6 +8,18 @@
 
 **[Transferir a 1.8.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
 
+## Novidades da versão 1.8.2
+
+🌐 **Rede** · Clique em Ethernet ou Wi-Fi para abrir os detalhes. Consulte o canal, o modo PHY e a velocidade de transmissão Wi-Fi quando disponíveis.
+
+![Rede · Dados fictícios](Screenshots/network-182.png)
+
+*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+
+👁️ **Privacidade** · Em Rede e Bluetooth, o olho revela o endereço MAC até fechar os detalhes. O TXT mantém o MAC oculto. Reveja os nomes e IP antes de partilhar.
+
+🌳 **Navegação** · O menu Ir indica como mudar de nível ou avançar entre elementos do mesmo nível.
+
 ## 🔎 Porquê as auditorias?
 
 Acompanhe um dispositivo USB desde o registo de E/S até ao relatório TXT. O IOViewExplorer lê através do IOKit o mesmo registo que o `ioreg`. Para discos e kexts também usa `diskutil` e `kmutil`.
@@ -35,11 +47,7 @@ Acompanhe um dispositivo USB desde o registo de E/S até ao relatório TXT. O IO
 
 </details>
 
-## IOViewExplorer 1.8.2
-
-Clique em Ethernet ou Wi-Fi para abrir ou fechar os detalhes. Em Rede e Bluetooth, o olho mostra o endereço MAC temporariamente. Ao fechar os detalhes, o endereço volta a ficar oculto. O TXT mantém os MAC ocultos. Reveja os IP e nomes das redes e dos dispositivos antes de partilhar.
-
-Clique numa linha de Rede, Bluetooth ou Thunderbolt / USB4 para ver os detalhes. Rede e Bluetooth ocultam os endereços MAC também no TXT. Reveja os nomes e IP antes de partilhar. Bluetooth distingue os dispositivos ligados e desligados. Som destaca a vermelho os kexts de áudio carregados e as versões.
+Bluetooth distingue os dispositivos ligados e desligados. Som destaca a vermelho os kexts carregados e as versões. Clique numa linha Thunderbolt / USB4 para ver os detalhes.
 
 Procure atualizações dos kexts no GitHub. 🟢 Atualizado · 🔴 Atualização disponível · ⚪ Não verificado ou versão local superior. Transferências abre a página do autor, sem instalar kexts nem alterar a EFI.
 
