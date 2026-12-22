@@ -4,7 +4,7 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4.1
+# IOViewExplorer 1.5
 
 Mit **Baum neu laden (⌘R)** aktualisierst du den Baum und zeichnest die Linien neu. Beim Wiederherstellen oder erneuten Öffnen des Fensters werden sie automatisch neu gezeichnet.
 
@@ -12,9 +12,13 @@ Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann di
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.4.1 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip)
+**[1.5 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Source.zip)
 
-![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+Die Statusleiste zählt neue (+), getrennte (−) und geänderte (~) Einträge auch in eingeklappten Zweigen. Gerätesymbole lassen sich unter Einstellungen → Ansicht aktivieren. Die Bilder zeigen Beispieldaten.
+
+![IOViewExplorer 1.5 ☀](Screenshots/Claro.png)
+
+![IOViewExplorer 1.5 ☾](Screenshots/Oscuro.png)
 
 ## Warum IOViewExplorer entstand
 

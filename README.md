@@ -1,10 +1,10 @@
-![IOViewExplorer 1.4.1 by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.5 by kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4.1
+# IOViewExplorer 1.5
 
 Use **File → Reload Tree (⌘R)** to redraw the branch lines and refresh the tree. The lines also redraw when you restore or reopen the window.
 
@@ -12,11 +12,15 @@ See which devices macOS detects, check their properties and find out when a devi
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-[![Download 1.4.1 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)
+[![Download 1.5 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+The status bar counts new (+), disconnected (−) and modified (~) entries, including collapsed branches. Turn on device icons in Settings → View. The screenshots use sample data.
+
+![IOViewExplorer 1.5 ☀](Screenshots/Claro.png)
+
+![IOViewExplorer 1.5 ☾](Screenshots/Oscuro.png)
 
 ## Why I built IOViewExplorer
 

@@ -1,10 +1,10 @@
-![IOViewExplorer 1.4.1 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.5 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4.1
+# IOViewExplorer 1.5
 
 Usa **Archivo → Recargar árbol (⌘R)** para recuperar las líneas de las ramas y actualizar el árbol. También se redibujan al restaurar o volver a abrir la ventana.
 
@@ -12,9 +12,13 @@ Consulta qué dispositivos detecta macOS, revisa sus propiedades y averigua cuá
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Descargar 1.4.1 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.5 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+La barra inferior cuenta las altas (+), bajas (−) y entradas modificadas (~), incluso en ramas plegadas. Activa los iconos en Ajustes → Visualización. Las capturas usan datos de ejemplo.
+
+![IOViewExplorer 1.5 ☀](Screenshots/Claro.png)
+
+![IOViewExplorer 1.5 ☾](Screenshots/Oscuro.png)
 
 ## Por qué creé IOViewExplorer
 

@@ -4,7 +4,7 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.4.1
+# IOViewExplorer 1.5
 
 Utilisez **Recharger l’arborescence (⌘R)** pour actualiser la vue et retracer les lignes. Elles sont aussi redessinées à la restauration ou à la réouverture de la fenêtre.
 
@@ -12,9 +12,13 @@ Découvrez les appareils détectés par macOS, consultez leurs propriétés et r
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Télécharger la 1.4.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.4.1/IOViewExplorer-1.4.1-Source.zip)
+**[Télécharger la 1.5 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5/IOViewExplorer-1.5-Source.zip)
 
-![IOViewExplorer 1.4 · IOService](Screenshots/Explorer.png)
+La barre d’état compte les entrées ajoutées (+), déconnectées (−) et modifiées (~), même dans les branches repliées. Activez les icônes dans Réglages → Affichage. Les captures utilisent des données fictives.
+
+![IOViewExplorer 1.5 ☀](Screenshots/Claro.png)
+
+![IOViewExplorer 1.5 ☾](Screenshots/Oscuro.png)
 
 ## Pourquoi j’ai créé IOViewExplorer
 
