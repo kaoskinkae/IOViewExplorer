@@ -167,7 +167,7 @@ enum HardwareAudit {
     }
 }
 extension HardwareAudit {
-    static func export(to destination:URL,privateMode:Bool = false,community:Int? = nil) throws -> String {
+    static func export(to destination:URL,privateMode:Bool = false,community:Int? = nil,keepFolder:Bool = false,textOnly:Bool = false) throws -> String {
         let fm = FileManager.default
         let base = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let folder = base.appendingPathComponent(community != nil ? "IOViewExplorer-Community" : privateMode ? "IOViewExplorer-PCI" : "IOViewExplorer-"+platform)
@@ -199,8 +199,19 @@ extension HardwareAudit {
             """
             try report.write(to:folder.appendingPathComponent("Audit.txt"),atomically:true,encoding:.utf8)
         }
+        if textOnly {
+            let names=privateMode ? ["pcidevices.txt"] : ["Audit.txt","pcidevices.txt"]
+            let report=try names.map{try String(contentsOf:folder.appendingPathComponent($0),encoding:.utf8)}.joined(separator:"\n\n")
+            try report.write(to:destination,atomically:true,encoding:.utf8)
+            return status
+        }
         let zip = base.appendingPathComponent("Audit.zip")
         guard try run("/usr/bin/ditto",["-c","-k","--norsrc","--keepParent",folder.path,zip.path],base) else { throw Archive.Failure.invalid }
+        let sibling=destination.deletingPathExtension()
+        if keepFolder {
+            guard !fm.fileExists(atPath:sibling.path) else {throw CocoaError(.fileWriteFileExists)}
+            try fm.copyItem(at:folder,to:sibling)
+        }
         try Data(contentsOf:zip).write(to:destination,options:.atomic)
         return status
     }
@@ -223,13 +234,13 @@ enum Report13 {
         """
         <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-        <title>IOViewExplorer 1.5.1</title><style>
+        <title>IOViewExplorer 1.6</title><style>
         body{font:16px system-ui;color:#172e46;max-width:1180px;margin:4% auto;padding:16px}
         header{background:#092443;color:#63efda;padding:24px;border-radius:16px}
         h1{color:white;font-size:26px}input{font:inherit;padding:10px;width:90%;margin:16px 0}
         table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:10px;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid #ccd}
         td,pre{white-space:pre-wrap;overflow-wrap:anywhere}tr:nth-child(even),pre{background:#eff6fc}pre{padding:16px;overflow:auto}
-        </style><header>IOViewExplorer 1.5.1<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
+        </style><header>IOViewExplorer 1.6<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
         <input type=search placeholder="\(terms[11])" oninput="document.querySelectorAll('tbody tr,pre.item').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase()))">
         \(body)
         """
@@ -248,17 +259,22 @@ enum Report13 {
     }
 }
 extension Report13 {
-    static func compare(_ before:URL,_ after:URL,plane:String,language:Int)throws -> String {
+    static func compare(_ before:URL,_ after:URL,plane:String,language:Int,plain:Bool=false)throws -> String {
         let a=try Archive(url:before), b=try Archive(url:after)
         guard a.planes.contains(plane),b.planes.contains(plane),let left=a.tree(plane),let right=b.tree(plane) else { throw Archive.Failure.invalid }
         let info=reportTerms[language]
         let x=Dictionary(grouping:left.all,by:{$0.path})
         let y=Dictionary(grouping:right.all,by:{$0.path})
         var html="<table><thead><tr><th>Δ · "+esc(plane)+"</th><th>"+info[8]+"</th><th>"+info[6]+"</th><th>"+info[7]+"</th></tr></thead><tbody>"
+        var text=[[plane,info[8],info[6],info[7]].joined(separator:"\t")]
         var counts=[0,0,0,0]
         let symbols=["🟢 +","🔴 −","🟠 Δ","⚪ ?"]
         func row(_ n:Int,_ path:String,_ key:String,_ old:String,_ new:String) {
             counts[n]+=1
+            if plain {
+                text.append([symbols[n],path,key,old,new].map{$0.components(separatedBy:.controlCharacters).joined(separator:" ")}.joined(separator:"\t"))
+                return
+            }
             html+="<tr><td>"+symbols[n]+" "+esc(path)+"</td><td>"+esc(key)+"</td><td>"+esc(old)+"</td><td>"+esc(new)+"</td></tr>"
         }
         func map(_ entry:Entry)throws -> NSDictionary {
@@ -283,6 +299,7 @@ extension Report13 {
             }
         }
         let summary=counts.indices.map{symbols[$0]+" "+String(counts[$0])}.joined(separator:"    ")
+        if plain {return ([info[9],summary]+text).joined(separator:"\n")}
         return page(info[1]+" · "+plane,[info[9],info[6]+" · "+before.lastPathComponent,info[7]+" · "+after.lastPathComponent,summary].joined(separator:"\n"),html+"</tbody></table>",info)
     }
 }

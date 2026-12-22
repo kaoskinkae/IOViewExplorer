@@ -102,7 +102,7 @@ struct AuditLog {
             let title = "IOViewExplorer · IOUSB · "+labels[0]+" · "+trace.label
             let stats = labels[4]+" "+String(samples)+" · "+labels[5]+" "+String(failures)
             return ([title,clock.string(from:start)+" — "+clock.string(from:end),stats,
-                "= "+clock.string(from:start)+"   + USB   − USB   ~ Δ",labels[6]+"\tΔ\t"+USBTrace.columns] + trace.lines).joined(separator:"\n")+"\n"
+                "= "+clock.string(from:start)+"   + USB   − USB   ~ Δ",labels[6]+"\tΔ\tHS/SS\tUSB\t"+USBTrace.columns] + trace.lines).joined(separator:"\n")+"\n"
         }
         return (["IOViewExplorer · "+plane+" · "+labels[0],clock.string(from:start)+" — "+clock.string(from:end),
                  labels[3]+" \(rows.count) · "+labels[4]+" \(samples) · "+labels[5]+" \(failures)","",labels[6]+"\t"+labels[7]+" (s)\tID (hex)\t"+labels[8]]+rows).joined(separator:"\n")+"\n"
@@ -161,11 +161,32 @@ struct USBTrace {
             return String(format:i == 0 ? "0x%08X" : (i == 3 || i == 4 ? "%u" : "0x%04X"),n.uint32Value)
         }.joined(separator:"\t")
     }
+    static func physicalPort(_ node:Entry)->String {
+        guard case .live(let h)=node.ref else {return "—"}
+        var current=h.value
+        IOObjectRetain(current)
+        defer {IOObjectRelease(current)}
+        for _ in 0..<24 {
+            var name=[CChar](repeating:0,count:128)
+            if IORegistryEntryGetNameInPlane(current,"IOService",&name)==KERN_SUCCESS {
+                let key=String(cString:name).components(separatedBy:"@")[0]
+                if (key.hasPrefix("HS") || key.hasPrefix("SS")) && key.count>2 && key.dropFirst(2).allSatisfy({$0.isNumber}) {return key}
+            }
+            var parent:io_registry_entry_t=0
+            guard IORegistryEntryGetParentEntry(current,"IOService",&parent)==KERN_SUCCESS else {break}
+            IOObjectRelease(current)
+            current=parent
+        }
+        return "—"
+    }
     mutating func sample(_ entries:[Entry],time:Date) {
         let stamp = ISO8601DateFormatter().string(from:time)
         var current = [String:String]()
         for e in entries where e.removed == nil {
-            if let value = Self.row(e) { current[e.id] = value }
+            if let value = Self.row(e) {
+                let name=e.name.components(separatedBy:.controlCharacters).joined(separator:" ")
+                current[e.id] = [Self.physicalPort(e),name,value].joined(separator:"\t")
+            }
             else { current[e.id] = last[e.id] }
         }
         for id in last.keys.sorted() where current[id] == nil {

@@ -329,16 +329,6 @@ struct Browser: View {
             if m.numbered {
                 Text(registrationTerms[m.language][3]).font(.caption).foregroundStyle(.secondary).padding(4)
             }
-            if let a = m.audit {
-                HStack {
-                    Image(systemName:"timer")
-                    Text(a.plane)
-                    Text(String(format:"%02d:%02d",m.remaining/60,m.remaining%60)).monospacedDigit()
-                    ProgressView(value:Double(a.duration-m.remaining),total:Double(a.duration))
-                    Text(auditLabels[m.language][3]+" · "+String(a.rows.count)).foregroundStyle(.red)
-                    Button(auditLabels[m.language][1]) { m.stopAudit() }
-                }.padding(8)
-            }
             HSplitView {
                 sidebar.frame(minWidth:280,idealWidth:m.sidebarEnabled ? 330 : 450,maxWidth:m.sidebarEnabled ? 395 : .infinity)
                 detail.frame(minWidth:420).layoutPriority(m.sidebarEnabled ? 1 : 0)
@@ -532,7 +522,6 @@ struct Columns: View {
                                     if !row.children.isEmpty { Image(systemName:"chevron.right") }
                                 }.padding(5).background(path == row.id || path.hasPrefix(row.id+"/") ? registrySelection : .clear,in:RoundedRectangle(cornerRadius:5))
                             }.buttonStyle(.plain)
-                            .contextMenu { AuditAction(m:m) }
                         }.frame(width:164).id(i)
                         Divider()
                     }
@@ -646,7 +635,6 @@ private struct TreeLine: View {
         }
         .background(active ? registrySelection : Color.primary.opacity(stripes && odd ? 0.046 : 0))
         .contentShape(Rectangle()).onTapGesture { m.select(row) }.help(row.path)
-        .contextMenu { AuditAction(m:m) }
     }
 }
 
@@ -695,21 +683,6 @@ private struct DeviceGlyph:View {
         }.frame(width:15).foregroundStyle(.secondary).accessibilityHidden(true)
     }
 }
-private struct AuditAction: View {
-    let m:Model
-    var body: some View {
-        Button { explorer.exportHardware(protected:true) } label: {
-            Label(reportTerms[m.language][0]+"…",systemImage:"person.2.badge.checkmark")
-        }.disabled(m.archive != nil || m.busy || m.audit != nil)
-        Button { explorer.exportHardware(privateMode:true) } label: {
-            Label(privateLabels[m.language],systemImage:"lock.shield")
-        }.disabled(m.archive != nil || m.busy || m.audit != nil)
-        Button { explorer.exportHardware() } label: {
-            Label(exportLabels[m.language],systemImage:"archivebox")
-        }.disabled(m.archive != nil || m.busy || m.audit != nil)
-    }
-}
-
 let registrationTerms = [
 "Registry order|Numbered tree|Global list|Registry ID order in this plane. Driver start times are unknown.",
 "Orden de registro|Árbol numerado|Lista global|Orden por ID en este plano. Se desconoce la hora de arranque de los controladores.",

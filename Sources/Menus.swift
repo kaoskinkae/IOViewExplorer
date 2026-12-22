@@ -31,11 +31,17 @@ extension Explorer {
     func installMenus(options:NSMenu) {
         let bar = NSMenu()
         let titles = ["IOViewExplorer"] + headings[index].components(separatedBy:"|")
-        let menus = titles.map { title -> NSMenu in
+        var menus = titles.map { title -> NSMenu in
             let menu = NSMenu(title:title)
             bar.addItem(withTitle:title,action:nil,keyEquivalent:"").submenu = menu
             return menu
         }
+        // Keep the existing menu indices used by commands and insert Audits after Registry.
+        let auditTitle = ["Audits","Auditorías","Audits","Verifiche","Prüfungen","Auditorias"][index]
+        let audits = NSMenu(title:auditTitle)
+        bar.insertItem(withTitle:auditTitle,action:nil,keyEquivalent:"",at:4).submenu = audits
+        let auditIndex = menus.count
+        menus.append(audits)
         let a = actions[index].components(separatedBy:"|")
         func add(_ menu:Int,_ tag:Int,_ key:String = "",_ title:String? = nil) -> NSMenuItem {
             let item = menus[menu].addItem(withTitle:title ?? a[tag],action:#selector(command(_:)),keyEquivalent:key)
@@ -63,14 +69,8 @@ extension Explorer {
         menus[0].addItem(withTitle:labels[index][2]+" IOViewExplorer",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         _ = add(1,1,"n")
         _ = add(1,31,"r",reloadTreeTitle)
-        _ = add(1,56,"",reportTerms[index][1]+"…")
         _ = add(1,33,"o",labels[index][0]+"…")
         if model.archive == nil { _ = add(1,39,"s",["Save snapshot…","Guardar captura…","Enregistrer la capture…","Salva istantanea…","Momentaufnahme sichern…","Salvar captura…"][index]) }
-        if model.archive == nil {
-            _ = add(1,55,"",reportTerms[index][0]+"…")
-            _ = add(1,52,"",exportLabels[index])
-            _ = add(1,53,"",privateLabels[index])
-        }
         if model.archive != nil { _ = add(1,34,"",preferenceText[index][19]) }
         native(1,2,"performClose:","w")
         for (i,s,k) in [(3,"undo:","z"),(4,"redo:","Z"),(5,"cut:","x"),(6,"copy:","c"),(7,"paste:","v"),(8,"selectAll:","a")] {
@@ -83,10 +83,41 @@ extension Explorer {
         if model.archive == nil {
             menus[3].addItem(.separator())
             add(3,35,"",historyLabels[index][0]).state = model.showRemoved ? .on : .off
-            if model.available.contains("IOUSB") && model.audit == nil { _ = add(3,57,"",reportTerms[index][2]+"…") }
-            _ = add(3,38,"",model.audit == nil ? auditLabels[index][0]+"…" : auditLabels[index][1])
             _ = add(3,36,"",historyLabels[index][2])
             _ = add(3,37,"",historyLabels[index][1])
+        }
+        func icon(_ item:NSMenuItem,_ symbol:String) {
+            item.image=NSImage(systemSymbolName:symbol,accessibilityDescription:item.title)
+        }
+        let words=panelText[index]
+        if model.archive == nil {
+            if model.audit == nil {
+                if model.available.contains("IOUSB") { icon(add(auditIndex,57,"",reportTerms[index][2]+"…"),"cable.connector") }
+                icon(add(auditIndex,38,"",auditLabels[index][0]+"…"),"timer")
+                icon(add(auditIndex,52,"","DSDT · IOReg · PCI…"),"archivebox")
+            } else {
+                let progress=audits.addItem(withTitle:model.plane+" · TXT · "+String(model.remaining)+" s",action:nil,keyEquivalent:"")
+                progress.tag=1799
+                icon(progress,"timer")
+            }
+            audits.addItem(.separator())
+            let monitors=audits.addItem(withTitle:fbWords[index][0]+"…",action:#selector(showFB(_:)),keyEquivalent:"")
+            monitors.target=self
+            icon(monitors,"display")
+            for kind in PanelKind.allCases {
+                let item=audits.addItem(withTitle:words[kind.rawValue]+"…",action:#selector(showPanel(_:)),keyEquivalent:"")
+                item.target=self
+                item.tag=1700+kind.rawValue
+                icon(item,kind.icon)
+            }
+            if model.audit == nil { audits.addItem(.separator()) }
+        }
+        if model.audit == nil {
+            icon(add(auditIndex,56,"",reportTerms[index][1]+"…"),"rectangle.split.2x1")
+            if model.archive == nil {
+                icon(add(auditIndex,53,"",privateLabels[index]),"lock.shield")
+                icon(add(auditIndex,55,"",reportTerms[index][0]+"…"),"person.2")
+            }
         }
         if model.archive == nil {
             for mode in 1...2 {
@@ -127,7 +158,7 @@ extension Explorer {
             m.select(node)
         }
         if tag == 38 {
-            if m.audit == nil { beginAudit() } else { m.stopAudit() }
+            if m.audit == nil { beginAudit() }
             return
         }
         if m.audit != nil && ([1,26,33,34,35,37].contains(tag) || tag >= 40) { NSSound.beep(); return }
@@ -243,28 +274,41 @@ extension Explorer {
         let port = NSTextField(frame:NSMakeRect(0,0,290,24))
         port.placeholderString = ["Port label (optional)","Nombre del puerto (opcional)","Nom du port (facultatif)","Nome porta (facoltativo)","Portname (optional)","Nome da porta (opcional)"][index]
         let options = [1,5,10,15,30,60]
-        let choice = NSPopUpButton(frame:NSMakeRect(0,0,240,26))
-        choice.addItems(withTitles:options.map { "\($0) min" })
-        choice.selectItem(at:1)
+        let choice = NSSegmentedControl(labels:options.map { "\($0)" },trackingMode:.selectOne,target:nil,action:nil)
+        choice.frame=NSMakeRect(0,0,290,26)
+        choice.selectedSegment=1
         let dialog = NSAlert()
         dialog.messageText = (usb ? reportTerms[index][2] : w[0])+" · "+targetPlane
         dialog.informativeText = (usb ? "= USB   + "+historyLabels[index][4]+"   − "+historyLabels[index][3]+"   ~ "+modifiedLabels[index]+"\n" : "")+w[2]+" · 1 Hz · TXT"
+        let filename="IOViewExplorer-"+targetPlane+"-"+String(Int(Date().timeIntervalSince1970))+".txt"
+        dialog.icon=NSImage(systemSymbolName:usb ? "cable.connector":"timer",accessibilityDescription:nil)
         if usb {
+            let guide = [
+              "Map a physical port. Connect one device at a time. HS = USB 2.0, SS = SuperSpeed. The TXT lists changes every second, UTC time, port when known, device, location, VID/PID and speed code.",
+              "Identifica qué puerto físico corresponde a cada entrada. Conecta un dispositivo cada vez. HS indica USB 2.0 y SS, SuperSpeed. El TXT registra cambios cada segundo con hora UTC, puerto si está disponible, dispositivo, ubicación, VID/PID y código de velocidad.",
+              "Testez un port à la fois. HS = USB 2.0, SS = SuperSpeed. Le TXT indique les changements, heure UTC, port si connu, appareil, emplacement, VID/PID et code de vitesse.",
+              "Prova una porta alla volta. HS = USB 2.0, SS = SuperSpeed. Il TXT registra eventi, ora UTC, porta se disponibile, dispositivo, posizione, VID/PID e codice velocità.",
+              "Jeweils einen Anschluss testen. HS = USB 2.0, SS = SuperSpeed. TXT enthält Ereignisse, UTC, Port falls bekannt, Gerät, Ort, VID/PID und Geschwindigkeitscode.",
+              "Teste uma porta de cada vez. HS = USB 2.0, SS = SuperSpeed. O TXT inclui eventos, UTC, porta se disponível, dispositivo, localização, VID/PID e código de velocidade."
+            ]
+            dialog.informativeText=guide[index]+"\n\n"+filename+"\n=  ·  +  ·  −  ·  ~       "+w[2]+" (min)"
             let group=NSView(frame:NSMakeRect(0,0,290,60))
             choice.setFrameOrigin(NSPoint(x:0,y:32))
             group.addSubview(choice)
             group.addSubview(port)
             dialog.accessoryView=group
-        } else { dialog.accessoryView = choice }
-        dialog.addButton(withTitle:"OK")
-        dialog.addButton(withTitle:"Esc").keyEquivalent = "\u{1b}"
+        } else { dialog.accessoryView = choice; dialog.informativeText=filename+"\n"+w[2]+" (min) · 1 Hz · TXT" }
+        dialog.addButton(withTitle:panelText[index][16])
+        dialog.addButton(withTitle:panelText[index][15]).keyEquivalent = "\u{1b}"
         guard dialog.runModal() == .alertFirstButtonReturn else { return }
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "IOViewExplorer-"+targetPlane+"-"+String(Int(Date().timeIntervalSince1970))+".txt"
+        panel.nameFieldStringValue = filename
+        panel.allowedContentTypes=[.plainText]
+        panel.prompt=panelText[index][6]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard !m.busy else { NSSound.beep();return }
         if usb { m.plane=targetPlane }
-        m.startAudit(url:url,seconds:options[choice.indexOfSelectedItem]*60,usb:usb)
+        m.startAudit(url:url,seconds:options[choice.selectedSegment]*60,usb:usb)
         if usb { m.audit?.usbTrace?.label = String(port.stringValue.prefix(100)).components(separatedBy:.controlCharacters).joined(separator:" ") }
     }
 }
@@ -280,6 +324,7 @@ extension Model {
         let timer = Timer(timeInterval:1,repeats:true) { [weak self] _ in
             guard let self,let a = self.audit else { return }
             self.remaining = max(0,a.duration-Int(Date().timeIntervalSince(a.start)))
+            NSApp.mainMenu?.items[4].submenu?.item(withTag:1799)?.title=a.plane+" · TXT · "+String(self.remaining)+" s"
             if self.remaining == 0 { self.stopAudit() }
             else { self.load() }
         }
@@ -341,35 +386,54 @@ extension Explorer {
 
 let exportLabels = ["Export hardware audit…","Exportar auditoría…","Exporter l’audit…","Esporta audit…","Hardwarebericht exportieren…","Exportar auditoria…"]
 extension Explorer {
+    func hardwarePrompt(privateMode:Bool,protected:Bool)->NSAlert {
+        let w=panelText[index],terms=reportTerms[index]
+        let alert=NSAlert()
+        alert.icon=NSImage(systemSymbolName:protected ? "person.2" : privateMode ? "lock.shield" : "archivebox",accessibilityDescription:nil)
+        alert.messageText=protected ? terms[0] : privateMode ? privateLabels[index] : "DSDT · IOReg · PCI"
+        let files:String
+        if protected {
+            files="Audit.txt · Report.html\npcidevices.txt · pcidevices.json\n\n"+terms[3]+" · "+terms[4]
+        } else if privateMode {
+            files="pcidevices.txt · pcidevices.json\nVID / PID · PCI · Class Code · Subsystem IDs"
+        } else {
+            let conditional=["If available","Si están disponibles","Si disponibles","Se disponibili","Wenn verfügbar","Se disponíveis"][index]
+            files="IOViewExplorer.ioreg · Audit.txt\npcidevices.txt · pcidevices.json\npcidevices.plist · pcidevices.dsl\n\n"+conditional+"\nDSDT.aml · DSDT.dsl · DSDT.dst (DSL)\n\n⚠︎  UUID · MAC · Serial"
+        }
+        alert.informativeText="ZIP + "+w[25]+"\n"+files+"\n\n"+w[17]
+        alert.addButton(withTitle:w[16])
+        let txt=alert.addButton(withTitle:w[6])
+        txt.image=NSImage(systemSymbolName:"square.and.arrow.up",accessibilityDescription:nil)
+        txt.imagePosition = .imageLeading
+        alert.addButton(withTitle:w[15]).keyEquivalent="\u{1b}"
+        return alert
+    }
     func exportHardware(privateMode:Bool = false,protected:Bool = false) {
         guard !model.busy,model.audit == nil,model.archive == nil else { NSSound.beep();return }
-        let dialog = NSSavePanel()
-        let lang = index
-        dialog.title = privateMode ? privateLabels[index] : exportLabels[index]
-        dialog.nameFieldStringValue = "IOViewExplorer-"+(privateMode ? "PCI" : HardwareAudit.platform)+"-"+String(Int(Date().timeIntervalSince1970))+".zip"
-        dialog.message = privateMode ? "PCI · TXT + JSON · Vendor ID, Device ID, Class Code, Subsystem IDs, Bus/Device/Function" : ["Full live registry and PCI. May contain private identifiers.","Registro en vivo completo, PCI y DSDT si está disponible. Puede contener números de serie y UUID.","Registre complet et PCI. Identifiants privés possibles.","Registro completo e PCI. Può contenere dati privati.","Gesamte Registrierung und PCI. Kann private Kennungen enthalten.","Registro completo e PCI. Pode conter identificadores privados."][index]
-        let shield = NSButton(checkboxWithTitle:reportTerms[lang][0],target:nil,action:nil)
-        shield.sizeToFit()
-        if !privateMode && !protected { dialog.accessoryView=shield }
-        if protected {
-            let terms = reportTerms[lang]
-            dialog.title=terms[0]
-            dialog.nameFieldStringValue="IOViewExplorer-Community.zip"
-            dialog.message=terms[3]+" · "+terms[4]+" · .ioreg, ACPI, DSDT. "+terms[5]
-        }
-        dialog.allowedContentTypes = [.zip]
-        guard dialog.runModal() == .OK,let url = dialog.url else { return }
-        let safe = protected || shield.state == .on
+        let lang=index,words=panelText[index]
+        let safe=protected
+        let box=hardwarePrompt(privateMode:privateMode,protected:protected)
+        let answer=box.runModal()
+        guard answer == .alertFirstButtonReturn || answer == .alertSecondButtonReturn else {return}
+        let textOnly=answer == .alertSecondButtonReturn
+        let dialog=NSSavePanel()
+        let stem=protected ? "Community" : privateMode ? "PCI" : HardwareAudit.platform
+        dialog.nameFieldStringValue="IOViewExplorer-"+stem+"-"+String(Int(Date().timeIntervalSince1970))+(textOnly ? ".txt" : ".zip")
+        dialog.allowedContentTypes=textOnly ? [.plainText] : [.zip]
+        dialog.prompt=textOnly ? words[6] : words[16]
+        dialog.message=textOnly ? words[17] : "ZIP + "+words[25]+" · "+words[17]
+        guard dialog.runModal() == .OK,let url=dialog.url else {return}
+        guard !model.busy && model.audit == nil else {NSSound.beep();return}
         model.busy = true
         DispatchQueue.global(qos:.userInitiated).async {
-            let result = Result { try HardwareAudit.export(to:url,privateMode:privateMode,community:safe ? lang : nil) }
+            let result = Result { try HardwareAudit.export(to:url,privateMode:privateMode,community:safe ? lang : nil,keepFolder:!textOnly,textOnly:textOnly) }
             DispatchQueue.main.async {
                 self.model.busy = false
                 switch result {
                 case .failure(let error): NSApp.presentError(error)
                 case .success(let status):
                     NSWorkspace.shared.activateFileViewerSelecting([url])
-                    if !safe && !privateMode && !status.contains("DSDT.dsl") {
+                    if !textOnly && !safe && !privateMode && !status.contains("DSDT.dsl") {
                         let alert = NSAlert()
                         alert.messageText = url.lastPathComponent
                         alert.informativeText = status
@@ -394,13 +458,24 @@ extension Explorer {
         }
         guard let a=pick(t[6]),let b=pick(t[7]) else { return }
         let panel=NSSavePanel()
-        panel.allowedContentTypes=[.html]
-        panel.nameFieldStringValue="IOViewExplorer-Diff.html"
+        let format=NSAlert()
+        format.messageText=t[1]+" · "+plane
+        format.informativeText=t[9]
+        format.addButton(withTitle:"HTML")
+        let txt=format.addButton(withTitle:panelText[lang][6])
+        txt.image=NSImage(systemSymbolName:"square.and.arrow.up",accessibilityDescription:nil)
+        txt.imagePosition = .imageLeading
+        format.addButton(withTitle:panelText[lang][15]).keyEquivalent="\u{1b}"
+        let answer=format.runModal()
+        guard answer == .alertFirstButtonReturn || answer == .alertSecondButtonReturn else {return}
+        let plain=answer == .alertSecondButtonReturn
+        panel.allowedContentTypes=plain ? [.plainText] : [.html]
+        panel.nameFieldStringValue="IOViewExplorer-Diff"+(plain ? ".txt" : ".html")
         panel.message=t[9]+" · "+plane
         guard panel.runModal() == .OK,let url=panel.url,url != a,url != b else { return }
         DispatchQueue.global(qos:.userInitiated).async {
             do {
-                let html=try Report13.compare(a,b,plane:plane,language:lang)
+                let html=try Report13.compare(a,b,plane:plane,language:lang,plain:plain)
                 try html.write(to:url,atomically:true,encoding:.utf8)
                 DispatchQueue.main.async { NSWorkspace.shared.activateFileViewerSelecting([url]) }
             } catch { DispatchQueue.main.async { NSApp.presentError(error) } }

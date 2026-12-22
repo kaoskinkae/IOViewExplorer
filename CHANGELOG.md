@@ -1,3 +1,13 @@
+## 1.6 (20) · Audits
+
+- All audit tools now live under **Audits**. Open a live registry for hardware reports.
+- Inspect monitors, framebuffer connectors, USB devices, network services, Bluetooth, storage, audio and Hackintosh kexts. Export a TXT report from each panel.
+- Compare macOS display data with individual Intel connector overrides. Unknown fields appear as dashes. Raw EDID is optional and may contain serial numbers.
+- Use the timed USB audit to identify HS and SS ports where available. The session saves a TXT log automatically.
+- Preview the hardware report contents before saving a ZIP and folder. DSDT files depend on ACPI and iASL availability.
+- Changing network priority requires confirmation and may interrupt connectivity. Kext detection uses the local Hackintool catalog when present and a smaller built-in list otherwise.
+- Universal for macOS 26+. Tested on Intel. Physical testing of 1.6 on Apple Silicon is pending. The app is ad hoc signed and not notarized. Sparkle updates are signed.
+
 ## 1.5.1 (17)
 
 - Keep parent branches and connecting lines visible during search. Matches appear in bold and parent entries in gray. The counter and navigation arrows only include matches. Clear the query with the × button.

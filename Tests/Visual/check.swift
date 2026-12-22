@@ -13,7 +13,7 @@ func settle(_ seconds:Double = 0.7) {
     w.displayIfNeeded()
 }
 check(!m.deviceIcons,"icons default")
-check(appVersion == "1.5.1","version")
+check(appVersion == "1.6","version")
 w.setContentSize(NSSize(width:800,height:460))
 explorer.showWindow()
 settle()
