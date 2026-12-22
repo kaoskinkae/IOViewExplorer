@@ -18,15 +18,34 @@ struct Entry: Identifiable {
     var inserted = false
     var changed = Set<String>()
     var all: [Entry] { [self] + children.flatMap(\.all) }
-    var symbol: String {
-        let s = (name + kind).lowercased()
-        if s.contains("usb") { return "cable.connector" }
-        if s.contains("audio") { return "speaker.wave.2" }
-        if s.contains("display") { return "display" }
-        if s.contains("network") { return "network" }
-        if s.contains("storage") { return "internaldrive" }
-        return depth == 0 ? "desktopcomputer" : "cpu"
+    var deviceSymbol: String? {
+        let n = name.lowercased().components(separatedBy:"@")[0]
+        let s = n + " " + kind.lowercased()
+        if s.contains("bluetooth") || n == "bth" { return "bluetooth" }
+        if s.contains("nvme") || s.contains("nvmexpress") || n == "ans2" { return "internaldrive" }
+        if s.contains("audio") || s.contains("hda") || n == "azal" || n == "hdef" { return "speaker.wave.2" }
+        if s.contains("ethernet") || n.hasPrefix("igbe") || ["lan0","gige","glan"].contains(n) { return "network" }
+        if s.contains("gpu") || s.contains("agx") || s.contains("framebuffer") || n.hasPrefix("gfx") || n.hasPrefix("display") || n.hasPrefix("radeon") { return "display" }
+        if s.contains("cpu") || s.contains("processor") { return "cpu" }
+        if s.contains("usb") || s.contains("xhci") || n.hasPrefix("xhc") || n.hasPrefix("ehc") { return "cable.connector" }
+        return nil
     }
+    var state: RegistryState? {
+        if removed != nil { return .removed }
+        if inserted { return .added }
+        return changed.isEmpty ? nil : .modified
+    }
+}
+
+enum RegistryState: Int, CaseIterable { case added, removed, modified }
+struct RegistryCounts {
+    private var values = [Int](repeating:0,count:RegistryState.allCases.count)
+    init(_ entries:[Entry]) {
+        for entry in entries {
+            if let state = entry.state { values[state.rawValue] += 1 }
+        }
+    }
+    subscript(_ state:RegistryState) -> Int { values[state.rawValue] }
 }
 
 func registryPlanes() -> [String] {

@@ -13,15 +13,15 @@ app.setActivationPolicy(.regular)
 let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 func morayIcon(_ color: NSColor) -> NSImage { NSImage(size: NSSize(width: 24, height: 18), flipped: true) { _ in
     let shape = NSBezierPath()
-    shape.move(to:NSPoint(x:0.4,y:17))
-    shape.curve(to:NSPoint(x:9,y:5.7),controlPoint1:NSPoint(x:5,y:14),controlPoint2:NSPoint(x:4,y:9))
-    shape.curve(to:NSPoint(x:22.3,y:1.9),controlPoint1:NSPoint(x:14,y:2.1),controlPoint2:NSPoint(x:21,y:-1))
-    for (x,y) in [(21,2.4),(20.8,4.6),(19.3,3.2),(17.9,3.9),(17.8,6),(16.3,4.8),(14.6,5.9),(14.6,7.6),(13.3,6.8),(8.2,12.4),(14,10.2),(14.5,8.7),(15.8,9.5),(17.7,8.6),(18,6.8),(19.3,7.6),(21.2,6.2),(22.9,4.1)] {
+    shape.move(to:NSPoint(x:0,y:17))
+    shape.curve(to:NSPoint(x:15,y:2),controlPoint1:NSPoint(x:2.67,y:9),controlPoint2:NSPoint(x:7.67,y:4))
+    shape.curve(to:NSPoint(x:24,y:4),controlPoint1:NSPoint(x:19.67,y:0.67),controlPoint2:NSPoint(x:22.67,y:1.33))
+    for (x,y) in [(21.0,5.0),(20,7),(19,5.8),(17,6.4),(16,8.5),(15,7),(9,11.6),(16,10),(17,8.6),(18,9.6),(21,8),(22,6.5),(23,7)] {
         shape.line(to:NSPoint(x:x,y:y))
     }
-    shape.curve(to:NSPoint(x:12,y:17),controlPoint1:NSPoint(x:24.4,y:7),controlPoint2:NSPoint(x:17.2,y:14))
+    shape.curve(to:NSPoint(x:11,y:17),controlPoint1:NSPoint(x:21.67,y:11),controlPoint2:NSPoint(x:17.67,y:14.33))
     shape.close()
-    shape.appendOval(in:NSRect(x:9.1,y:5.5,width:2.5,height:2.5))
+    shape.appendOval(in:NSRect(x:9,y:5.1,width:2.8,height:2.8))
     shape.windingRule = .evenOdd
     color.setFill()
     shape.fill()
@@ -30,8 +30,7 @@ func morayIcon(_ color: NSColor) -> NSImage { NSImage(size: NSSize(width: 24, he
 }
 let eel = morayIcon(.black)
 eel.isTemplate = true
-let statusIcon = morayIcon(.white)
-statusIcon.isTemplate = false
+let statusIcon = eel
 let squareIcon = NSImage(size:NSSize(width:19,height:19),flipped:false) { rect in
     let shape = NSBezierPath(roundedRect:rect.insetBy(dx:0.35,dy:0.35),xRadius:4.7,yRadius:4.7)
     NSColor.white.setFill()
@@ -96,7 +95,7 @@ class Explorer: NSObject, NSWindowDelegate, NSApplicationDelegate {
     func appearance() {
         NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     }
-    var square = UserDefaults.standard.object(forKey:"squareIcon") as? Bool ?? true
+    var square = UserDefaults.standard.object(forKey:"squareIcon") as? Bool ?? false
     @objc func toggleSquare() {
         square.toggle()
         UserDefaults.standard.set(square,forKey:"squareIcon")

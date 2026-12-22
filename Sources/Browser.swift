@@ -71,7 +71,11 @@ final class Model: ObservableObject {
     func matches(_ text:String,_ term:String) -> Bool {
         sensitive ? text.contains(term) : text.localizedCaseInsensitiveContains(term)
     }
-    @Published var entries = [Entry]()
+    @Published var deviceIcons = UserDefaults.standard.bool(forKey:"deviceIcons") {
+        didSet { UserDefaults.standard.set(deviceIcons,forKey:"deviceIcons") }
+    }
+    private(set) var totals = RegistryCounts([])
+    @Published var entries = [Entry]() { didSet { totals = RegistryCounts(entries) } }
     @Published var expanded = Set<String>()
     @Published var expandOnOpen = UserDefaults.standard.object(forKey:"expandOnOpen") as? Bool ?? true {
         didSet {
@@ -311,6 +315,8 @@ struct Browser: View {
                 sidebar.frame(minWidth:280,idealWidth:m.sidebarEnabled ? 330 : 450,maxWidth:m.sidebarEnabled ? 395 : .infinity)
                 detail.frame(minWidth:420).layoutPriority(m.sidebarEnabled ? 1 : 0)
             }
+            Divider()
+            footer
         }.frame(minWidth:740,minHeight:460).tint(.teal)
     }
     private func moveResult(_ direction:Int) {
@@ -337,7 +343,13 @@ struct Browser: View {
                 }
             }
             }
-            HStack {
+            }
+        }
+    }
+    private var footer: some View {
+        let labels = m.entries.count == 1 ? singularLabels[m.language] : registryLabels[m.language]
+        return HStack(spacing:8) {
+            if !(m.columns && !m.numbered && m.query.isEmpty) {
                 Button {
                     m.query = ""
                     m.expanded = Set(m.entries.filter { !$0.children.isEmpty }.map(\.id))
@@ -345,11 +357,32 @@ struct Browser: View {
                 Button { m.query = ""; m.expanded = [] } label: {
                     Image(systemName:"arrow.down.right.and.arrow.up.left")
                 }.help(treeCommands[m.language][1])
-                Text(rows.isEmpty ? m.w[9] : "\(rows.count) / \(m.entries.count)")
-                Spacer()
-                Text(m.plane)
             }
-                .font(.caption).foregroundStyle(.secondary).padding(10)
+            Text(m.plane).fontWeight(.medium)
+            if !m.query.isEmpty {
+                let matches = m.visible.count
+                Text(matches == 0 ? m.w[9] : String(matches)+" /")
+            }
+            Text(String(m.entries.count)+" "+labels[0])
+            Spacer(minLength:4)
+            ViewThatFits(in:.horizontal) {
+                counters(true).fixedSize()
+                counters(false).fixedSize()
+            }
+        }
+        .font(.system(size:11).monospacedDigit()).foregroundStyle(.secondary)
+        .controlSize(.mini).lineLimit(1).padding(.horizontal,9).frame(height:25)
+}
+    private func counters(_ full:Bool) -> some View {
+        HStack(spacing:14) {
+            ForEach(RegistryState.allCases,id: \.rawValue) { state in
+                let labels = m.totals[state] == 1 ? singularLabels[m.language] : registryLabels[m.language]
+                let value = String(m.totals[state])
+                let title = value+" "+labels[state.rawValue+1]
+                HStack(spacing:4) {
+                    Circle().fill(state.color).frame(width:7,height:7)
+                    Text(full ? title : value).foregroundStyle(Color.primary)
+                }.help(title).accessibilityElement(children:.ignore).accessibilityLabel(Text(title))
             }
         }
     }
@@ -389,9 +422,9 @@ struct Browser: View {
                 Text(m.orderTitle(node)+node.name).font(.system(size:11,weight:.medium)).help(node.name+" · 0x"+String(node.number,radix:16))
                 Spacer(minLength:2)
                 if let date = node.removed {
-                    Text(historyLabels[m.language][3]+" · "+date.formatted()).foregroundStyle(.red)
+                    Text(historyLabels[m.language][3]+" · "+date.formatted()).foregroundStyle(RegistryState.removed.color)
                 } else if !node.changed.isEmpty {
-                    Text(modifiedLabels[m.language]+" (\(node.changed.count))").foregroundStyle(.orange)
+                    Text(modifiedLabels[m.language]+" (\(node.changed.count))").foregroundStyle(RegistryState.modified.color)
                         .help(node.changed.sorted().joined(separator:"\n"))
                 }
             }.frame(height:16)
@@ -427,7 +460,7 @@ struct Browser: View {
                                     Image(systemName:openFields.contains(field.id) || !m.filter.isEmpty ? "chevron.down" : "chevron.right").font(.caption)
                                 }.buttonStyle(.plain).disabled(!m.filter.isEmpty)
                             }
-                            Text(field.name).foregroundStyle(node.changed.contains(field.id) ? Color.orange : Color.primary).lineLimit(1).help(field.id)
+                            Text(field.name).foregroundStyle(node.changed.contains(field.id) ? RegistryState.modified.color : Color.primary).lineLimit(1).help(field.id)
                         }.padding(.leading,CGFloat(field.id.filter { $0 == "/" }.count)*10)
                     }.width(min:110,ideal:180,max:290)
                     TableColumn(m.w[3],value:\.type).width(min:65,ideal:88,max:115)
@@ -457,10 +490,11 @@ struct Columns: View {
                                 m.select(row)
                             } label: {
                                 HStack {
+                                    if m.deviceIcons, let symbol = row.deviceSymbol { DeviceGlyph(symbol:symbol) }
                                     Text(row.name).foregroundStyle(row.statusColor ?? Color.primary).lineLimit(1)
                                     Spacer()
                                     if !row.children.isEmpty { Image(systemName:"chevron.right") }
-                                }.padding(5).background(path == row.id || path.hasPrefix(row.id+"/") ? Color.teal.opacity(0.23) : .clear,in:RoundedRectangle(cornerRadius:5))
+                                }.padding(5).background(path == row.id || path.hasPrefix(row.id+"/") ? registrySelection : .clear,in:RoundedRectangle(cornerRadius:5))
                             }.buttonStyle(.plain)
                             .contextMenu { AuditAction(m:m) }
                         }.frame(width:164).id(i)
@@ -488,7 +522,7 @@ private struct TreeRows: View {
                     TreeLine(m:m,row:row,guideRevision:m.guideRevision,odd:index%2 == 1,
                              active:row.id == m.selected?.id, open:m.expanded.contains(row.id),
                              guides:m.query.isEmpty && !m.flatOrder ? m.treeLines[row.id] ?? [] : [],
-                             sidebar:m.sidebarEnabled, counts:m.counts, stripes:m.stripes,
+                             sidebar:m.sidebarEnabled, icons:m.deviceIcons, counts:m.counts, stripes:m.stripes,
                              flat:m.flatOrder, searching:!m.query.isEmpty, prefix:m.orderTitle(row)).id(row.id)
                 }
             }
@@ -519,7 +553,7 @@ private struct TreeLine: View {
     let guideRevision: UInt64
     let odd, active, open:Bool
     let guides:[Bool]
-    let sidebar, counts, stripes, flat, searching:Bool
+    let sidebar, icons, counts, stripes, flat, searching:Bool
     let prefix:String
     var body: some View {
         let branch = !flat && !row.children.isEmpty
@@ -535,19 +569,17 @@ private struct TreeLine: View {
                         .opacity(branch ? 1 : 0.45).frame(width:15,height:height).contentShape(Rectangle())
                 }.buttonStyle(.plain).disabled(!branch)
             }
-            if sidebar { Image(systemName:row.symbol).frame(width:18) }
-            if row.removed != nil { Image(systemName:"minus.circle.fill") }
-            if !row.changed.isEmpty { Image(systemName:"pencil.circle.fill") }
-            if row.inserted { Image(systemName:"plus.circle.fill") }
+            if icons, let symbol = row.deviceSymbol { DeviceGlyph(symbol:symbol) }
             Text(prefix+row.name).font(.system(size:sidebar ? 13 : 11)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength:0)
+            if let state = row.state { Text(state.mark).font(.system(size:12,weight:.bold)) }
             if sidebar && counts && branch {
                 Text(String(row.children.count)).font(.caption2.monospacedDigit()).opacity(0.7)
             }
         }
         .padding(.leading,4+step*CGFloat(guides.count)).padding(.trailing,8)
         .frame(height:height)
-        .foregroundStyle(row.statusColor ?? (active ? Color.white : Color.primary))
+        .foregroundStyle(row.statusColor ?? Color.primary)
         .background {
             Canvas { c,size in
                 var path = Path()
@@ -574,18 +606,55 @@ private struct TreeLine: View {
             .id(guideRevision)
             .allowsHitTesting(false)
         }
-        .background(active ? (row.statusColor != nil ? Color.primary.opacity(0.13) : Color.blue) : Color.primary.opacity(stripes && odd ? 0.046 : 0))
+        .background(active ? registrySelection : Color.primary.opacity(stripes && odd ? 0.046 : 0))
         .contentShape(Rectangle()).onTapGesture { m.select(row) }.help(row.path)
         .contextMenu { AuditAction(m:m) }
     }
 }
 
+private let singularLabels = [
+    ["entry","connected","disconnected","modified"],
+    ["entrada","conectada","desconectada","modificada"],
+    ["entrée","connectée","déconnectée","modifiée"],
+    ["voce","connessa","disconnessa","modificata"],
+    ["Eintrag","verbunden","getrennt","geändert"],
+    ["entrada","conectada","desconectada","modificada"]
+]
+private let registryLabels = [
+    ["entries","connected","disconnected","modified"],
+    ["entradas","conectadas","desconectadas","modificadas"],
+    ["entrées","connectées","déconnectées","modifiées"],
+    ["voci","connesse","disconnesse","modificate"],
+    ["Einträge","verbunden","getrennt","geändert"],
+    ["entradas","conectadas","desconectadas","modificadas"]
+]
+private func adaptiveColor(_ light:Int,_ dark:Int) -> Color {
+    Color(nsColor:NSColor(name:nil) { appearance in
+        let rgb = appearance.bestMatch(from:[.aqua,.darkAqua]) == .darkAqua ? dark : light
+        return NSColor(srgbRed:CGFloat(rgb >> 16)/255,green:CGFloat((rgb >> 8)&255)/255,blue:CGFloat(rgb&255)/255,alpha:1)
+    })
+}
+private let registrySelection = adaptiveColor(0xd7eaff,0x204e7e)
+private extension RegistryState {
+    static let colors = [adaptiveColor(0x00744e,0x61d9aa),adaptiveColor(0xb32b39,0xff8889),adaptiveColor(0x9b5000,0xffba62)]
+    var color:Color { Self.colors[rawValue] }
+    var mark:String { ["+","−","~"][rawValue] }
+}
 extension Entry {
-    var statusColor:Color? {
-        if removed != nil { return .red }
-        if inserted { return .green }
-        if !changed.isEmpty { return .orange }
-        return nil
+    var statusColor:Color? { state?.color }
+}
+private struct DeviceGlyph:View {
+    let symbol:String
+    var body: some View {
+        Group {
+            if symbol == "bluetooth" {
+                Path { p in
+                    p.addLines([CGPoint(x:2,y:3),CGPoint(x:10,y:10),CGPoint(x:6,y:13),CGPoint(x:6,y:1),CGPoint(x:10,y:4),CGPoint(x:2,y:11)])
+                }.stroke(lineWidth:1.2).frame(width:12,height:14)
+            } else {
+                Image(systemName:symbol).font(.system(size:11))
+            }
+        }.frame(width:15).foregroundStyle(.secondary).accessibilityHidden(true)
     }
 }
 private struct AuditAction: View {

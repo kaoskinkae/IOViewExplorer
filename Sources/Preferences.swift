@@ -2,6 +2,7 @@ import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
+let deviceTitles = ["Show device icons","Mostrar iconos de dispositivos","Afficher les icônes des appareils","Mostra icone dei dispositivi","Gerätesymbole anzeigen","Mostrar ícones de dispositivos"]
 let expandTitles = ["Expand all branches on open","Desplegar todas las ramas al abrir","Tout développer à l’ouverture","Espandi tutto all’apertura","Beim Öffnen alles aufklappen","Expandir tudo ao abrir"]
 let sidebarTitles = ["Show sidebar","Mostrar barra lateral","Afficher la barre latérale","Mostra barra laterale","Seitenleiste einblenden","Mostrar barra lateral"]
 let preferenceText = [
@@ -47,6 +48,7 @@ struct SettingsView: View {
                 Toggle(w[9],isOn:controls.showPath)
                 Toggle(expandTitles[m.language],isOn:controls.expandOnOpen)
                 Toggle(sidebarTitles[m.language],isOn:controls.sidebarEnabled)
+                Toggle(deviceTitles[m.language],isOn:controls.deviceIcons)
                 if m.sidebarEnabled { Toggle(w[10],isOn:controls.counts) }
             }
             case 2:
@@ -95,6 +97,7 @@ struct SettingsView: View {
             .onReceive(m.$columns.removeDuplicates().dropFirst()) { _ in revision += 1 }
             .onReceive(m.$showPath.dropFirst()) { _ in revision += 1 }
             .onReceive(m.$expandOnOpen.dropFirst()) { _ in revision += 1 }
+            .onReceive(m.$deviceIcons.dropFirst()) { _ in revision += 1 }
             .onReceive(m.$counts.dropFirst()) { _ in revision += 1 }
             .onReceive(m.$sensitive.dropFirst()) { _ in revision += 1 }
             .onReceive(m.$classes.dropFirst()) { _ in revision += 1 }

@@ -1,3 +1,11 @@
+## 1.5 (16)
+
+- See new (+), disconnected (−) and modified (~) registry entries in the status bar, even when branches are collapsed. One device can have several entries.
+- Enable **Settings → View → Show device icons** for CPU, GPU, audio, USB, Ethernet, Bluetooth and NVMe in tree and column views. Icons are off by default.
+- Updated light and dark colors, selection highlighting and the monochrome moray menu bar icon.
+- Universal build for macOS Tahoe 26 or later. Tested on Intel. Physical Apple Silicon testing of 1.5 is still pending.
+- Download **IOViewExplorer-1.5-Universal.zip** to run the app. The Sparkle update is signed. The app uses an ad hoc signature and is not notarized by Apple.
+
 ## 1.4.1 (15)
 
 - Restore branch guides when the main window returns from the Dock or reopens after closing.

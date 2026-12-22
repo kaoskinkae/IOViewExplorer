@@ -1,8 +1,18 @@
-# IOViewExplorer 1.4.1 · compilación 15
-
-Usa **Archivo → Recargar árbol (⌘R)** para recuperar las líneas de las ramas y actualizar el árbol. También se redibujan al restaurar o volver a abrir la ventana.
+# IOViewExplorer 1.5 · versión local de prueba
 
 Para macOS 26 o posterior. Compilación universal con firma local. Sin notarización. Para compilar usa `sh Tools/build.sh`. Para abrir el proyecto con Xcode 26 ejecuta primero `sh Tools/dependency.sh`.
+
+## Novedades visuales de la 1.5
+
+Activa **Ajustes → Visualización → Mostrar iconos de dispositivos** para identificar CPU, GPU, audio, USB, Ethernet, Bluetooth y NVMe en el árbol y en las columnas. La opción viene desactivada. La identificación se basa en el nombre y la clase de cada entrada. Las entradas sin coincidencia quedan sin icono.
+
+La barra inferior cuenta las entradas del plano completo, incluidas las ramas plegadas y las bajas que conserves en el historial. Un dispositivo físico puede tener varias entradas. La búsqueda muestra además el número de coincidencias.
+
+- **Verde (+)** indica una entrada recién conectada.
+- **Rojo (−)** indica una entrada desconectada que sigue en el historial.
+- **Naranja (~)** indica una entrada con propiedades modificadas.
+
+Cada entrada cuenta una sola vez. Los colores se adaptan al modo claro y oscuro. La morena monocromática se adapta a la barra de menús de macOS. Si tienes activado el icono cuadrado, desmarca esa opción en el menú de la morena para ver el nuevo diseño.
 
 ## ¿Qué se registró primero?
 
