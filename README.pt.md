@@ -4,7 +4,11 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.5.1
+# IOViewExplorer 1.6
+
+## Auditorias
+
+Consulte USB, monitores e conectores framebuffer, rede, Bluetooth, armazenamento, som e kexts Hackintosh. Selecione uma linha para ver detalhes ou exporte a lista pelo ícone TXT.
 
 Use **Recarregar árvore (⌘R)** para atualizar a árvore e redesenhar as linhas. As linhas também reaparecem ao restaurar ou reabrir a janela.
 
@@ -12,7 +16,7 @@ Veja os dispositivos que o macOS deteta, consulte as propriedades e descubra qua
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Transferir a 1.5.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Source.zip)
+**[Transferir a 1.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip)
 
 A barra de estado conta as entradas novas (+), desligadas (−) e modificadas (~), incluindo os ramos recolhidos. Ative os ícones em Ajustes → Visualização. As imagens usam dados de exemplo.
 
@@ -36,7 +40,9 @@ A barra compacta deixa mais espaço para os dispositivos. As setas circulares ju
 
 ## Registo e auditorias
 
-As propriedades permanecem visíveis durante a atualização. Compare duas capturas no menu Ficheiro e consulte o relatório HTML privado. A auditoria USB regista ligações e desconexões. O ZIP protegido exclui capturas, tabelas ACPI e identificadores pessoais. Reveja os dados antes de os partilhar.
+**Auditorias → USB**
+
+Ligue um dispositivo USB de cada vez. O TXT regista os eventos em UTC e as portas HS ou SS disponíveis. Compare capturas em HTML ou TXT.
 
 A árvore numerada e a lista global seguem os IDs do registo. Não indicam quando os controladores arrancaram.
 
@@ -53,9 +59,9 @@ A árvore numerada e a lista global seguem os IDs do registo. Não indicam quand
 
 Descarregue o ZIP Universal para Intel ou Apple Silicon. Feche a versão anterior, descomprima o ficheiro e mova a aplicação para Aplicações.
 
-Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1 / 1.2 / 1.3 / 1.4, escolha **IOViewExplorer → Buscar atualizações…**.
+Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1 / 1.2 / 1.3 / 1.4 / 1.5, escolha **IOViewExplorer → Buscar atualizações…**.
 
-Os testes foram realizados em Intel. Um utilizador confirmou o funcionamento num Mac M1. A Apple não autenticou a aplicação e o macOS pode bloquear a abertura.
+Testada em Intel. Faltam testes da versão 1.6 em Apple Silicon. Assinatura local sem notarização da Apple.
 
 ## Como encontrar um dispositivo USB
 
@@ -66,7 +72,12 @@ Selecione `IOUSB` e ligue um dispositivo. Clique na entrada verde à esquerda pa
 
 ### 1. Relatório completo
 
-No registo em tempo real, clique com o botão direito num dispositivo e escolha **Exportar auditoria…**. O ZIP inclui um resumo, uma cópia do registo e a lista dos dispositivos PCI de todo o Mac.
+**Auditorias → DSDT · IOReg · PCI**
+
+Confirme para guardar o ZIP e a pasta. DSDT.aml requer ACPI. DSDT.dsl e a cópia de texto DSDT.dst também requerem descompilação com iASL.
+
+- `IOViewExplorer.ioreg` · `Audit.txt`
+- `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
 ### 2. Apenas dispositivos PCI
 
@@ -74,7 +85,7 @@ Escolha **Exportar PCI sem números de série…** para obter dois ficheiros, TX
 
 ### 3. Registo de desconexões
 
-Escolha **Auditoria temporizada** no menu do registo. Defina uma duração de 1 a 60 minutos e escolha onde guardar o TXT. O TXT regista apenas as entradas que desapareceram. Consulte o histórico para ver as novas entradas e as alterações.
+**Auditorias → Auditoria temporizada** · 1–60 min · TXT · UTC
 
 > **Reveja os ficheiros antes de os partilhar. O ZIP completo pode conter números de série e identificadores privados.**
 

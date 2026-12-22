@@ -4,7 +4,11 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.5.1
+# IOViewExplorer 1.6
+
+## Prüfungen
+
+Wähle USB-Geräte, Monitore und Framebuffer, Netzwerk, Bluetooth, Speicher, Ton oder Hackintosh-Kexts. Wähle eine Zeile für Details. Das TXT-Symbol exportiert die Liste.
 
 Mit **Baum neu laden (⌘R)** aktualisierst du den Baum und zeichnest die Linien neu. Beim Wiederherstellen oder erneuten Öffnen des Fensters werden sie automatisch neu gezeichnet.
 
@@ -12,7 +16,7 @@ Prüfe, welche Geräte macOS erkennt, welche Eigenschaften sie haben und wann di
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[1.5.1 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Source.zip)
+**[1.6 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip)
 
 Die Statusleiste zählt neue (+), getrennte (−) und geänderte (~) Einträge auch in eingeklappten Zweigen. Gerätesymbole lassen sich unter Einstellungen → Ansicht aktivieren. Die Bilder zeigen Beispieldaten.
 
@@ -36,7 +40,9 @@ Die kompakte Symbolleiste lässt mehr Platz für Geräte. Die Kreispfeile neben 
 
 ## Registrierung und Prüfberichte
 
-Die Eigenschaften bleiben beim Aktualisieren sichtbar. Vergleiche zwei Aufnahmen im Menü Datei und öffne den privaten HTML-Bericht. Die USB-Prüfung protokolliert Verbindungen und Trennungen. Das geschützte ZIP enthält keine Aufnahmen, ACPI-Tabellen oder persönlichen Kennungen. Prüfe den Inhalt vor der Weitergabe.
+**Prüfungen → USB**
+
+Schließe jeweils ein USB-Gerät an. Der TXT-Bericht enthält die UTC-Zeit und verfügbare HS- oder SS-Ports. Vergleiche Aufnahmen als HTML oder TXT.
 
 Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeiten der Treiber sind daraus nicht ersichtlich.
 
@@ -53,9 +59,9 @@ Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeit
 
 Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die alte Version, entpacke die Datei und verschiebe die App in den Ordner Programme.
 
-Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 **IOViewExplorer → Nach Updates suchen…**.
+Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 / 1.5 **IOViewExplorer → Nach Updates suchen…**.
 
-Die App wurde auf Intel getestet. Ein Nutzer bestätigt den Betrieb auf einem Mac mit M1. Apple hat die App nicht notarisiert. macOS kann den Start blockieren.
+Auf Intel getestet. Tests der 1.6 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 
@@ -66,7 +72,12 @@ Wähle `IOUSB` und schließe ein Gerät an. Klicke links auf den grünen Eintrag
 
 ### 1. Vollständiger Bericht
 
-Klicke in der Live-Ansicht mit der rechten Maustaste auf ein Gerät und wähle **Hardwarebericht exportieren…**. Die ZIP-Datei enthält eine Übersicht, eine Momentaufnahme der Registrierung und die PCI-Liste des gesamten Mac.
+**Prüfungen → DSDT · IOReg · PCI**
+
+Bestätige, um ZIP und Ordner zu speichern. DSDT.aml erfordert ACPI. DSDT.dsl und die Textkopie DSDT.dst erfordern auch eine erfolgreiche Dekompilierung mit iASL.
+
+- `IOViewExplorer.ioreg` · `Audit.txt`
+- `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
 ### 2. Nur PCI-Geräte
 
@@ -74,7 +85,7 @@ Wähle **PCI ohne Seriennummern exportieren…**. Du erhältst eine TXT- und ein
 
 ### 3. Getrennte Verbindungen
 
-Wähle **Zeitprüfung** im Menü für die Registrierung. Lege eine Dauer von 1 bis 60 Minuten und den Speicherort der TXT-Datei fest. Die TXT-Datei enthält nur entfernte Einträge. Neue Einträge und Änderungen findest du im Verlauf.
+**Prüfungen → Zeitprüfung** · 1–60 min · TXT · UTC
 
 > **Prüfe die Dateien vor der Weitergabe. Das vollständige Archiv kann Seriennummern und private Kennungen enthalten.**
 

@@ -1,10 +1,14 @@
-![IOViewExplorer 1.5.1 de kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.6 de kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.5.1
+# IOViewExplorer 1.6
+
+## Auditorías
+
+Consulta USB conectados, monitores y conectores de framebuffer, red, Bluetooth, almacenamiento, sonido y kexts de Hackintosh. Selecciona una fila para ver la ficha y usa el icono TXT para exportar la lista.
 
 Usa **Archivo → Recargar árbol (⌘R)** para recuperar las líneas de las ramas y actualizar el árbol. También se redibujan al restaurar o volver a abrir la ventana.
 
@@ -12,7 +16,7 @@ Consulta qué dispositivos detecta macOS, revisa sus propiedades y averigua cuá
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Descargar 1.5.1 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.6 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 La barra inferior cuenta las altas (+), bajas (−) y entradas modificadas (~), incluso en ramas plegadas. Activa los iconos en Ajustes → Visualización. Las capturas usan datos de ejemplo.
 
@@ -36,7 +40,9 @@ La barra compacta deja más espacio para los dispositivos. Pulsa las flechas cir
 
 ## Registro y auditorías
 
-El panel de propiedades se mantiene visible al actualizar. En Archivo puedes comparar dos capturas y guardar los cambios en un HTML privado. En Registro puedes iniciar una auditoría USB para registrar conexiones y desconexiones. El ZIP protegido excluye capturas, tablas ACPI e identificadores personales. Revisa los datos técnicos antes de compartirlos.
+**Auditorías → USB**
+
+En Auditoría USB conecta un dispositivo cada vez. El TXT registra los cambios en hora UTC e identifica los puertos HS o SS cuando están disponibles. También puedes comparar capturas en HTML o TXT.
 
 En Visualización puedes numerar el árbol o ver una lista global por ID de registro. Ese orden no indica cuándo arrancó cada controlador. [Guía de la 1.3](LEEME.md)
 
@@ -53,9 +59,9 @@ En Visualización puedes numerar el árbol o ver una lista global por ID de regi
 
 Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterior, descomprime el ZIP y mueve la aplicación a Aplicaciones.
 
-Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4, selecciona **IOViewExplorer → Buscar actualizaciones…**.
+Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Hemos probado la aplicación en Intel. Un usuario confirma que funciona en su Mac M1. Apple aún no ha notarizado la aplicación y macOS puede bloquear su apertura.
+Probada en Intel. Falta la prueba física de la 1.6 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 
@@ -68,7 +74,12 @@ Selecciona `IOUSB` y conecta un dispositivo. Busca la entrada verde en el árbol
 
 Termina la auditoría temporizada antes de exportar un informe completo. Si abriste una captura, vuelve al registro en vivo desde **Archivo**.
 
-Haz clic derecho en cualquier dispositivo del registro en vivo y elige **Exportar auditoría…**. El ZIP incluye un resumen, una captura del registro y la lista de dispositivos PCI de todo el Mac.
+**Auditorías → DSDT · IOReg · PCI**
+
+Pulsa Acepto para guardar un ZIP y una carpeta. DSDT.aml requiere ACPI. DSDT.dsl y su copia de texto DSDT.dst requieren además que iASL complete la descompilación.
+
+- `IOViewExplorer.ioreg` · `Audit.txt`
+- `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
 ### 2. Solo la lista de dispositivos PCI
 
@@ -76,7 +87,7 @@ Elige **Exportar PCI sin números de serie…**. Obtendrás dos archivos, TXT y 
 
 ### 3. Registro de desconexiones
 
-En **Registro → Auditoría temporizada**, elige una duración de 1 a 60 minutos y dónde guardar el TXT. El TXT solo recoge las entradas que desaparecieron. Para ver también las conexiones y los cambios de propiedades, consulta el historial.
+**Auditorías → Auditoría temporizada** · 1–60 min · TXT · UTC
 
 La aplicación consulta la vista seleccionada aproximadamente una vez por segundo. Puede pasar por alto eventos muy breves. El TXT indica la hora de detección de cada desconexión (UTC) y cuántos segundos estuvo visible la entrada.
 

@@ -1,10 +1,14 @@
-![IOViewExplorer 1.5.1 by kaoskinkae](Screenshots/Header.png)
+![IOViewExplorer 1.6 by kaoskinkae](Screenshots/Header.png)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.5.1
+# IOViewExplorer 1.6
+
+## Audits
+
+Inspect connected USB devices, displays and framebuffer connectors, network, Bluetooth, storage, audio and Hackintosh kexts. Select a row for details or use the TXT icon to export the list.
 
 Use **File → Reload Tree (⌘R)** to redraw the branch lines and refresh the tree. The lines also redraw when you restore or reopen the window.
 
@@ -12,9 +16,9 @@ See which devices macOS detects, check their properties and find out when a devi
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-[![Download 1.5.1 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Universal.zip)
+[![Download 1.6 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
 The status bar counts new (+), disconnected (−) and modified (~) entries, including collapsed branches. Turn on device icons in Settings → View. The screenshots use sample data.
 
@@ -38,7 +42,9 @@ The compact toolbar leaves more room for devices. Use the circular arrows beside
 
 ## Registry and audit features
 
-The properties panel stays visible during refresh. Compare two snapshots in File to see changes in a private HTML report. In Registry, run a USB audit to log connections and removals. The protected community ZIP excludes raw snapshots, ACPI tables and personal identifiers. Review hardware details before sharing.
+**Audits → USB**
+
+Plug in one device at a time. The timed USB report logs changes in UTC and includes HS or SS port names when available. Compare two snapshots as HTML or TXT.
 
 View can number the tree or show a global list by registry ID. This order does not establish driver startup times.
 
@@ -55,9 +61,9 @@ View can number the tree or show a global list by registry ID. This order does n
 
 Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unzip the file and move the app to Applications.
 
-If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4, choose **IOViewExplorer → Check for updates…**.
+If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choose **IOViewExplorer → Check for updates…**.
 
-Tested on Intel. A community member reports success on an M1 Mac. Apple has not notarized the app. macOS may block it.
+Tested on Intel. Physical testing of 1.6 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
 
 ## Find a USB device
 
@@ -70,7 +76,12 @@ Select `IOUSB`. Connect a device and look for a green entry on the left. Select 
 
 Finish any timed audit before you export a full report. If you opened a saved file, choose **File → Return to live registry**.
 
-Right-click a device in the live view and choose **Export hardware audit…**. The ZIP covers the entire Mac. It contains a summary, a registry snapshot and a list of PCI devices.
+**Audits → DSDT · IOReg · PCI**
+
+Confirm to save a ZIP and a folder. DSDT.aml needs ACPI. DSDT.dsl and its text copy DSDT.dst also require successful iASL disassembly.
+
+- `IOViewExplorer.ioreg` · `Audit.txt`
+- `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
 ### 2. PCI list only
 
@@ -78,7 +89,7 @@ Choose **Export limited PCI report…**. You get two files, TXT and JSON, withou
 
 ### 3. Disconnect log
 
-Choose **Registry → Timed audit**. Select a duration from 1 to 60 minutes and choose where to save the TXT file. The TXT file lists only entries that disappeared. Use the history to see new entries and changes to properties.
+**Audits → Timed audit** · 1–60 min · TXT · UTC
 
 The app checks the selected view about once per second. It can miss short events. The TXT file shows when each removal was detected (UTC) and how long the entry was visible.
 

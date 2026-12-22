@@ -4,7 +4,11 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md)
 
-# IOViewExplorer 1.5.1
+# IOViewExplorer 1.6
+
+## Audits
+
+Consultez les périphériques USB, écrans et connecteurs framebuffer, réseau, Bluetooth, stockage, son et kexts Hackintosh. Sélectionnez une ligne pour les détails ou exportez la liste avec le bouton TXT.
 
 Utilisez **Recharger l’arborescence (⌘R)** pour actualiser la vue et retracer les lignes. Elles sont aussi redessinées à la restauration ou à la réouverture de la fenêtre.
 
@@ -12,7 +16,7 @@ Découvrez les appareils détectés par macOS, consultez leurs propriétés et r
 
 **macOS Tahoe 26+ · Intel · Apple Silicon (M1)**
 
-**[Télécharger la 1.5.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.5.1/IOViewExplorer-1.5.1-Source.zip)
+**[Télécharger la 1.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.6/IOViewExplorer-1.6-Source.zip)
 
 La barre d’état compte les entrées ajoutées (+), déconnectées (−) et modifiées (~), même dans les branches repliées. Activez les icônes dans Réglages → Affichage. Les captures utilisent des données fictives.
 
@@ -36,7 +40,9 @@ La barre compacte laisse plus de place aux appareils. Cliquez sur les flèches c
 
 ## Registre et audits
 
-Les propriétés restent visibles pendant l’actualisation. Comparez deux captures dans Fichier et consultez le rapport HTML privé. L’audit USB enregistre les connexions et déconnexions. Le ZIP protégé exclut les captures, les tables ACPI et les identifiants personnels. Vérifiez le contenu avant de le partager.
+**Audits → USB**
+
+Branchez un appareil USB à la fois. Le fichier TXT indique les changements en UTC et les ports HS ou SS disponibles. Comparez les captures au format HTML ou TXT.
 
 L’arbre numéroté et la liste globale suivent les identifiants du registre. Ils ne donnent pas l’heure de démarrage des pilotes.
 
@@ -53,9 +59,9 @@ L’arbre numéroté et la liste globale suivent les identifiants du registre. I
 
 Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version précédente, décompressez le fichier et placez l’application dans Applications.
 
-Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2 / 1.3 / 1.4, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
+Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
 
-Les tests ont été réalisés sur Intel. Un utilisateur confirme que l’application fonctionne sur son Mac M1. Apple n’a pas notarié l’application. macOS peut bloquer son ouverture.
+Testée sur Intel. Les tests de la version 1.6 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
 
 ## Repérer un appareil USB
 
@@ -66,7 +72,12 @@ Sélectionnez `IOUSB` et branchez un appareil. Cliquez sur la nouvelle entrée v
 
 ### 1. Rapport complet
 
-Dans le registre en direct, faites un clic droit sur un appareil et choisissez **Exporter l’audit…**. Le ZIP contient un résumé, un instantané du registre et la liste des périphériques PCI de tout le Mac.
+**Audits → DSDT · IOReg · PCI**
+
+Confirmez pour enregistrer le ZIP et le dossier. DSDT.aml nécessite ACPI. DSDT.dsl et sa copie texte DSDT.dst nécessitent aussi une décompilation réussie avec iASL.
+
+- `IOViewExplorer.ioreg` · `Audit.txt`
+- `pcidevices.txt` · `pcidevices.json` · `pcidevices.plist` · `pcidevices.dsl`
 
 ### 2. Liste PCI uniquement
 
@@ -74,7 +85,7 @@ Choisissez **Exporter PCI sans numéros de série…** pour obtenir deux fichier
 
 ### 3. Journal des déconnexions
 
-Dans **Registre → Audit minuté**, choisissez une durée de 1 à 60 minutes et un emplacement pour le fichier TXT. Le TXT ne contient que les entrées disparues. Consultez l’historique pour voir les ajouts et les modifications.
+**Audits → Audit minuté** · 1–60 min · TXT · UTC
 
 > **Vérifiez les fichiers avant de les partager. Le ZIP complet peut contenir des numéros de série et des identifiants privés.**
 
