@@ -9,7 +9,7 @@ for k in [PanelKind.kext, .network, .bluetooth, .storage, .audio, .usb] {
     let item=NSMenuItem()
     item.tag=1700+k.rawValue
     explorer.showPanel(item)
-    RunLoop.main.run(until:Date().addingTimeInterval(k == .usb ? 1.5 : 3))
+    RunLoop.main.run(until:Date().addingTimeInterval(k == .storage ? 15 : k == .usb ? 1.5 : 3))
     let view=explorer.panelWindows[k]!.contentView!
     view.layoutSubtreeIfNeeded()
     let b=view.bitmapImageRepForCachingDisplay(in:view.bounds)!

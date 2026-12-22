@@ -25,6 +25,7 @@ struct PanelRow:Identifiable {
     var detail:[String]
     var symbol:String = ""
     var priority = false
+    var bootDisk = false
     var fraction:Double?
 }
 struct PanelData {
@@ -111,19 +112,38 @@ struct AuditPanel:View {
                 Label(w[kind.rawValue],systemImage:kind.icon).font(.headline)
                 Text(String(data.rows.count)).foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
+                if kind == .storage && !data.note.isEmpty {
+                    Circle().fill(Color.green).frame(width:8,height:8)
+                }
                 Text(data.note).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy).help(w[7])
             }
             if data.headers.count == 4 { line(data.headers).font(.caption).foregroundStyle(.secondary) }
             Divider()
             VStack(spacing:2) {
-                if busy { ProgressView().controlSize(.small) }
+                if busy && kind == .storage && data.rows.isEmpty {
+                    HStack {
+                        ProgressView().controlSize(.small)
+                        Text(["Reading physical disks…","Leyendo discos físicos…","Lecture des disques physiques…","Lettura dei dischi fisici…","Physische Laufwerke werden gelesen…","Lendo discos físicos…"][lang])
+                    }.frame(height:100)
+                } else if busy && kind != .storage { ProgressView().controlSize(.small) }
                 else if data.rows.isEmpty { Text(message.isEmpty ? w[12] : message).foregroundStyle(.secondary) }
                 else {
                     ForEach(Array(data.rows.indices.dropFirst(page*size).prefix(size)),id:\.self) { i in
                         let r=data.rows[i]
                         Button { selected=i } label:{
-                            line([r.name,r.a,r.b,r.c]).frame(height:kind == .kext ? 18 : 24).contentShape(Rectangle())
+                            VStack(spacing:2) {
+                                line([r.name,r.a,r.b,r.c],boot:r.bootDisk)
+                                if let fraction = r.fraction {
+                                    GeometryReader { geo in
+                                        Capsule().fill(Color.secondary.opacity(0.18))
+                                            .overlay(alignment:.leading) {
+                                                Capsule().fill(fraction > 0.90 ? Color.red : fraction >= 0.75 ? Color.orange : Color.green)
+                                                    .frame(width:geo.size.width * fraction)
+                                            }
+                                    }.frame(height:3).padding(.horizontal,7)
+                                }
+                            }.frame(height:kind == .kext ? 18 : 24).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         .background(selected==i ? Color.accentColor.opacity(0.16) : Color.primary.opacity(i%2==0 ? 0.045 : 0),in:RoundedRectangle(cornerRadius:5))
                     }
@@ -141,7 +161,7 @@ struct AuditPanel:View {
                     VStack(alignment:.leading,spacing:6) {
                         Text(r.name).bold()
                         ForEach(r.detail.indices,id:\.self) { i in Text(r.detail[i]).lineLimit(1).truncationMode(.middle).help(r.detail[i]) }
-                        if let value=r.fraction { ProgressView(value:value).tint(.teal) }
+                        if let value=r.fraction { Text(value,format:.percent.precision(.fractionLength(1))).monospacedDigit() }
                     }.frame(maxWidth:.infinity,alignment:.leading).textSelection(.enabled)
                 }
             }
@@ -173,10 +193,16 @@ struct AuditPanel:View {
         }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .kext ? 498 : 398)
         .background(Color(nsColor:.windowBackgroundColor)).onAppear { refresh() }
     }
-    func line(_ cells:[String])->some View {
+    func line(_ cells:[String],boot:Bool=false)->some View {
         HStack(spacing:8) {
             ForEach(0..<4,id:\.self) { i in
                 Text(cells[i]).lineLimit(1).truncationMode(.middle).help(cells[i])
+                    .padding(.leading,kind == .storage && i == 0 ? 14 : 0)
+                    .overlay(alignment:.leading) {
+                        if boot && i == 0 {
+                            Circle().fill(Color.green).frame(width:8,height:8).help(data.note)
+                        }
+                    }
                     .frame(width:(kind == .kext ? [180,90,110,314] : [239,108,166,181])[i],alignment:.leading)
             }
         }.padding(.horizontal,7)
@@ -241,20 +267,63 @@ extension PanelData {
         return "—"
     }
     static func disks(_ w:[String])throws -> PanelData {
-        var list=[PanelRow]()
-        for volume in try profile("SPStorageDataType") {
-            let drive=volume["physical_drive"] as? Map ?? [:]
-            let name=str(volume,"_name"),bsd=str(volume,"bsd_name")
-            let bytes=(volume["size_in_bytes"] as? NSNumber)?.int64Value
-            let free=(volume["free_space_in_bytes"] as? NSNumber)?.int64Value
-            func amount(_ n:Int64?)->String { n.map{ByteCountFormatter.string(fromByteCount:$0,countStyle:.file)} ?? "—" }
-            let medium=str(drive,"medium_type").lowercased() == "rotational" ? "HDD" : str(drive,"medium_type").uppercased(),link=str(drive,"protocol")
-            let detail=[str(drive,"device_name")+"   ·   "+link+"   ·   SMART  "+str(drive,"smart_status"),str(volume,"file_system")+"   ·   "+str(volume,"mount_point")+"   ·   "+w[18]+"  "+amount(free)+" / "+amount(bytes)]
-            var row=PanelRow(id:bsd,name:name,a:medium,b:bsd+" · "+link,c:amount(free)+" / "+amount(bytes),detail:detail,symbol:str(drive,"is_internal_disk")=="yes" ? "internaldrive" : "externaldrive")
-            if let bytes,let free,bytes>0 {row.fraction=max(0,min(1,1-Double(free)/Double(bytes)))}
-            list.append(row)
+        func query(_ args:[String]) throws -> Map {
+            let bytes = try command("/usr/sbin/diskutil",args)
+            guard let map = try PropertyListSerialization.propertyList(from:bytes,format:nil) as? Map else { throw Archive.Failure.invalid }
+            return map
         }
-        return PanelData(headers:[w[8],"SSD / HDD","BSD · I/O",w[18]+" / Total"],rows:list)
+        let root = (try? query(["info","-plist","/"])) ?? [:]
+        let stores = (root["APFSPhysicalStores"] as? [Map] ?? []).compactMap { $0["APFSPhysicalStore"] as? String }
+        let inventory = try query(["list","-plist","physical"])
+        guard let disks = inventory["AllDisksAndPartitions"] as? [Map] else { throw Archive.Failure.invalid }
+        let containers = (try? query(["apfs","list","-plist"]))?["Containers"] as? [Map] ?? []
+        let volumes = (try? profile("SPStorageDataType")) ?? []
+        let lang = panelText.firstIndex(of:w) ?? 0
+        let active = ["Disk in use by macOS","Disco en uso por macOS","Disque utilisé par macOS","Disco in uso da macOS","Von macOS verwendetes Laufwerk","Disco em uso pelo macOS"][lang]
+        let format = ["Format","Formato","Format","Formato","Format","Formato"][lang]
+        let usedTitle = ["Used","Ocupado","Utilisé","Usato","Belegt","Ocupado"][lang]
+        let totalTitle = ["Total","Total","Total","Totale","Gesamt","Total"][lang]
+        var rows = [PanelRow]()
+        for disk in disks {
+            guard let id = disk["DeviceIdentifier"] as? String, let size = disk["Size"] as? Int64, size > 0 else { continue }
+            let info = (try? query(["info","-plist",id])) ?? [:]
+            let model = info["MediaName"] as? String ?? id
+            let bus = info["BusProtocol"] as? String ?? "—"
+            let medium = (info["SolidState"] as? Bool).map { $0 ? "SSD" : "HDD" } ?? "—"
+            let parts = disk["Partitions"] as? [Map] ?? []
+            var formats = [String](), used:Int64 = 0, measured = false, complete = true
+            for part in parts.isEmpty ? [disk] : parts {
+                guard let key = part["DeviceIdentifier"] as? String else { complete=false; continue }
+                if ["EFI","Microsoft Reserved","Windows Recovery","Apple_Boot","Apple_APFS_ISC","Apple_APFS_Recovery"].contains(str(part,"Content")) { continue }
+                let capacity:Int64?, free:Int64?
+                if let container = containers.first(where:{ c in
+                    (c["PhysicalStores"] as? [Map] ?? []).contains { str($0,"DeviceIdentifier") == key }
+                }) {
+                    formats.append("APFS")
+                    guard (container["PhysicalStores"] as? [Map])?.count == 1 else { complete=false; continue }
+                    capacity = container["CapacityCeiling"] as? Int64
+                    free = container["CapacityFree"] as? Int64
+                } else if let volume = volumes.first(where:{str($0,"bsd_name") == key}) {
+                    let fs = str(volume,"file_system")
+                    formats.append(fs.lowercased()=="exfat" ? "exFAT" : fs)
+                    capacity = volume["size_in_bytes"] as? Int64
+                    free = volume["free_space_in_bytes"] as? Int64
+                } else { complete=false; continue }
+                guard let cap=capacity, let avail=free, cap>0, avail>=0, avail<=cap, cap-avail<=size-used else { complete=false; continue }
+                used += cap-avail
+                measured=true
+            }
+            let fs = formats.isEmpty ? "—" : Set(formats).sorted().joined(separator:" / ")
+            let total = ByteCountFormatter.string(fromByteCount:size,countStyle:.file)
+            let amount = measured && complete ? ByteCountFormatter.string(fromByteCount:used,countStyle:.file) : "—"
+            let details = [id+"   ·   "+medium+"   ·   "+bus+"   ·   "+fs, totalTitle+"  "+total+"     ·     "+usedTitle+"  "+amount]
+            var row = PanelRow(id:id,name:model,a:fs,b:total,c:amount,detail:details,symbol:info["Internal"] as? Bool == true ? "internaldrive" : "externaldrive")
+            row.bootDisk = stores.contains(id) || parts.contains { stores.contains(str($0,"DeviceIdentifier")) } || root["ParentWholeDisk"] as? String == id
+            if row.bootDisk { row.detail[0] += "   ·   "+active }
+            if measured && complete { row.fraction=Double(used)/Double(size) }
+            rows.append(row)
+        }
+        return PanelData(headers:[w[8],format,totalTitle,usedTitle],rows:rows,note:rows.contains(where:{$0.bootDisk}) ? active : "")
     }
     static func bluetooth(_ w:[String])throws -> PanelData {
         let report=try profile("SPBluetoothDataType").first ?? [:]

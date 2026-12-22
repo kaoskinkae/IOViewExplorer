@@ -1,3 +1,11 @@
+## 1.7 (21) · Physical storage
+
+Storage shows one row per physical disk with its format, total capacity and used space. The green dot marks the macOS startup disk. A dash means usage could not be determined.
+
+- APFS containers are counted once. Disk images are excluded.
+- Usage bars turn orange at 75% and red above 90%. TXT reports include the startup disk indicator.
+- Storage shows a loading message on first use and retains the list while refreshing.
+
 ## 1.6 (20) · Audits
 
 - All audit tools now live under **Audits**. Open a live registry for hardware reports.
