@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8.2 de kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 1.8.6 de kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
@@ -6,15 +6,17 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Descargar 1.8.2 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.8.6 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## Novedades de la 1.8.2
+## Novedades de la 1.8.6
+
+Pulsa Ethernet o Wi-Fi para ver los detalles. Usa el botón derecho para elegir la conexión principal. La MAC permanece oculta en el TXT. Los dos selectores azules de IOService responden en toda su anchura. En Radeon se consulta el nodo ATY y se distingue la entrada indicada por el EDID. Puedes añadir config.plist al ZIP de DSDT. Es opcional y puede contener identificadores privados.
 
 🌐 **Red** · Pulsa Ethernet o Wi-Fi para desplegar la conexión. En Wi-Fi puedes consultar el canal, el modo PHY y la velocidad de transmisión cuando estén disponibles.
 
 ![Red · Datos ficticios](Screenshots/network-182.png)
 
-*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.6)
 
 👁️ **Privacidad** · En Red y Bluetooth, pulsa el ojo para ver la MAC hasta que cierres los detalles. El TXT la mantiene oculta. Revisa nombres e IP antes de compartirlo.
 
@@ -104,7 +106,7 @@ Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterio
 
 Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 1.8.2 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 1.8.6 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 

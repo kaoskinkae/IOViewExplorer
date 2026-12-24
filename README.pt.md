@@ -6,15 +6,17 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Transferir a 1.8.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
+**[Transferir a 1.8.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Source.zip)
 
-## Novidades da versão 1.8.2
+## Novidades da versão 1.8.6
+
+Clique em Ethernet ou Wi-Fi para ver os detalhes. Use o botão direito para escolher a ligação principal. O TXT oculta o MAC. Os seletores IOService respondem em toda a largura. A deteção Radeon consulta o nó ATY e distingue dados EDID. O ficheiro config.plist é opcional no ZIP DSDT e pode conter identificadores privados.
 
 🌐 **Rede** · Clique em Ethernet ou Wi-Fi para abrir os detalhes. Consulte o canal, o modo PHY e a velocidade de transmissão Wi-Fi quando disponíveis.
 
 ![Rede · Dados fictícios](Screenshots/network-182.png)
 
-*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.6)
 
 👁️ **Privacidade** · Em Rede e Bluetooth, o olho revela o endereço MAC até fechar os detalhes. O TXT mantém o MAC oculto. Reveja os nomes e IP antes de partilhar.
 
@@ -104,7 +106,7 @@ Descarregue o ZIP Universal para Intel ou Apple Silicon. Feche a versão anterio
 
 Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1 / 1.2 / 1.3 / 1.4 / 1.5, escolha **IOViewExplorer → Buscar atualizações…**.
 
-Testada em Intel. Faltam testes da versão 1.8.2 em Apple Silicon. Assinatura local sem notarização da Apple.
+Testada em Intel. Faltam testes da versão 1.8.6 em Apple Silicon. Assinatura local sem notarização da Apple.
 
 ## Como encontrar um dispositivo USB
 

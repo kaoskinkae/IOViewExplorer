@@ -6,15 +6,17 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Télécharger la 1.8.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.2/IOViewExplorer-1.8.2-Source.zip)
+**[Télécharger la 1.8.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Source.zip)
 
-## Nouveautés de la version 1.8.2
+## Nouveautés de la version 1.8.6
+
+Cliquez sur Ethernet ou Wi-Fi pour afficher les détails. Un clic droit permet de choisir la connexion principale. La MAC reste masquée dans le TXT. Les deux sélecteurs IOService sont actifs sur toute leur largeur. Radeon utilise aussi le nœud ATY et distingue les données EDID. Le fichier config.plist est facultatif dans le ZIP DSDT et peut contenir des identifiants privés.
 
 🌐 **Réseau** · Cliquez sur Ethernet ou Wi-Fi pour afficher les détails. Le canal, le mode PHY et le débit Wi-Fi sont indiqués si disponibles.
 
 ![Réseau · Données fictives](Screenshots/network-182.png)
 
-*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.2)
+*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.6)
 
 👁️ **Confidentialité** · Dans Réseau et Bluetooth, l’œil révèle l’adresse MAC jusqu’à la fermeture des détails. Elle reste masquée dans le TXT. Vérifiez les noms et IP avant le partage.
 
@@ -104,7 +106,7 @@ Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version p
 
 Avec la version 1.0, installez la nouvelle version manuellement. Avec la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choisissez **IOViewExplorer → Rechercher des mises à jour…**.
 
-Testée sur Intel. Les tests de la version 1.8.2 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
+Testée sur Intel. Les tests de la version 1.8.6 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
 
 ## Repérer un appareil USB
 
