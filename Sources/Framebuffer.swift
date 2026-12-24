@@ -56,6 +56,29 @@ struct FBPort: Identifiable, Equatable {
     let id:String
     var gpu = "—", driver = "—", pci = "—", acpi = "—", platform = "—", gpuIDs = "—"
     var patch = FBInjection()
+    var typeSource = "—"
+    // The EDID describes the display input, possibly beyond an adapter.
+    static func inputType(_ data:Data?) -> String? {
+        guard let d=data.map({Array($0.prefix(128))}), d.count==128,
+              d.prefix(8).elementsEqual([0,255,255,255,255,255,255,0]),
+              d.reduce(UInt8(0),&+)==0, d[18]==1 else {return nil}
+        if d[20]&128==0 {return "Analog"}
+        guard d[19]==4 else {return "Digital"}
+        return [1:"DVI",2:"HDMI-A",3:"HDMI-B",4:"MDDI",5:"DisplayPort"][Int(d[20]&15)] ?? "Digital"
+    }
+    mutating func resolveType(_ sources:[(String,Int?)]) {
+        for (key,value) in sources {
+            guard let code=value,code>0,code != 0xffffffff else {continue}
+            raw=Self.hex(code,8)
+            typeSource=key
+            type=[2:"LVDS / eDP",4:"DVI",8:"S-Video",8192:"DVI-A",16:"VGA",1024:"DisplayPort",2048:"HDMI"][code] ?? raw
+            return
+        }
+        if let signal=Self.inputType(edid) {
+            typeSource="EDID"
+            type=signal+" (EDID)"
+        }
+    }
     var displayPipe = "—"
     var fb = "—", port = "—", bus = "—", type = "—", raw = "—"
     var name = "—", vendor = "—", product = "—", mode = "—", aspect = "—"
@@ -126,16 +149,23 @@ struct FBPort: Identifiable, Equatable {
                     let platform = number(prop(g,"AAPL,ig-platform-id")) ?? 0
                     row.patch = FBInjection(slot:slot,wide:(platform >> 24) == 0x8a) { prop(g,$0) }
                 }
-                if let code = num("connector-type") {
-                    row.raw = hex(code,8)
-                    row.type = [2:"LVDS / eDP",4:"DVI",8:"S-Video",8192:"DVI-A",16:"VGA",1024:"DisplayPort",2048:"HDMI"][code] ?? row.raw
-                }
+                // Radeon exposes a separate ATY provider for each AMDFramebufferVIB.
+                let aty = parent?.name.hasPrefix("ATY,") == true ? parent : nil
+                let slot = aty?.name.split(separator:"@").dropFirst().last.flatMap { Int($0,radix:16) }
+                if row.fb=="—",let slot {row.fb=String(slot)}
+                if row.port=="—" {row.port=hex(number(prop(aty,"port-number")),2)}
+                if row.bus=="—" {row.bus=hex(number(prop(aty,"bus-id")),2)}
                 let display = entry.all.first { node in
                     guard case .live(let link) = node.ref else { return false }
                     return IOObjectConformsTo(link.value,"IODisplay") != 0
                 }
                 row.connected = display != nil || num("IOFBOnline") == 1
                 row.edid = prop(display,"IODisplayEDID") as? Data
+                let indexed = slot.map { "@"+String($0)+",connector-type" }
+                row.resolveType([("IOFramebuffer",num("connector-type")),
+                                 ("ATY",number(prop(aty,"connector-type"))),
+                                 (indexed ?? "",indexed.flatMap{number(prop(g,$0))}),
+                                 ("IODisplay",number(prop(display,"connector-type")))])
                 row.name = edidName(row.edid) ?? text(prop(display,"DisplayProductName")) ?? display?.name ?? "—"
                 row.vendor = hex(number(prop(display,"DisplayVendorID")))
                 row.product = hex(number(prop(display,"DisplayProductID")))
@@ -229,6 +259,7 @@ struct FBSession {
         var records = [[String:String]]()
         for (index,r) in rows.enumerated() {
             var fields = ["Framebuffer":r.framebuffer,"IOService":r.id,"GPU":r.gpu,"Driver":r.driver,"GPU IDs":r.gpuIDs,"GPU path":r.pci,"ACPI":r.acpi,"AAPL,ig-platform-id":r.platform,"Framebuffer Index":r.fb,"Port":r.port,"Bus ID":r.bus,"Type":r.type,"connector-type":r.raw,"Display":r.name,"Vendor ID":r.vendor,"Product ID":r.product,"Mode":r.mode,"Aspect":r.aspect,"Internal":r.internalPanel.map { $0 ? "Yes" : "No" } ?? "—","Manual label":labels[r.id] ?? "","Status":r.removed ? "Disconnected (last known)" : r.connected ? "Connected" : "No display detected"]
+            fields["Type source"]=r.typeSource
             fields["DisplayPipe"] = r.displayPipe
             fields["Patch source"] = r.patch.source
             fields["Patch index"] = r.patch.index
@@ -250,8 +281,8 @@ struct FBSession {
             try ([keys.joined(separator:"\t")]+lines).joined(separator:"\n").write(to:dir.appendingPathComponent(filename),atomically:true,encoding:.utf8)
         }
         try report("GPU-Info.txt",["GPU","GPU IDs","Driver","AAPL,ig-platform-id","GPU path","ACPI"])
-        try report("Connectors.txt",["Framebuffer","Framebuffer Index","Port","Bus ID","Type","connector-type","DisplayPipe","Patch source","Patch index","Patch Bus ID","Patch Pipe","Patch type","Patch flags","Display","Manual label","Status","IOService"])
-        try report("Displays.txt",["Display","Vendor ID","Product ID","Mode","Aspect","Internal","Framebuffer Index","Port","Status","EDID"])
+        try report("Connectors.txt",["Framebuffer","Framebuffer Index","Port","Bus ID","Type","Type source","connector-type","DisplayPipe","Patch source","Patch index","Patch Bus ID","Patch Pipe","Patch type","Patch flags","Display","Manual label","Status","IOService"])
+        try report("Displays.txt",["Display","Vendor ID","Product ID","Mode","Aspect","Internal","Framebuffer Index","Port","Type","Type source","Status","EDID"])
         try (["+ connected | − disconnected | ~ modified | UTC"]+changes).joined(separator:"\n").write(to:dir.appendingPathComponent("Changes.txt"),atomically:true,encoding:.utf8)
         try PropertyListSerialization.data(fromPropertyList:records,format:.xml,options:0).write(to:dir.appendingPathComponent("Framebuffer.plist"))
         let zip = temp.appendingPathComponent("report.zip")

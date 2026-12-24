@@ -404,7 +404,14 @@ extension Explorer {
             let conditional=["If available","Si están disponibles","Si disponibles","Se disponibili","Wenn verfügbar","Se disponíveis"][index]
             files="IOViewExplorer.ioreg · Audit.txt\npcidevices.txt · pcidevices.json\npcidevices.plist · pcidevices.dsl\n\n"+conditional+"\nDSDT.aml · DSDT.dsl · DSDT.dst (DSL)\n\n⚠︎  UUID · MAC · Serial"
         }
-        alert.informativeText="ZIP + "+w[25]+"\n"+files+"\n\n"+w[17]
+        if !privateMode && !protected {
+            let include=["Include","Incluir","Inclure","Includi","Hinzufügen","Incluir"][index]
+            let check=NSButton(checkboxWithTitle:include+" config.plist (ZIP + "+w[25]+")",target:nil,action:nil)
+            check.sizeToFit()
+            alert.accessoryView=check
+            alert.informativeText="⚠︎ config.plist · UUID · Serial · MLB · ROM\n"
+        }
+        alert.informativeText+="ZIP + "+w[25]+"\n"+files+"\n\n"+w[17]
         alert.addButton(withTitle:w[16])
         let txt=alert.addButton(withTitle:w[6])
         txt.image=NSImage(systemSymbolName:"square.and.arrow.up",accessibilityDescription:nil)
@@ -420,6 +427,16 @@ extension Explorer {
         let answer=box.runModal()
         guard answer == .alertFirstButtonReturn || answer == .alertSecondButtonReturn else {return}
         let textOnly=answer == .alertSecondButtonReturn
+        let config:URL?
+        if !textOnly, (box.accessoryView as? NSButton)?.state == .on {
+            let panel=NSOpenPanel()
+            panel.message="OpenCore · EFI/OC/config.plist · ⚠︎ UUID · Serial · MLB · ROM"
+            panel.allowedContentTypes=[.propertyList]
+            panel.directoryURL=FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys:nil)?
+                .map{$0.appendingPathComponent("EFI/OC")}.first{FileManager.default.fileExists(atPath:$0.appendingPathComponent("config.plist").path)}
+            guard panel.runModal() == .OK, let file=panel.url else {return}
+            config=file
+        } else { config=nil }
         let dialog=NSSavePanel()
         let stem=protected ? "Community" : privateMode ? "PCI" : HardwareAudit.platform
         dialog.nameFieldStringValue="IOViewExplorer-"+stem+"-"+String(Int(Date().timeIntervalSince1970))+(textOnly ? ".txt" : ".zip")
@@ -430,7 +447,7 @@ extension Explorer {
         guard !model.busy && model.audit == nil else {NSSound.beep();return}
         model.busy = true
         DispatchQueue.global(qos:.userInitiated).async {
-            let result = Result { try HardwareAudit.export(to:url,privateMode:privateMode,community:safe ? lang : nil,keepFolder:!textOnly,textOnly:textOnly) }
+            let result = Result { try HardwareAudit.export(to:url,privateMode:privateMode,community:safe ? lang : nil,keepFolder:!textOnly,textOnly:textOnly,config:config) }
             DispatchQueue.main.async {
                 self.model.busy = false
                 switch result {

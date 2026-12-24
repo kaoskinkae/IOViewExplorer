@@ -27,6 +27,7 @@ struct PanelRow:Identifiable {
     var detail:[String]
     var symbol:String = ""
     var priority = false
+    var linkFields:[(String,String)]=[]
     var privateAddress:String?
     var specs:[String] = []
     var releaseState=0
@@ -114,7 +115,7 @@ struct AuditPanel:View {
     @State var checking=false
     @State var busy = false
     @State var message = ""
-    var size:Int { kind == .kext ? 12 : 5 }
+    var size:Int { kind == .kext ? 12 : kind == .network ? 2 : 5 }
     var page:Int { selected / size }
     var body:some View {
         VStack(spacing:10) {
@@ -148,16 +149,7 @@ struct AuditPanel:View {
                         } label:{
                             VStack(spacing:2) {
                                 if kind == .network {
-                                    HStack {
-                                        Image(systemName:expanded==r.id ? "chevron.down":"chevron.right").frame(width:12)
-                                        Image(systemName:r.symbol).foregroundStyle(Color.accentColor)
-                                        Text(r.name).bold()
-                                        Text("("+r.a+")").foregroundStyle(.secondary)
-                                        Spacer()
-                                        if r.c.hasPrefix("★") {Text(r.c).foregroundStyle(.secondary)}
-                                        Circle().fill(r.b == netWords[lang][2] ? Color.green : Color.secondary).frame(width:7,height:7)
-                                        Text(r.b)
-                                    }.padding(.horizontal,9)
+                                    NetworkHeader(row:r,lang:lang,open:expanded==r.id)
                                 } else {line([r.name,r.a,r.b,r.c],boot:r.bootDisk,release:r.releaseState)}
                                 if let fraction = r.fraction {
                                     GeometryReader { geo in
@@ -168,9 +160,14 @@ struct AuditPanel:View {
                                             }
                                     }.frame(height:3).padding(.horizontal,7)
                                 }
-                            }.frame(height:kind == .kext ? 18 : 24).contentShape(Rectangle())
+                            }.frame(height:kind == .kext ? 18 : kind == .network ? 46 : 24).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         .background(selected==i ? Color.accentColor.opacity(0.16) : Color.primary.opacity(i%2==0 ? 0.045 : 0),in:RoundedRectangle(cornerRadius:5))
+                        .contextMenu {
+                            if kind == .network {
+                                Button(w[13]) { makePrimary(r) }.disabled(!r.priority || busy)
+                            }
+                        }
                         if kind == .network && expanded == r.id { LinkDetails(row:r,lang:lang).id(r.id) }
                     }
                 }
@@ -200,20 +197,6 @@ struct AuditPanel:View {
                     Button { selected=(page+1)*size } label:{Image(systemName:"chevron.right")}.disabled((page+1)*size>=data.rows.count)
                 }
                 Spacer()
-                if kind == .network, data.rows.indices.contains(selected),data.rows[selected].priority {
-                    Button(w[13]) {
-                        let r=data.rows[selected]
-                        let alert=NSAlert()
-                        alert.messageText=w[13]+" · "+r.name
-                        alert.informativeText=w[14]
-                        alert.addButton(withTitle:w[15])
-                        alert.addButton(withTitle:w[16])
-                        if alert.runModal() == .alertSecondButtonReturn {
-                            do {try NetworkOrder.setFirst(r.id)} catch { NSApp.presentError(error) }
-                            refresh()
-                        }
-                    }
-                }
                 if kind == .kext {
                     Button(updateWords[lang][0]) { checkVersions() }.disabled(checking || busy || data.rows.isEmpty)
                     if checking { ProgressView().controlSize(.small) }
@@ -223,7 +206,7 @@ struct AuditPanel:View {
                 }
                 TXTButton(lang:lang) { saveAuditText(data.report,kind.title(w),lang) }.disabled(checking || busy || (data.rows.isEmpty && data.note.isEmpty))
             }
-        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .kext ? 498 : 398)
+        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .kext ? 498 : kind == .network ? 458 : 398)
         .sheet(item:$inspected) { row in
             VStack(alignment:.leading,spacing:12) {
                 Label(row.name,systemImage:row.symbol.isEmpty ? kind.icon : row.symbol).font(.headline)
@@ -273,6 +256,18 @@ struct AuditPanel:View {
             checking=false
         }
     }
+    func makePrimary(_ r:PanelRow) {
+        guard r.priority else {return}
+        let alert=NSAlert()
+        alert.messageText=w[13]+" · "+r.name
+        alert.informativeText=w[14]
+        alert.addButton(withTitle:w[15])
+        alert.addButton(withTitle:w[16])
+        if alert.runModal() == .alertSecondButtonReturn {
+            do {try NetworkOrder.setFirst(r.id)} catch { NSApp.presentError(error) }
+            refresh()
+        }
+    }
     func refresh() {
         guard !busy else {return}
         expanded=nil
@@ -298,7 +293,7 @@ extension Explorer {
     @MainActor @objc func showPanel(_ sender:NSMenuItem) {
         guard let kind=PanelKind(rawValue:sender.tag-1700) else {return}
         if let win=panelWindows[kind] { win.makeKeyAndOrderFront(nil);return }
-        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .kext ? 498 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
+        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
         win.title=kind.title(panelText[index])+" · IOViewExplorer "+appVersion
         win.contentView=NSHostingView(rootView:AuditPanel(kind:kind,lang:index))
         win.isReleasedWhenClosed=false
@@ -621,19 +616,31 @@ enum NetworkOrder {
             row.b=nw[(ip != "—" || ip6 != "—") ? 2 : 3]
             let interface=nodes.first{$0.name==bsd}
             let ancestors=nodes.filter{interface?.id.hasPrefix($0.id+"/")==true}.reversed()
-            let model=ancestors.compactMap{FBPort.text(FBPort.prop($0,"model"))}.first ?? ancestors.first?.kind ?? "—"
+            let model=ancestors.compactMap{FBPort.text(FBPort.prop($0,"IOModel"))}.first ?? ancestors.compactMap{FBPort.text(FBPort.prop($0,"model"))}.first ?? ancestors.first?.kind ?? "—"
             let driver=ancestors.compactMap{FBPort.text(FBPort.prop($0,"CFBundleIdentifier"))}.first ?? "—"
             row.specs.insert(nw[4]+"   "+PanelData.masked(model),at:2)
-            row.specs.insert(nw[5]+"   "+PanelData.masked(driver),at:3)
+            row.specs.insert(nw[5]+"   "+PanelData.masked(driver.components(separatedBy:".").last ?? driver),at:3)
+            let labels=linkLabels[panelText.firstIndex(of:w) ?? 0]
+            let driverName=driver.components(separatedBy:".").last ?? driver
+            row.linkFields=[(labels[0],type),(labels[1],bsd),(nw[4],model),(nw[5],driverName)]
             if wifi {
                 let radio=CWWiFiClient.shared().interface(withName:bsd)
-                let channel=radio?.wlanChannel().map{String($0.channelNumber)} ?? "—"
+                let channel=radio?.wlanChannel().map { ch -> String in
+                    let band=[1:"2.4 GHz",2:"5 GHz",3:"6 GHz"][Int(ch.channelBand.rawValue)]
+                    let width=[1:"20 MHz",2:"40 MHz",3:"80 MHz",4:"160 MHz"][Int(ch.channelWidth.rawValue)]
+                    let info=[band,width].compactMap{$0}.joined(separator:", ")
+                    return String(ch.channelNumber)+(info.isEmpty ? "" : " ("+info+")")
+                } ?? "—"
                 let rate=radio?.transmitRate() ?? 0
                 let ssid=PanelData.masked(radio?.ssid() ?? "—")
                 let phy=radio?.activePHYMode().rawValue ?? 0
-                let modes=[0:"—",1:"802.11a",2:"802.11b",3:"802.11g",4:"802.11n",5:"802.11ac",6:"802.11ax"]
-                row.specs += [nw[8]+"   "+ssid,nw[6]+"   "+channel,"PHY   "+(modes[Int(phy)] ?? "—"),nw[7]+"   "+(rate>0 ? String(format:"%.1f Mbps",rate):"—")]
+                let modes=[0:"—",1:"802.11a",2:"802.11b",3:"802.11g",4:"802.11n",5:"802.11ac",6:"802.11ax",7:"802.11be"]
+                let speed=rate>0 ? String(format:"%g Mbps",rate):"—"
+                row.linkFields += [(labels[2],modes[Int(phy)] ?? "—"),(nw[6],channel),(labels[3],speed)]
+                row.specs += [nw[8]+"   "+ssid,nw[6]+"   "+channel,"PHY   "+(modes[Int(phy)] ?? "—"),nw[7]+"   "+(rate>0 ? String(format:"%g Mbps",rate):"—")]
             }
+            row.linkFields += [(labels[4],ip),(labels[5],router)]
+            row.linkFields=row.linkFields.map{($0.0,PanelData.masked($0.1))}
             list.append(row)
         }
         return PanelData(headers:[w[8],"BSD",t[14],w[28]],rows:list)
@@ -720,30 +727,62 @@ struct PrivateMAC:View {
             if let value {
                 Text(visible ? value : "••:••:••:••:••:••").monospaced()
                 Button {visible.toggle()} label:{
-                    Image(systemName:visible ? "eye.slash":"eye")
+                    Image(systemName:visible ? "eye":"eye.slash")
                 }.buttonStyle(.plain).help(netWords[lang][visible ? 1:0]).accessibilityLabel(netWords[lang][visible ? 1:0])
             } else {Text("—")}
         }.onDisappear {visible=false}.onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)) { _ in visible=false }
     }
 }
 
+private let linkLabels=[
+"Connection|BSD name|PHY mode|Transmit rate|IPv4 address|Router|MAC address|Primary connection",
+"Conexión|Nombre BSD|Modo PHY|Velocidad de transmisión|Dirección IPv4|Router|Dirección MAC|Conexión principal",
+"Connexion|Nom BSD|Mode PHY|Débit de transmission|Adresse IPv4|Routeur|Adresse MAC|Connexion principale",
+"Connessione|Nome BSD|Modalità PHY|Velocità di trasmissione|Indirizzo IPv4|Router|Indirizzo MAC|Connessione principale",
+"Verbindung|BSD-Name|PHY-Modus|Übertragungsrate|IPv4-Adresse|Router|MAC-Adresse|Primäre Verbindung",
+"Conexão|Nome BSD|Modo PHY|Taxa de transmissão|Endereço IPv4|Roteador|Endereço MAC|Conexão principal"
+].map{$0.components(separatedBy:"|")}
+
+struct NetworkHeader:View {
+    let row:PanelRow
+    let lang:Int
+    let open:Bool
+    var body:some View {
+        let connected=row.b==netWords[lang][2]
+        HStack(spacing:10) {
+            Image(systemName:row.symbol).foregroundStyle(.white).frame(width:24,height:24)
+                .background(connected ? Color.blue : Color.gray,in:RoundedRectangle(cornerRadius:6))
+            VStack(alignment:.leading,spacing:3) {
+                HStack { Text(row.name).bold(); Text("("+row.a+")").font(.caption) }
+                HStack(spacing:5) {
+                    Circle().fill(connected ? Color.green : Color.secondary).frame(width:7,height:7)
+                    Text(row.b).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            if row.c.hasPrefix("★") {Text(linkLabels[lang][7]).font(.caption).foregroundStyle(.secondary)}
+            Image(systemName:open ? "chevron.down":"chevron.right").foregroundStyle(.secondary)
+        }.padding(.horizontal,12)
+    }
+}
 struct LinkDetails:View {
     let row:PanelRow
     let lang:Int
     var body:some View {
-        LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],alignment:.leading,spacing:7) {
-            ForEach(row.specs.indices,id:\.self) { i in
-                let field=row.specs[i].components(separatedBy:"   ")
-                HStack(spacing:5) {
-                    Text(field[0]).foregroundStyle(.secondary).frame(width:111,alignment:.leading)
-                    if field[0]=="MAC" {PrivateMAC(value:row.privateAddress,lang:lang)}
-                    else {
-                        let value=field.dropFirst().joined(separator:" ")
-                        Text(value).lineLimit(1).truncationMode(.middle).help(value).textSelection(.enabled)
-                    }
+        let labels=linkLabels[lang]
+        VStack(alignment:.leading,spacing:6) {
+            ForEach(row.linkFields.indices,id:\.self) { i in
+                HStack(alignment:.top,spacing:8) {
+                    Text(row.linkFields[i].0).foregroundStyle(.secondary).frame(width:185,alignment:.leading)
+                    Text(row.linkFields[i].1).lineLimit(2).textSelection(.enabled)
+                    Spacer()
                 }
             }
-        }.padding(9).background(Color.secondary.opacity(0.06),in:RoundedRectangle(cornerRadius:8))
+            HStack(spacing:8) {
+                Text(labels[6]).foregroundStyle(.secondary).frame(width:185,alignment:.leading)
+                PrivateMAC(value:row.privateAddress,lang:lang)
+            }
+        }.padding(.leading,46).padding(.vertical,9).background(Color.secondary.opacity(0.06),in:RoundedRectangle(cornerRadius:8))
     }
 }
 extension PanelData {

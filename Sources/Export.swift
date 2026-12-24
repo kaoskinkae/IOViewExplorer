@@ -167,13 +167,21 @@ enum HardwareAudit {
     }
 }
 extension HardwareAudit {
-    static func export(to destination:URL,privateMode:Bool = false,community:Int? = nil,keepFolder:Bool = false,textOnly:Bool = false) throws -> String {
+    static func includeConfig(_ file:URL,in folder:URL) throws {
+        let data=try Data(contentsOf:file)
+        guard file.lastPathComponent.lowercased()=="config.plist",
+              try PropertyListSerialization.propertyList(from:data,format:nil) is [String:Any] else {
+            throw CocoaError(.fileReadCorruptFile,userInfo:[NSFilePathErrorKey:file.path,NSLocalizedDescriptionKey:"EFI/OC/config.plist ⚠︎ "+file.lastPathComponent])
+        }
+        try data.write(to:folder.appendingPathComponent("config.plist"),options:.withoutOverwriting)
+    }
+    static func export(to destination:URL,privateMode:Bool = false,community:Int? = nil,keepFolder:Bool = false,textOnly:Bool = false,config:URL? = nil) throws -> String {
         let fm = FileManager.default
         let base = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let folder = base.appendingPathComponent(community != nil ? "IOViewExplorer-Community" : privateMode ? "IOViewExplorer-PCI" : "IOViewExplorer-"+platform)
         try fm.createDirectory(at:folder,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
         defer { try? fm.removeItem(at:base) }
-        let status:String
+        var status:String
         if let lang = community {
             let count = try pci(folder,privateMode:true)
             try Report13.community(folder,count:count,language:lang)
@@ -182,10 +190,14 @@ extension HardwareAudit {
             _ = try pci(folder,privateMode:true)
             status = "PCI"
         } else {
+            if !textOnly, let config {
+                try includeConfig(config,in:folder)
+            }
             let snapshot = folder.appendingPathComponent("IOViewExplorer.ioreg")
             try SavedStore.capture().write(to:snapshot)
             let count = try pci(folder)
             status = try acpi(folder)
+            if !textOnly && config != nil { status += "\nconfig.plist · ⚠︎ UUID · Serial · MLB · ROM" }
             let report = """
             IOViewExplorer · \(platform)
             \(cpu) · \(ProcessInfo.processInfo.operatingSystemVersionString)
@@ -234,13 +246,13 @@ enum Report13 {
         """
         <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-        <title>IOViewExplorer 1.8.2</title><style>
+        <title>IOViewExplorer 1.8.6</title><style>
         body{font:16px system-ui;color:#172e46;max-width:1180px;margin:4% auto;padding:16px}
         header{background:#092443;color:#63efda;padding:24px;border-radius:16px}
         h1{color:white;font-size:26px}input{font:inherit;padding:10px;width:90%;margin:16px 0}
         table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:10px;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid #ccd}
         td,pre{white-space:pre-wrap;overflow-wrap:anywhere}tr:nth-child(even),pre{background:#eff6fc}pre{padding:16px;overflow:auto}
-        </style><header>IOViewExplorer 1.8.2<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
+        </style><header>IOViewExplorer 1.8.6<h1>\(esc(title))</h1></header><pre>\(esc(info))</pre>
         <input type=search placeholder="\(terms[11])" oninput="document.querySelectorAll('tbody tr,pre.item').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase()))">
         \(body)
         """

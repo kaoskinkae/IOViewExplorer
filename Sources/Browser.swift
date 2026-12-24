@@ -293,14 +293,13 @@ struct Browser: View {
     var body: some View {
         VStack(spacing:0) {
             HStack(spacing:5) {
-                Menu {
-                    Picker("",selection:$m.plane) {
-                        ForEach(m.available,id:\.self) { Text($0) }
-                    }.pickerStyle(.inline).labelsHidden()
-                } label: {
-                    Text(m.plane)
-                }.menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width:155,height:17)
-                    .overlay { compactSelector(m.plane).allowsHitTesting(false) }
+                compactSelector(m.plane).frame(width:155)
+                    .overlay {
+                        RegistryPopup(names:m.available,selected:m.available.firstIndex(of:m.plane)) { i in
+                            guard !m.busy, m.audit == nil, m.available.indices.contains(i) else {return}
+                            m.plane=m.available[i]
+                        }
+                    }
                     .disabled(m.busy || m.audit != nil)
                  .onChange(of:m.plane) { m.back = []; m.forward = []; m.query = ""; m.expanded = []; m.selected = nil; m.load() }
                 Picker(preferenceText[m.language][21],selection:$m.columns) {
@@ -431,18 +430,16 @@ struct Browser: View {
         return VStack(alignment:.leading,spacing:6) {
             if m.showPath {
                 let pathTitle = "("+m.plane+")"+(node.depth == 0 ? "" : node.path)
-                Menu {
-                    ForEach(m.entries.filter { $0.id == node.id || node.id.hasPrefix($0.id+"/") }) { ancestor in
-                        Button(ancestor.depth == 0 ? "("+m.plane+")" : ancestor.name) {
-                            m.query = ""
-                            m.reveal(ancestor)
-                            m.select(ancestor)
-                        }
+                let pathNodes = m.entries.filter { $0.id == node.id || node.id.hasPrefix($0.id+"/") } + node.children
+                compactSelector(pathTitle).overlay {
+                    RegistryPopup(names:pathNodes.map { $0.depth == 0 ? "("+m.plane+")" : $0.name },
+                                  selected:pathNodes.firstIndex { $0.id == node.id }) { i in
+                        guard let target=m.entries.first(where:{$0.id == pathNodes[i].id}) else {return}
+                        m.query=""
+                        m.reveal(target)
+                        m.select(target)
                     }
-                } label: {
-                    Text(pathTitle)
-                }.menuStyle(.borderlessButton).menuIndicator(.hidden).frame(maxWidth:.infinity).frame(height:17)
-                    .overlay { compactSelector(pathTitle).allowsHitTesting(false) }.help(node.path)
+                }.help(node.path)
             }
             HStack(spacing:8) {
                 Text(m.orderTitle(node)+node.name).font(.system(size:11,weight:.medium)).help(node.name+" · 0x"+String(node.number,radix:16))
@@ -727,5 +724,37 @@ private struct VersionCheckButton: View {
                 .frame(width:20,height:18).contentShape(Rectangle())
         }.buttonStyle(.plain).help(hint).accessibilityLabel(Text(title))
             .accessibilityValue(Text(daily ? updateTitles[language][1] : mode[language]))
+    }
+}
+
+// Keep the native menu's hit area over the entire custom face, including the arrows.
+private struct RegistryPopup:NSViewRepresentable {
+    let names:[String]
+    let selected:Int?
+    let pick:(Int)->Void
+    @Environment(\.isEnabled) var enabled
+    final class Popup:NSPopUpButton {
+        var pick:((Int)->Void)?
+        override var intrinsicContentSize:NSSize { NSSize(width:NSView.noIntrinsicMetric,height:17) }
+        @objc func choose(_ sender:NSPopUpButton) {
+            if indexOfSelectedItem >= 0 { pick?(indexOfSelectedItem) }
+        }
+    }
+    func makeNSView(context:Context)->Popup {
+        let v=Popup(frame:.zero,pullsDown:false)
+        v.isBordered=false
+        v.isTransparent=true
+        v.target=v
+        v.action=#selector(Popup.choose(_:))
+        return v
+    }
+    func updateNSView(_ v:Popup,context:Context) {
+        v.isEnabled=enabled
+        v.pick=pick
+        if v.itemTitles != names {
+            v.removeAllItems()
+            for title in names { v.menu?.addItem(withTitle:title,action:nil,keyEquivalent:"") }
+        }
+        v.selectItem(at:selected ?? -1)
     }
 }

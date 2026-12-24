@@ -2,6 +2,32 @@ UserDefaults.standard.setVolatileDomain(["auto":false,"language":1],forName:User
 let explorer = Explorer()
 MainActor.assumeIsolated {
 explorer.setup()
+let option=explorer.hardwarePrompt(privateMode:false,protected:false).accessoryView as? NSButton
+precondition(option?.state == .off)
+precondition(explorer.hardwarePrompt(privateMode:false,protected:true).accessoryView==nil)
+precondition(explorer.hardwarePrompt(privateMode:true,protected:false).accessoryView==nil)
+let temp=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+let out=temp.appendingPathComponent("out")
+try! FileManager.default.createDirectory(at:out,withIntermediateDirectories:true)
+let source=temp.appendingPathComponent("config.plist")
+let configSample=try! PropertyListSerialization.data(fromPropertyList:["ACPI":["Add":[]]],format:.xml,options:0)
+try! configSample.write(to:source)
+try! HardwareAudit.includeConfig(source,in:out)
+precondition((try? Data(contentsOf:out.appendingPathComponent("config.plist")))==configSample)
+try! FileManager.default.removeItem(at:temp)
+var radeon=FBPort(id:"ATY,AMD,RadeonFramebuffer@1/AMDFramebufferVIB")
+radeon.resolveType([("IOFramebuffer",nil),("ATY",FBPort.number(Data([0,8,0,0]))),("@1,connector-type",4)])
+precondition(radeon.type=="HDMI" && radeon.typeSource=="ATY")
+var edid=[UInt8](repeating:0,count:128)
+edid.replaceSubrange(1...6,with:[255,255,255,255,255,255])
+edid[18]=1
+edid[19]=4
+edid[20]=133
+edid[127]=0 &- edid.reduce(UInt8(0),&+)
+precondition(FBPort.inputType(Data(edid))=="DisplayPort")
+edid[20]=128
+precondition(FBPort.inputType(Data(edid))==nil)
+print("PASS Radeon, EDID, config.plist")
 let audits = NSApp.mainMenu!.items[4].submenu!
 precondition(audits.title == "Auditorías")
 for tag in [38,52,53,55,56] { precondition(audits.item(withTag:tag) != nil) }
@@ -46,6 +72,7 @@ for kind in [PanelKind.network,.bluetooth] {
     do {
         let data=try PanelData.load(kind,words)
         print(kind,data.rows.count)
+        if kind == .network { for r in data.rows { precondition(r.linkFields.count == (r.symbol=="wifi" ? 9 : 6)); print("Network fields",r.symbol,r.linkFields.count,r.linkFields.filter{$0.1 != "—"}.count) } }
         if kind == .network || kind == .bluetooth {
             precondition(data.rows.allSatisfy{$0.specs.contains(PanelData.hiddenMAC)})
             precondition(PanelData.masked(data.report)==data.report)
