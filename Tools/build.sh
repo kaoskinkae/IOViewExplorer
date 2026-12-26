@@ -14,4 +14,4 @@ lipo -create build/x86_64 build/arm64 -output "$app/MacOS/IOViewExplorer"
 codesign --force --sign - IOViewExplorer.app
 codesign --verify --deep --strict IOViewExplorer.app
 lipo -archs "$app/MacOS/IOViewExplorer"
-ditto -c -k --keepParent IOViewExplorer.app IOViewExplorer-1.8.6-Universal.zip
+ditto -c -k --keepParent IOViewExplorer.app IOViewExplorer-1.8.8-Universal.zip

@@ -14,9 +14,9 @@ let panelText = [
 ].map{$0.components(separatedBy:"|")}
 
 enum PanelKind:Int,CaseIterable {
-    case usb,network,bluetooth,storage,audio,kext,thunderbolt
-    func title(_ w:[String])->String { self == .thunderbolt ? "Thunderbolt / USB4" : w[rawValue] }
-    var icon:String { ["cable.connector","network","antenna.radiowaves.left.and.right","internaldrive","speaker.wave.2","puzzlepiece.extension","bolt.horizontal.circle"][rawValue] }
+    case usb,network,bluetooth,storage,audio,kext,thunderbolt,rootPorts
+    func title(_ w:[String])->String { self == .rootPorts ? rpWords[panelText.firstIndex(of:w) ?? 0][0] : self == .thunderbolt ? "Thunderbolt / USB4" : w[rawValue] }
+    var icon:String { ["cable.connector","network","antenna.radiowaves.left.and.right","internaldrive","speaker.wave.2","puzzlepiece.extension","bolt.horizontal.circle","point.3.connected.trianglepath.dotted"][rawValue] }
 }
 struct PanelRow:Identifiable {
     let id:String
@@ -76,6 +76,7 @@ struct PanelData {
     }
     static func load(_ kind:PanelKind,_ w:[String]) throws -> PanelData {
         switch kind {
+        case .rootPorts: return rootPorts(readTree("IOService")?.all ?? [],w,acpi:readTree("IOACPIPlane")?.all ?? [])
         case .thunderbolt: return thunderbolt(try profile("SPThunderboltDataType"),w)
         case .usb: return try usb(w)
         case .bluetooth: return try bluetooth(w)
@@ -115,7 +116,7 @@ struct AuditPanel:View {
     @State var checking=false
     @State var busy = false
     @State var message = ""
-    var size:Int { kind == .kext ? 12 : kind == .network ? 2 : 5 }
+    var size:Int { kind == .rootPorts ? 20 : kind == .kext ? 12 : kind == .network ? 2 : 5 }
     var page:Int { selected / size }
     var body:some View {
         VStack(spacing:10) {
@@ -150,7 +151,7 @@ struct AuditPanel:View {
                             VStack(spacing:2) {
                                 if kind == .network {
                                     NetworkHeader(row:r,lang:lang,open:expanded==r.id)
-                                } else {line([r.name,r.a,r.b,r.c],boot:r.bootDisk,release:r.releaseState)}
+                                } else {line([r.name,r.a,r.b,r.c],boot:r.bootDisk || (kind == .rootPorts && !r.b.isEmpty) || (kind == .bluetooth && r.a==netWords[lang][2]),release:r.releaseState)}
                                 if let fraction = r.fraction {
                                     GeometryReader { geo in
                                         Capsule().fill(Color.secondary.opacity(0.18))
@@ -160,7 +161,7 @@ struct AuditPanel:View {
                                             }
                                     }.frame(height:3).padding(.horizontal,7)
                                 }
-                            }.frame(height:kind == .kext ? 18 : kind == .network ? 46 : 24).contentShape(Rectangle())
+                            }.frame(height:kind == .rootPorts ? 16 : kind == .kext ? 18 : kind == .network ? 46 : 24).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         .background(selected==i ? Color.accentColor.opacity(0.16) : Color.primary.opacity(i%2==0 ? 0.045 : 0),in:RoundedRectangle(cornerRadius:5))
                         .contextMenu {
@@ -206,7 +207,7 @@ struct AuditPanel:View {
                 }
                 TXTButton(lang:lang) { saveAuditText(data.report,kind.title(w),lang) }.disabled(checking || busy || (data.rows.isEmpty && data.note.isEmpty))
             }
-        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .kext ? 498 : kind == .network ? 458 : 398)
+        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .rootPorts ? 624 : kind == .kext ? 498 : kind == .network ? 458 : 398)
         .sheet(item:$inspected) { row in
             VStack(alignment:.leading,spacing:12) {
                 Label(row.name,systemImage:row.symbol.isEmpty ? kind.icon : row.symbol).font(.headline)
@@ -227,7 +228,7 @@ struct AuditPanel:View {
         HStack(spacing:8) {
             ForEach(0..<4,id:\.self) { i in
                 Text(cells[i]).foregroundColor(release==0 || i != 0 ? nil : release==1 ? Color.green : release==2 ? Color.red : Color.secondary).lineLimit(1).truncationMode(.middle).help(cells[i])
-                    .padding(.leading,kind == .storage && i == 0 ? 14 : 0)
+                    .padding(.leading,(kind == .storage || kind == .bluetooth || kind == .rootPorts) && i == 0 ? 14 : 0)
                     .overlay(alignment:.leading) {
                         if boot && i == 0 {
                             Circle().fill(Color.green).frame(width:8,height:8).help(data.note)
@@ -280,7 +281,8 @@ struct AuditPanel:View {
                 switch result {
                 case .success(let value):
                     let old=data.rows.indices.contains(selected) ? data.rows[selected].id : ""
-                    selected=value.rows.firstIndex(where:{$0.id==old}) ?? 0
+                    let first=k == .rootPorts ? value.rows.firstIndex(where:{!$0.b.isEmpty}) : nil
+                    selected=value.rows.firstIndex(where:{$0.id==old}) ?? first ?? 0
                     data=value
                     message=""
                 case .failure(let e): data=PanelData(headers:[],rows:[]); message=e.localizedDescription
@@ -293,7 +295,7 @@ extension Explorer {
     @MainActor @objc func showPanel(_ sender:NSMenuItem) {
         guard let kind=PanelKind(rawValue:sender.tag-1700) else {return}
         if let win=panelWindows[kind] { win.makeKeyAndOrderFront(nil);return }
-        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
+        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .rootPorts ? 624 : kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
         win.title=kind.title(panelText[index])+" · IOViewExplorer "+appVersion
         win.contentView=NSHostingView(rootView:AuditPanel(kind:kind,lang:index))
         win.isReleasedWhenClosed=false
@@ -442,16 +444,17 @@ extension PanelData {
             let state=["attrib_on":t[8],"attrib_off":t[9]][str(d,"controller_state")] ?? "—"
             let via=transport == "USB" ? "USB · "+usbPort : transport
             let detail=["Chipset   "+str(d,"controller_chipset")+"   ·   VID   "+str(d,"controller_vendorID"),t[15]+"   "+str(d,"controller_firmwareVersion"),driver]
-            list.append(PanelRow(id:"controller",name:w[22],a:state,b:via,c:str(d,"controller_firmwareVersion"),detail:detail))
+            list.append(PanelRow(id:"controller",name:w[22],a:state,b:via,c:"—",detail:detail))
         }
         if !list.isEmpty {
             list[0].privateAddress=address(d["controller_address"] as? String)
-            list[0].specs=[w[22]+"   "+list[0].a,w[10]+"   "+list[0].b,hiddenMAC,"Chipset   "+str(d,"controller_chipset"),t[15]+"   "+list[0].c,t[1]+"   "+driver]
+            list[0].specs=[w[22]+"   "+list[0].a,w[10]+"   "+list[0].b,hiddenMAC,"Chipset   "+str(d,"controller_chipset"),t[15]+"   "+str(d,"controller_firmwareVersion"),t[1]+"   "+driver]
         }
         let lang=panelText.firstIndex(of:w) ?? 0
         let live=["Connected","Conectado","Connecté","Connesso","Verbunden","Ligado"][lang]
         let known=["Disconnected","Desconectado","Déconnecté","Disconnesso","Getrennt","Desligado"][lang]
         let services=["Services","Servicios","Services","Servizi","Dienste","Serviços"][lang]
+        let levels=connected.isEmpty ? [:] : readTree("IOService").map(batteryIndex) ?? [:]
         let offline=report["device_not_connected"] as? [Map] ?? []
         var seen=Set<String>()
         for (group,status) in [(connected,live),(offline,known)] {
@@ -459,7 +462,7 @@ extension PanelData {
                 for name in item.keys.sorted() {
                     guard let info=item[name] as? Map else {continue}
                     if let key=info["device_address"] as? String,!key.isEmpty,!seen.insert(key.lowercased()).inserted {continue}
-                    let battery=info.keys.filter{$0.hasPrefix("device_battery")}.sorted().map{str(info,$0)}.joined(separator:" / ")
+                    let battery=batteryText(info,connected:status==live,levels:levels)
                     let rawType=str(info,"device_minorType")
                     let kind=["Mouse":t[4],"Keyboard":t[5],"Video Display":t[6],"Mobile Phone":t[7]][rawType] ?? rawType
                     let firmware=str(info,"device_firmwareVersion")
@@ -467,14 +470,14 @@ extension PanelData {
                     let signal=str(info,info["device_rssi"] == nil ? "device_RSSI" : "device_rssi")
                     let features=(info["device_services"] as? [String])?.joined(separator:", ") ?? str(info,"device_services")
                     let details=["VID / PID   "+ids,t[15]+"   "+firmware,"RSSI   "+signal]
-                    var row=PanelRow(id:String(list.count),name:masked(name),a:status,b:masked(kind),c:masked(battery.isEmpty ? firmware : battery),detail:details.map(masked))
+                    var row=PanelRow(id:String(list.count),name:masked(name),a:status,b:masked(kind),c:battery,detail:([t[11]+"   "+battery]+details).map(masked))
                     row.privateAddress=address(info["device_address"] as? String)
-                    row.specs=([t[14]+"   "+status,t[12]+"   "+kind,hiddenMAC]+details+[t[11]+"   "+(battery.isEmpty ? "—":battery),services+"   "+features]).map(masked)
+                    row.specs=([t[14]+"   "+status,t[12]+"   "+kind,hiddenMAC]+details+[t[11]+"   "+battery,services+"   "+features]).map(masked)
                     list.append(row)
                 }
             }
         }
-        return PanelData(headers:[w[8],t[14],t[12],t[15]+" / %"],rows:list,note:connected.isEmpty ? w[23] : live+" · "+String(list.filter{$0.a == live}.count))
+        return PanelData(headers:[w[8],t[14],t[12],t[11]],rows:list,note:connected.isEmpty ? w[23] : live+" · "+String(list.filter{$0.a == live}.count))
     }
     static func loaded() throws -> [String:String] {
         let raw=try command("/usr/bin/kmutil",["showloaded","--list-only"])
@@ -599,10 +602,12 @@ enum NetworkOrder {
             let type=wifi ? "Wi-Fi" : (SCNetworkInterfaceGetInterfaceType(iface) as String? ?? "—")
             let state6=SCDynamicStoreCopyValue(nil,("State:/Network/Service/"+key+"/IPv6") as CFString) as? [String:Any]
             let ip6=(state6?["Addresses"] as? [String])?.first ?? "—"
+            var linkActive:Bool?
             var media="—"
             var mac=SCNetworkInterfaceGetHardwareAddressString(iface) as String?
             if bsd.hasPrefix("en"),let raw=try? PanelData.command("/sbin/ifconfig",[bsd]) {
                 let lines=String(decoding:raw,as:UTF8.self).components(separatedBy:"\n")
+                if let status=lines.first(where:{$0.contains("status:")}) {linkActive=status.trimmingCharacters(in:.whitespaces)=="status: active"}
                 if let ether=lines.first(where:{$0.trimmingCharacters(in:.whitespaces).hasPrefix("ether ")}) {
                     mac=ether.split(whereSeparator:{$0.isWhitespace}).dropFirst().first.map(String.init)
                 }
@@ -638,6 +643,13 @@ enum NetworkOrder {
                 let speed=rate>0 ? String(format:"%g Mbps",rate):"—"
                 row.linkFields += [(labels[2],modes[Int(phy)] ?? "—"),(nw[6],channel),(labels[3],speed)]
                 row.specs += [nw[8]+"   "+ssid,nw[6]+"   "+channel,"PHY   "+(modes[Int(phy)] ?? "—"),nw[7]+"   "+(rate>0 ? String(format:"%g Mbps",rate):"—")]
+            }
+            if type=="Ethernet" {
+                let key=["Link speed","Velocidad del enlace","Vitesse de liaison","Velocità del collegamento","Verbindungsgeschwindigkeit","Velocidade da ligação"][panelText.firstIndex(of:w) ?? 0]
+                let bits=ancestors.compactMap{FBPort.number(FBPort.prop($0,"IOLinkSpeed"))}.first
+                let speed=PanelData.linkSpeed(bits,media,active:linkActive ?? (row.b==nw[2]))
+                row.linkFields.append((key,speed))
+                row.specs.append(key+"   "+speed)
             }
             row.linkFields += [(labels[4],ip),(labels[5],router)]
             row.linkFields=row.linkFields.map{($0.0,PanelData.masked($0.1))}
@@ -792,5 +804,124 @@ extension PanelData {
         guard clean.count==12,clean.allSatisfy({$0.isHexDigit}),clean != "000000000000",clean != "FFFFFFFFFFFF" else {return nil}
         let chars=Array(clean)
         return stride(from:0,to:12,by:2).map{String(chars[$0...($0+1)])}.joined(separator:":")
+    }
+}
+
+private let rpWords=[
+"PCIe ports (RP)|Port ID|Device ID|No device detected|PCIe root port|Network|Audio|Storage|PCIe device|No RP ports found",
+"Puertos PCIe (RP)|ID del puerto|ID del dispositivo|Sin dispositivo detectado|Puerto raíz PCIe|Red|Audio|Almacenamiento|Dispositivo PCIe|No se encontraron puertos RP",
+"Ports PCIe (RP)|ID du port|ID du périphérique|Aucun périphérique détecté|Port racine PCIe|Réseau|Audio|Stockage|Périphérique PCIe|Aucun port RP trouvé",
+"Porte PCIe (RP)|ID porta|ID dispositivo|Nessun dispositivo rilevato|Porta radice PCIe|Rete|Audio|Archiviazione|Dispositivo PCIe|Nessuna porta RP trovata",
+"PCIe-Ports (RP)|Port-ID|Geräte-ID|Kein Gerät erkannt|PCIe-Root-Port|Netzwerk|Audio|Speicher|PCIe-Gerät|Keine RP-Ports gefunden",
+"Portas PCIe (RP)|ID da porta|ID do dispositivo|Nenhum dispositivo detetado|Porta raiz PCIe|Rede|Áudio|Armazenamento|Dispositivo PCIe|Nenhuma porta RP encontrada"
+].map{$0.components(separatedBy:"|")}
+
+extension PanelData {
+    static func rootPorts(_ nodes:[Entry],_ w:[String],acpi:[Entry]=[])->PanelData {
+        let t=rpWords[panelText.firstIndex(of:w) ?? 0]
+        var rows=[PanelRow]()
+        func isRP(_ n:Entry)->Bool {
+            let base=n.name.prefix(while:{$0 != "@"})
+            return base.count==4 && base.hasPrefix("RP") && base.suffix(2).allSatisfy{$0.isHexDigit}
+        }
+        func pciID(_ n:Entry)->String? {
+            guard let vendor=FBPort.number(FBPort.prop(n,"vendor-id")),let device=FBPort.number(FBPort.prop(n,"device-id")) else {return nil}
+            return String(format:"%04X:%04X",vendor & 65535,device & 65535)
+        }
+        let active=nodes.filter(isRP)
+        let declared=acpi.filter(isRP)
+        func base(_ port:Entry)->String {String(port.name.prefix{$0 != "@"})}
+        let paths=active.compactMap{FBPort.text(FBPort.prop($0,"acpi-path"))?.lowercased()}
+        for port in declared {
+            let suffix=port.path.split(separator:"/").suffix(2).joined(separator:"/").lowercased()
+            if paths.contains(where:{$0.hasSuffix("/"+suffix)}) {continue}
+            if active.contains(where:{base($0)==base(port)}) && declared.filter({base($0)==base(port)}).count==1 {continue}
+            let name=base(port)
+            rows.append(PanelRow(id:"ACPI"+port.id,name:name,a:"",b:"",c:"",detail:[t[3],port.path],specs:[t[4]+"   "+name,"ACPI   "+port.path]))
+        }
+        for port in active {
+            let pid=pciID(port) ?? ""
+            var found=false
+            func visit(_ n:Entry) {
+                guard !isRP(n) else {return}
+                let code=(FBPort.number(FBPort.prop(n,"class-code")) ?? 0) >> 8
+                if let id=pciID(n),code != 0x0604,n.kind=="IOPCIDevice" || code>0 {
+                    let model=FBPort.text(FBPort.prop(n,"model")) ?? n.name
+                    let label:String
+                    switch code {
+                    case 0x0108: label="NVMe"
+                    case 0x0106: label="SATA"
+                    case 0x0200: label="Ethernet"
+                    case 0x0280:
+                        let wifi=(model+" "+n.all.map{$0.kind}.joined(separator:" ")).lowercased()
+                        label=["wireless","80211","802.11","airport","wi-fi","wifi"].contains(where:wifi.contains) ? "Wi-Fi" : t[5]
+                    case 0x0300,0x0302,0x0380: label="GPU"
+                    case 0x0401,0x0403: label=t[6]
+                    case 0x0c03: label="USB"
+                    default: label=code>>8==1 ? t[7] : t[8]
+                    }
+                    let acpi=FBPort.text(FBPort.prop(n,"acpi-path")) ?? "—"
+                    let details=[model,"ACPI   "+acpi,n.path]
+                    var row=PanelRow(id:n.id,name:port.name,a:pid,b:label,c:id,detail:details)
+                    row.specs=[t[4]+"   "+port.name,t[1]+"   "+pid,w[8]+"   "+label+" · "+model,t[2]+"   "+id,"ACPI   "+acpi,"IOService   "+n.path]
+                    rows.append(row)
+                    found=true
+                    return
+                }
+                for child in n.children {visit(child)}
+            }
+            for child in port.children {visit(child)}
+            if !found {
+                rows.append(PanelRow(id:port.id,name:port.name,a:pid,b:"",c:"",detail:[t[3],port.path],specs:[t[4]+"   "+port.name,t[1]+"   "+pid,w[8]+"   "+t[3],"IOService   "+port.path]))
+            }
+        }
+        rows.sort{$0.name.localizedStandardCompare($1.name) == .orderedAscending}
+        return PanelData(headers:[w[9],t[1],w[8],t[2]],rows:rows,note:rows.isEmpty ? t[9] : "RP · "+t[4]+"     VID:PID")
+    }
+
+    static func percent(_ value:Any?)->Int? {
+        let n:Int?
+        if let s=value as? String { n=Int(s.trimmingCharacters(in:CharacterSet(charactersIn:" %\t\n"))) }
+        else {n=FBPort.number(value)}
+        guard let n,(0...100).contains(n) else {return nil}
+        return n
+    }
+    static func batteryIndex(_ root:Entry)->[String:Int] {
+        var levels=[String:Int]()
+        func visit(_ n:Entry,_ parents:[Entry]) {
+            if let level=percent(FBPort.prop(n,"BatteryPercent")) ?? percent(FBPort.prop(n,"BatteryLevel")) {
+                for candidate in [n]+parents.prefix(3) {
+                    var found=false
+                    for key in ["DeviceAddress","BluetoothDeviceAddress","BD_ADDR","SerialNumber","Address"] {
+                        let value=FBPort.prop(candidate,key)
+                        let raw:String?
+                        if let bytes=value as? Data,bytes.count==6 {raw=bytes.map{String(format:"%02X",$0)}.joined()}
+                        else {raw=FBPort.text(value)}
+                        if let mac=address(raw) {levels[mac]=level;found=true;break}
+                    }
+                    if found {break}
+                }
+            }
+            for child in n.children {visit(child,[n]+parents.prefix(2))}
+        }
+        visit(root,[])
+        return levels
+    }
+    static func batteryText(_ info:Map,connected:Bool,levels:[String:Int])->String {
+        guard connected else {return "—"}
+        let values=info.keys.filter{$0.hasPrefix("device_battery")}.sorted().compactMap{percent(info[$0])}
+        if !values.isEmpty {return values.map{String($0)+"%"}.joined(separator:" / ")}
+        guard let mac=address(info["device_address"] as? String),let level=levels[mac] else {return "—"}
+        return String(level)+"%"
+    }
+    static func linkSpeed(_ bits:Int?,_ media:String,active:Bool)->String {
+        guard active else {return "—"}
+        var mbps=Double(bits ?? 0)/1_000_000
+        if let range=media.range(of:#"[0-9]+(?:\.[0-9]+)?[gG]?(?=[bB][aA][sS][eE])"#,options:.regularExpression) {
+            let rate=String(media[range]).lowercased()
+            if let parsed=Double(rate.replacingOccurrences(of:"g",with:"")) {mbps=parsed*(rate.hasSuffix("g") ? 1000 : 1)}
+        }
+        guard mbps>0 else {return "—"}
+        return mbps>=1000 ? String(format:"%g Gbps",mbps/1000) : String(format:"%g Mbps",mbps)
     }
 }

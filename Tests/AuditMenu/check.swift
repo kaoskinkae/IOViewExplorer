@@ -45,7 +45,7 @@ for language in 0..<6 {
     let visible = menus[4].items.filter { !$0.isHidden }
     precondition(visible.last?.isSeparatorItem == false)
     precondition(visible.contains { $0.tag == 52 })
-    for tag in [38,52,53,55,56,1700,1701,1702,1703,1704,1705,1706] {
+    for tag in [38,52,53,55,56,1700,1701,1702,1703,1704,1705,1706,1707] {
         precondition(menus.filter{$0.item(withTag:tag) != nil}.count == 1)
     }
 }
@@ -68,11 +68,27 @@ let tb=PanelData.thunderbolt([sample],words)
 precondition(tb.rows.count==2 && tb.rows[0].b=="40 Gb/s" && tb.rows[1].name=="Dock")
 precondition(PanelData.thunderbolt([["Thunderbolt":"no_hardware"]],words).rows.isEmpty)
 print("PASS: versions, MAC and Thunderbolt")
-for kind in [PanelKind.network,.bluetooth] {
+let peripheral:PanelData.Map=["device_address":"02-00-00-00-00-01"]
+precondition(PanelData.batteryText(peripheral,connected:true,levels:[fake:29])=="29%")
+precondition(PanelData.batteryText(peripheral,connected:false,levels:[fake:29])=="—")
+precondition(PanelData.batteryText(peripheral,connected:true,levels:["02:00:00:00:00:02":29])=="—")
+precondition(PanelData.batteryText(["device_batteryLevelMain":"0%","device_address":fake],connected:true,levels:[fake:29])=="0%")
+precondition(PanelData.batteryText(["device_batteryLevelMain":255,"device_address":fake],connected:true,levels:[fake:29])=="29%")
+precondition(PanelData.linkSpeed(nil,"autoselect (2500baseT <full-duplex>)",active:true)=="2.5 Gbps")
+precondition(PanelData.linkSpeed(1000000000,"autoselect",active:true)=="1 Gbps")
+precondition(PanelData.linkSpeed(1000000000,"100baseTX",active:false)=="—")
+print("PASS: battery matching and link speeds")
+for kind in [PanelKind.network,.bluetooth,.rootPorts] {
     do {
         let data=try PanelData.load(kind,words)
         print(kind,data.rows.count)
-        if kind == .network { for r in data.rows { precondition(r.linkFields.count == (r.symbol=="wifi" ? 9 : 6)); print("Network fields",r.symbol,r.linkFields.count,r.linkFields.filter{$0.1 != "—"}.count) } }
+        if kind == .network { for r in data.rows { precondition(r.linkFields.count == (r.symbol=="wifi" ? 9 : r.linkFields.first?.1=="Ethernet" ? 7 : 6)); print("Network fields",r.symbol,r.linkFields.count,r.linkFields.filter{$0.1 != "—"}.count) } }
+        if kind == .rootPorts {
+            for r in data.rows {print("Port",r.name,r.a,r.b,r.c);precondition(data.report.contains(r.name))}
+        }
+        if kind == .network {
+            for r in data.rows {for f in r.linkFields where f.0=="Velocidad del enlace" {print("Ethernet speed",f.1);precondition(data.report.contains(f.0))}}
+        }
         if kind == .network || kind == .bluetooth {
             precondition(data.rows.allSatisfy{$0.specs.contains(PanelData.hiddenMAC)})
             precondition(PanelData.masked(data.report)==data.report)
