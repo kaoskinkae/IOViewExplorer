@@ -6,17 +6,19 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Scarica la 1.8.6 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Source.zip)
+**[Scarica la 1.8.8 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.8/IOViewExplorer-1.8.8-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.8/IOViewExplorer-1.8.8-Source.zip)
 
-## Novità della versione 1.8.6
+## Novità della versione 1.8.8
 
-Fai clic su Ethernet o Wi-Fi per i dettagli e usa il tasto destro per scegliere la connessione principale. Il TXT nasconde il MAC. I selettori IOService sono attivi per tutta la larghezza. Radeon verifica anche il nodo ATY e distingue i dati EDID. Il file config.plist è facoltativo nello ZIP DSDT e può contenere identificativi privati.
+**Porte PCIe (RP)** combina ACPI e IOService. Un punto verde indica un dispositivo rilevato. Gli altri campi restano vuoti. Seleziona una riga per i dettagli o esporta la lista in TXT.
+
+**Ethernet** mostra la velocità del collegamento. **Bluetooth** cerca i livelli di batteria mancanti in IORegistry tramite indirizzo MAC. Prova con dati simulati riuscita. Resta da verificare un Magic Mouse reale.
 
 🌐 **Rete** · Fai clic su Ethernet o Wi-Fi per i dettagli. Per il Wi-Fi puoi vedere canale, modalità PHY e velocità di trasmissione se disponibili.
 
 ![Rete · Dati di esempio](Screenshots/network-182.png)
 
-*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.6)
+*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.8)
 
 👁️ **Privacy** · In Rete e Bluetooth, l’occhio rivela il MAC finché non chiudi i dettagli. Resta nascosto nel TXT. Controlla nomi e IP prima di condividere.
 
@@ -106,7 +108,7 @@ Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedent
 
 Se usi la versione 1.0, installa la nuova versione manualmente. Con la 1.1 / 1.2 / 1.3 / 1.4 / 1.5 scegli **IOViewExplorer → Cerca aggiornamenti…**.
 
-Testata su Intel. La versione 1.8.6 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
+Testata su Intel. La versione 1.8.8 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
 
 ## Come trovare un dispositivo USB
 

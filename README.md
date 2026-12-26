@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8.6 by kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 1.8.8 by kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
@@ -6,19 +6,21 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-[![Download 1.8.6 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Universal.zip)
+[![Download 1.8.8 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.8/IOViewExplorer-1.8.8-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.6/IOViewExplorer-1.8.6-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.8/IOViewExplorer-1.8.8-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## What’s new in 1.8.6
+## What’s new in 1.8.8
 
-Click Ethernet or Wi-Fi to expand the details. Right-click a service to make it primary. The MAC stays hidden in TXT exports. Both blue IOService selectors now respond across their full width. Radeon detection checks the ATY node and identifies EDID input data separately. The DSDT archive can include a manually selected config.plist. This optional file may contain private identifiers.
+**PCIe ports (RP)** combines ACPI and IOService. A green dot marks ports with a detected device. Blank fields mean no device was detected. Select a row for details or export the list to TXT.
+
+**Ethernet** shows link speed. **Bluetooth** looks up missing battery levels in IORegistry by matching the device address. Tested with simulated battery data. Physical Magic Mouse testing is pending.
 
 🌐 **Network** · Select Ethernet or Wi-Fi to expand the connection. For Wi-Fi, check the channel, PHY mode and transmit rate when available.
 
 ![Network · Sample data](Screenshots/network-182.png)
 
-*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.6)
+*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.8)
 
 👁️ **Privacy** · Use the eye in Network or Bluetooth to reveal a MAC address until you close the details. TXT reports keep it hidden. Review names and IP addresses before sharing.
 
@@ -108,7 +110,7 @@ Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unz
 
 If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choose **IOViewExplorer → Check for updates…**.
 
-Tested on Intel. Physical testing of 1.8.6 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
+Tested on Intel. Physical testing of 1.8.8 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
 
 ## Find a USB device
 

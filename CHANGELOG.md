@@ -1,3 +1,9 @@
+## 1.8.8 (39) · PCIe, Ethernet y Bluetooth
+
+**Puertos PCIe (RP)** combina ACPI e IOService. Un punto verde indica que se ha detectado un dispositivo. Si no se detecta ninguno, los campos quedan en blanco. Pulsa una fila para ver los detalles o exporta la lista en TXT.
+
+**Ethernet** muestra la velocidad del enlace. **Bluetooth** busca la batería en IORegistry por dirección MAC cuando falta el porcentaje. La prueba con datos simulados ha pasado. Queda probarlo con un Magic Mouse físico.
+
 ## 1.8.6 (37) · IOService, Red, DSDT y Radeon
 
 Pulsa Ethernet o Wi-Fi para ver los detalles. Usa el botón derecho para elegir la conexión principal. La MAC permanece oculta en el TXT. Los dos selectores azules de IOService responden en toda su anchura. En Radeon se consulta el nodo ATY y se distingue la entrada indicada por el EDID. Puedes añadir config.plist al ZIP de DSDT. Es opcional y puede contener identificadores privados.
