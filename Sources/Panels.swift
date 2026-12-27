@@ -15,7 +15,7 @@ let panelText = [
 
 enum PanelKind:Int,CaseIterable {
     case usb,network,bluetooth,storage,audio,kext,thunderbolt,rootPorts
-    func title(_ w:[String])->String { self == .rootPorts ? rpWords[panelText.firstIndex(of:w) ?? 0][0] : self == .thunderbolt ? "Thunderbolt / USB4" : w[rawValue] }
+    func title(_ w:[String])->String { self == .rootPorts ? rpWords[panelText.firstIndex(of:w) ?? 0][0]+" · USB (HS)" : self == .thunderbolt ? "Thunderbolt / USB4" : w[rawValue] }
     var icon:String { ["cable.connector","network","antenna.radiowaves.left.and.right","internaldrive","speaker.wave.2","puzzlepiece.extension","bolt.horizontal.circle","point.3.connected.trianglepath.dotted"][rawValue] }
 }
 struct PanelRow:Identifiable {
@@ -39,8 +39,15 @@ struct PanelData {
     var headers:[String]
     var rows:[PanelRow]
     var note:String = ""
+    var hsDetected=Set<String>()
+    var hsOccupied:Set<String> { Set(rows.map{$0.name}) }
+    var hsScale:[String] {
+        let end=max(20,hsDetected.compactMap{Int($0.dropFirst(2))}.max() ?? 0)
+        return (1...end).map{String(format:"HS%02d",$0)} + hsDetected.filter{Int($0.dropFirst(2))==nil || $0=="HS00"}.sorted()
+    }
     var report:String {
         var lines = [note,headers.joined(separator:"\t")]
+        if !hsDetected.isEmpty {lines.insert(hsDetected.sorted().joined(separator:" · "),at:1)}
         for row in rows {
             lines.append([row.name,row.a,row.b,row.c].joined(separator:"\t"))
             lines += (row.specs.isEmpty ? row.detail : row.specs).map{"    "+$0}
@@ -76,7 +83,7 @@ struct PanelData {
     }
     static func load(_ kind:PanelKind,_ w:[String]) throws -> PanelData {
         switch kind {
-        case .rootPorts: return rootPorts(readTree("IOService")?.all ?? [],w,acpi:readTree("IOACPIPlane")?.all ?? [])
+        case .rootPorts: return rootPorts(readTree("IOService")?.all ?? [],w)
         case .thunderbolt: return thunderbolt(try profile("SPThunderboltDataType"),w)
         case .usb: return try usb(w)
         case .bluetooth: return try bluetooth(w)
@@ -110,19 +117,26 @@ struct AuditPanel:View {
     let lang:Int
     var w:[String] { panelText[lang] }
     @State var data = PanelData(headers:[],rows:[])
+    @State var hs=false
     @State var selected = 0
     @State var expanded:String?
     @State var inspected:PanelRow?
     @State var checking=false
     @State var busy = false
     @State var message = ""
-    var size:Int { kind == .rootPorts ? 20 : kind == .kext ? 12 : kind == .network ? 2 : 5 }
+    var size:Int { kind == .kext ? 12 : kind == .network ? 2 : 5 }
     var page:Int { selected / size }
     var body:some View {
         VStack(spacing:10) {
             HStack {
-                Label(kind.title(w),systemImage:kind.icon).font(.headline)
-                Text(String(data.rows.count)).foregroundStyle(.secondary).monospacedDigit()
+                if kind == .rootPorts {
+                    Picker(w[9],selection:$hs) {
+                        Text("PCIe (RP)").tag(false)
+                        Text("USB (HS)").tag(true)
+                    }.labelsHidden().pickerStyle(.segmented).frame(width:204).disabled(busy)
+                     .onChange(of:hs) { selected=0; inspected=nil; refresh() }
+                } else { Label(kind.title(w),systemImage:kind.icon).font(.headline) }
+                if !hs {Text(String(data.rows.count)).foregroundStyle(.secondary).monospacedDigit()}
                 Spacer()
                 if kind == .storage && !data.note.isEmpty {
                     Circle().fill(Color.green).frame(width:8,height:8)
@@ -130,6 +144,7 @@ struct AuditPanel:View {
                 Text(kind == .thunderbolt && data.rows.isEmpty ? "" : data.note).font(.callout).foregroundColor(kind == .audio && data.note.contains(".kext") ? .red : .secondary).help(data.note).lineLimit(1)
                 Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy || checking).help(w[7])
             }
+            if hs && !busy { HSOverview(data:data,lang:lang) }
             if kind != .network && data.headers.count == 4 { line(data.headers).font(.caption).foregroundStyle(.secondary) }
             Divider()
             VStack(spacing:2) {
@@ -151,7 +166,7 @@ struct AuditPanel:View {
                             VStack(spacing:2) {
                                 if kind == .network {
                                     NetworkHeader(row:r,lang:lang,open:expanded==r.id)
-                                } else {line([r.name,r.a,r.b,r.c],boot:r.bootDisk || (kind == .rootPorts && !r.b.isEmpty) || (kind == .bluetooth && r.a==netWords[lang][2]),release:r.releaseState)}
+                                } else {line([r.name,r.a,r.b,r.c],boot:r.bootDisk || kind == .rootPorts || (kind == .bluetooth && r.a==netWords[lang][2]),release:r.releaseState)}
                                 if let fraction = r.fraction {
                                     GeometryReader { geo in
                                         Capsule().fill(Color.secondary.opacity(0.18))
@@ -161,7 +176,7 @@ struct AuditPanel:View {
                                             }
                                     }.frame(height:3).padding(.horizontal,7)
                                 }
-                            }.frame(height:kind == .rootPorts ? 16 : kind == .kext ? 18 : kind == .network ? 46 : 24).contentShape(Rectangle())
+                            }.frame(height:kind == .rootPorts ? 34 : kind == .kext ? 18 : kind == .network ? 46 : 24).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         .background(selected==i ? Color.accentColor.opacity(0.16) : Color.primary.opacity(i%2==0 ? 0.045 : 0),in:RoundedRectangle(cornerRadius:5))
                         .contextMenu {
@@ -205,9 +220,9 @@ struct AuditPanel:View {
                         Button(updateWords[lang][5]) { NSWorkspace.shared.open(url) }.disabled(checking)
                     }
                 }
-                TXTButton(lang:lang) { saveAuditText(data.report,kind.title(w),lang) }.disabled(checking || busy || (data.rows.isEmpty && data.note.isEmpty))
+                TXTButton(lang:lang) { saveAuditText(data.report,kind == .rootPorts ? (hs ? "USB-HS":"PCIe-RP") : kind.title(w),lang) }.disabled(checking || busy || (data.rows.isEmpty && data.note.isEmpty))
             }
-        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .rootPorts ? 624 : kind == .kext ? 498 : kind == .network ? 458 : 398)
+        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .rootPorts ? 450 : kind == .kext ? 498 : kind == .network ? 458 : 398)
         .sheet(item:$inspected) { row in
             VStack(alignment:.leading,spacing:12) {
                 Label(row.name,systemImage:row.symbol.isEmpty ? kind.icon : row.symbol).font(.headline)
@@ -227,14 +242,14 @@ struct AuditPanel:View {
     func line(_ cells:[String],boot:Bool=false,release:Int=0)->some View {
         HStack(spacing:8) {
             ForEach(0..<4,id:\.self) { i in
-                Text(cells[i]).foregroundColor(release==0 || i != 0 ? nil : release==1 ? Color.green : release==2 ? Color.red : Color.secondary).lineLimit(1).truncationMode(.middle).help(cells[i])
+                Text(cells[i]).foregroundColor(release==0 || i != 0 ? nil : release==1 ? Color.green : release==2 ? Color.red : Color.secondary).lineLimit(kind == .rootPorts && i == 2 ? 2 : 1).truncationMode(.middle).help(cells[i])
                     .padding(.leading,(kind == .storage || kind == .bluetooth || kind == .rootPorts) && i == 0 ? 14 : 0)
                     .overlay(alignment:.leading) {
                         if boot && i == 0 {
                             Circle().fill(Color.green).frame(width:8,height:8).help(data.note)
                         }
                     }
-                    .frame(width:(kind == .kext ? [180,90,110,314] : [239,108,166,181])[i],alignment:.leading)
+                    .frame(width:(kind == .kext ? [180,90,110,314] : kind == .rootPorts ? [85,112,357,140] : [239,108,166,181])[i],alignment:.leading)
             }
         }.padding(.horizontal,7)
     }
@@ -273,16 +288,15 @@ struct AuditPanel:View {
         guard !busy else {return}
         expanded=nil
         busy=true
-        let k=kind, words=w
+        let k=kind, words=w, usbPorts=hs
         DispatchQueue.global(qos:.userInitiated).async {
-            let result=Result { try PanelData.load(k,words) }
+            let result=Result { try usbPorts ? PanelData.highSpeedPorts(words) : PanelData.load(k,words) }
             DispatchQueue.main.async {
                 busy=false
                 switch result {
                 case .success(let value):
                     let old=data.rows.indices.contains(selected) ? data.rows[selected].id : ""
-                    let first=k == .rootPorts ? value.rows.firstIndex(where:{!$0.b.isEmpty}) : nil
-                    selected=value.rows.firstIndex(where:{$0.id==old}) ?? first ?? 0
+                    selected=value.rows.firstIndex(where:{$0.id==old}) ?? 0
                     data=value
                     message=""
                 case .failure(let e): data=PanelData(headers:[],rows:[]); message=e.localizedDescription
@@ -295,7 +309,7 @@ extension Explorer {
     @MainActor @objc func showPanel(_ sender:NSMenuItem) {
         guard let kind=PanelKind(rawValue:sender.tag-1700) else {return}
         if let win=panelWindows[kind] { win.makeKeyAndOrderFront(nil);return }
-        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .rootPorts ? 624 : kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
+        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .rootPorts ? 450 : kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
         win.title=kind.title(panelText[index])+" · IOViewExplorer "+appVersion
         win.contentView=NSHostingView(rootView:AuditPanel(kind:kind,lang:index))
         win.isReleasedWhenClosed=false
@@ -817,7 +831,38 @@ private let rpWords=[
 ].map{$0.components(separatedBy:"|")}
 
 extension PanelData {
-    static func rootPorts(_ nodes:[Entry],_ w:[String],acpi:[Entry]=[])->PanelData {
+    static func highSpeedPorts(_ w:[String]) throws -> PanelData {
+        guard let root=readTree("IOService") else {throw Archive.Failure.invalid}
+        var rows=[PanelRow]()
+        var detected=Set<String>()
+        for port in root.all {
+            let name=String(port.name.prefix{$0 != "@"})
+            guard name.hasPrefix("HS"), name.count==4, name.suffix(2).allSatisfy({$0.isHexDigit}),
+                  port.kind.contains("USB"), port.kind.hasSuffix("Port") else {continue}
+            detected.insert(name)
+            let location=FBPort.hex(FBPort.number(FBPort.prop(port,"locationID")),8)
+            let connector=FBPort.number(FBPort.prop(port,"UsbConnector")).map(String.init) ?? "—"
+            for device in port.all where device.kind=="IOUSBHostDevice" || device.kind=="IOUSBDevice" {
+                func prop(_ key:String)->Any? {FBPort.prop(device,key)}
+                let model=FBPort.text(prop("USB Product Name")) ?? device.name
+                let maker=FBPort.text(prop("USB Vendor Name")) ?? "—"
+                let id=FBPort.hex(FBPort.number(prop("idVendor")))+" / "+FBPort.hex(FBPort.number(prop("idProduct")))
+                let address=FBPort.hex(FBPort.number(prop("locationID")),8)
+                let usb=FBPort.hex(FBPort.number(prop("bcdUSB")))
+                let speed=FBPort.number(prop("Device Speed")).map(String.init) ?? "—"
+                let details=[maker+" · "+model,port.name+" · UsbConnector "+connector+" · bcdUSB "+usb,device.path]
+                var row=PanelRow(id:device.id,name:name,a:location,b:maker=="—" ? model : maker+" · "+model,c:id,detail:details,symbol:"cable.connector")
+                row.specs=[w[9]+"   "+port.name,"Location ID   "+location,w[8]+"   "+row.b,"VID / PID   "+id,"USB Location ID   "+address,"UsbConnector   "+connector,"bcdUSB   "+usb,"Device Speed   "+speed,"IOService   "+device.path]
+                rows.append(row)
+            }
+        }
+        rows.sort{$0.name.localizedStandardCompare($1.name) == .orderedAscending}
+        let words=hsLabels[panelText.firstIndex(of:w) ?? 0]
+        let count=Set(rows.map{$0.name}).count
+        let summary=String(count)+" "+words[0]+"  ·  "+String(detected.count)+" "+words[1]
+        return PanelData(headers:[w[9],"Location ID",w[8],"VID / PID"],rows:rows,note:summary,hsDetected:detected)
+    }
+    static func rootPorts(_ nodes:[Entry],_ w:[String])->PanelData {
         let t=rpWords[panelText.firstIndex(of:w) ?? 0]
         var rows=[PanelRow]()
         func isRP(_ n:Entry)->Bool {
@@ -829,24 +874,18 @@ extension PanelData {
             return String(format:"%04X:%04X",vendor & 65535,device & 65535)
         }
         let active=nodes.filter(isRP)
-        let declared=acpi.filter(isRP)
         func base(_ port:Entry)->String {String(port.name.prefix{$0 != "@"})}
-        let paths=active.compactMap{FBPort.text(FBPort.prop($0,"acpi-path"))?.lowercased()}
-        for port in declared {
-            let suffix=port.path.split(separator:"/").suffix(2).joined(separator:"/").lowercased()
-            if paths.contains(where:{$0.hasSuffix("/"+suffix)}) {continue}
-            if active.contains(where:{base($0)==base(port)}) && declared.filter({base($0)==base(port)}).count==1 {continue}
-            let name=base(port)
-            rows.append(PanelRow(id:"ACPI"+port.id,name:name,a:"",b:"",c:"",detail:[t[3],port.path],specs:[t[4]+"   "+name,"ACPI   "+port.path]))
-        }
         for port in active {
             let pid=pciID(port) ?? ""
-            var found=false
             func visit(_ n:Entry) {
                 guard !isRP(n) else {return}
                 let code=(FBPort.number(FBPort.prop(n,"class-code")) ?? 0) >> 8
                 if let id=pciID(n),code != 0x0604,n.kind=="IOPCIDevice" || code>0 {
-                    let model=FBPort.text(FBPort.prop(n,"model")) ?? n.name
+                    let disk = code == 0x0108 ? n.all.lazy.compactMap { child -> String? in
+                        let characteristics=FBPort.prop(child,"Device Characteristics") as? [String:Any]
+                        return characteristics?["Product Name"] as? String
+                    }.first : nil
+                    let model=disk ?? FBPort.text(FBPort.prop(n,"model")) ?? n.name
                     let label:String
                     switch code {
                     case 0x0108: label="NVMe"
@@ -861,22 +900,18 @@ extension PanelData {
                     default: label=code>>8==1 ? t[7] : t[8]
                     }
                     let acpi=FBPort.text(FBPort.prop(n,"acpi-path")) ?? "—"
-                    let details=[model,"ACPI   "+acpi,n.path]
-                    var row=PanelRow(id:n.id,name:port.name,a:pid,b:label,c:id,detail:details)
+                    let details=[port.name+" · "+model,"ACPI   "+acpi,n.path]
+                    var row=PanelRow(id:n.id,name:base(port),a:pid,b:label+" · "+model,c:id,detail:details)
                     row.specs=[t[4]+"   "+port.name,t[1]+"   "+pid,w[8]+"   "+label+" · "+model,t[2]+"   "+id,"ACPI   "+acpi,"IOService   "+n.path]
                     rows.append(row)
-                    found=true
                     return
                 }
                 for child in n.children {visit(child)}
             }
             for child in port.children {visit(child)}
-            if !found {
-                rows.append(PanelRow(id:port.id,name:port.name,a:pid,b:"",c:"",detail:[t[3],port.path],specs:[t[4]+"   "+port.name,t[1]+"   "+pid,w[8]+"   "+t[3],"IOService   "+port.path]))
-            }
         }
         rows.sort{$0.name.localizedStandardCompare($1.name) == .orderedAscending}
-        return PanelData(headers:[w[9],t[1],w[8],t[2]],rows:rows,note:rows.isEmpty ? t[9] : "RP · "+t[4]+"     VID:PID")
+        return PanelData(headers:[w[9],t[1],w[8],t[2]],rows:rows,note:rows.isEmpty ? t[3] : "")
     }
 
     static func percent(_ value:Any?)->Int? {
@@ -923,5 +958,59 @@ extension PanelData {
         }
         guard mbps>0 else {return "—"}
         return mbps>=1000 ? String(format:"%g Gbps",mbps/1000) : String(format:"%g Mbps",mbps)
+    }
+}
+
+private let hsLabels=[
+"occupied|detected|No device|Not reported",
+"ocupados|detectados|Sin dispositivo|Sin datos",
+"occupés|détectés|Sans périphérique|Non signalé",
+"occupati|rilevati|Senza dispositivo|Non rilevato",
+"belegt|erkannt|Ohne Gerät|Keine Daten",
+"ocupados|detetados|Sem dispositivo|Sem dados"
+].map{$0.components(separatedBy:"|")}
+
+private struct HSOverview:View {
+    let data:PanelData
+    let lang:Int
+    var body:some View {
+        let labels=hsLabels[lang]
+        let active=data.hsOccupied
+        let scale=data.hsScale
+        VStack(spacing:4) {
+            ScrollView(.horizontal,showsIndicators:scale.count>20) {
+                HStack(spacing:2) {
+                    ForEach(scale,id:\.self) { name in
+                        let state=active.contains(name) ? 0 : data.hsDetected.contains(name) ? 2 : 3
+                        HSIndicator(name:name,status:state,caption:labels[state])
+                    }
+                }.padding(1)
+            }.frame(height:scale.count>20 ? 33 : 21)
+            HStack(spacing:6) {
+                Circle().fill(Color.green).frame(width:7,height:7)
+                Text(labels[0].capitalized)
+                RoundedRectangle(cornerRadius:2).stroke(Color.secondary).frame(width:10,height:8).padding(.leading,10)
+                Text(labels[2])
+                RoundedRectangle(cornerRadius:2).fill(Color.secondary.opacity(0.22)).frame(width:10,height:8).padding(.leading,10)
+                Text(labels[3])
+            }.font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct HSIndicator:View {
+    let name:String
+    let status:Int
+    let caption:String
+    var body:some View {
+        let fill:Color = status == 0 ? Color.green.opacity(0.35) : Color.secondary.opacity(0.06)
+        let stroke:Color = status == 2 ? Color.secondary : Color.clear
+        let color:Color = status == 3 ? Color.secondary : Color.primary
+        let label=name+" · "+caption
+        return Text(name).font(.system(size:10,weight:.medium,design:.monospaced))
+            .foregroundColor(color).frame(width:34,height:19)
+            .background(RoundedRectangle(cornerRadius:4).fill(fill))
+            .overlay(RoundedRectangle(cornerRadius:4).stroke(stroke))
+            .help(Text(label)).accessibilityLabel(Text(label))
     }
 }
