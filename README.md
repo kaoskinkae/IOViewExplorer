@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8.11 by kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 1.8.14 by kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
@@ -6,21 +6,21 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-[![Download 1.8.11 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Universal.zip)
+[![Download 1.8.14 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## What’s new in 1.8.11
+## What’s new in 1.8.14
 
-**PCIe (RP) and USB (HS)** now have separate tabs. Each lists connected devices with their models and IDs and exports its own TXT report.
+**PCIe ports (RP)** shows a single row from RP01 to the highest numbered root port reported by your computer. The table lists connected devices with their models, IDs and paths.
 
-**HS01–HS20** shows a reference range. Green indicates an occupied port, an outline indicates a detected port without a device, and grey means macOS supplied no data. The counters show how many ports were detected and how many are occupied.
+**Connected USB devices** now contains the HS overview. Green means occupied. An outline marks a detected port without a device. Grey means no data. Each audit exports its own TXT report.
 
 🌐 **Network** · Select Ethernet or Wi-Fi to expand the connection. For Wi-Fi, check the channel, PHY mode and transmit rate when available.
 
 ![Network · Sample data](Screenshots/network-182.png)
 
-*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.11)
+*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.14)
 
 👁️ **Privacy** · Use the eye in Network or Bluetooth to reveal a MAC address until you close the details. TXT reports keep it hidden. Review names and IP addresses before sharing.
 
@@ -110,7 +110,7 @@ Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unz
 
 If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choose **IOViewExplorer → Check for updates…**.
 
-Tested on Intel. Physical testing of 1.8.11 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
+Tested on Intel. Physical testing of 1.8.14 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
 
 ## Find a USB device
 

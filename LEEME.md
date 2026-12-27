@@ -1,4 +1,10 @@
-# IOViewExplorer 1.8.11
+# IOViewExplorer 1.8.14
+
+## 1.8.14 (45) · Puertos PCIe y USB conectados
+
+**Puertos PCIe (RP)** muestra una línea desde RP01 hasta el último puerto raíz que identifica el equipo. La tabla incluye los dispositivos conectados con sus modelos, identificadores y rutas.
+
+**USB conectados** incluye ahora la línea HS. El verde indica un puerto ocupado, el contorno señala un puerto detectado sin dispositivo y el gris indica que faltan datos. Cada auditoría tiene su propio informe TXT.
 
 ## 1.8.11 (42) · PCIe y USB
 

@@ -6,19 +6,19 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[1.8.11 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Source.zip)
+**[1.8.14 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Source.zip)
 
-## Neu in Version 1.8.11
+## Neu in Version 1.8.14
 
-**PCIe (RP) und USB (HS)** haben eigene Registerkarten mit Modell, Kennungen und TXT-Export für angeschlossene Geräte.
+**PCIe-Ports (RP)** zeigt eine Zeile von RP01 bis zum höchsten erkannten Root-Port. Die Tabelle enthält angeschlossene Geräte, Modelle, Kennungen und Pfade.
 
-**HS01–HS20** zeigt belegte Anschlüsse in Grün und erkannte Anschlüsse ohne Gerät mit einem Rahmen. Grau bedeutet, dass keine Daten vorliegen. Die Zähler zeigen belegte und erkannte Anschlüsse.
+**Verbundene USB-Geräte** enthält jetzt die HS-Übersicht. Grün steht für belegt, ein Rahmen für einen erkannten Anschluss ohne Gerät und Grau für fehlende Daten. Jede Ansicht hat einen eigenen TXT-Export.
 
 🌐 **Netzwerk** · Klicke auf Ethernet oder WLAN für Details. Bei WLAN siehst du Kanal, PHY-Modus und Übertragungsrate, sofern verfügbar.
 
 ![Netzwerk · Beispieldaten](Screenshots/network-182.png)
 
-*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.11)
+*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.14)
 
 👁️ **Datenschutz** · Das Auge zeigt die MAC-Adresse in Netzwerk und Bluetooth bis zum Schließen der Details. Im TXT bleibt sie verborgen. Prüfe Namen und IP-Adressen vor dem Teilen.
 
@@ -108,7 +108,7 @@ Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die 
 
 Installiere das Update von Version 1.0 manuell. Wähle bei Version 1.1 / 1.2 / 1.3 / 1.4 / 1.5 **IOViewExplorer → Nach Updates suchen…**.
 
-Auf Intel getestet. Tests der 1.8.11 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
+Auf Intel getestet. Tests der 1.8.14 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 

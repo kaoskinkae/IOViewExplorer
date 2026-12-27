@@ -6,19 +6,19 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Transferir a 1.8.11 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Source.zip)
+**[Transferir a 1.8.14 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Source.zip)
 
-## Novidades da versão 1.8.11
+## Novidades da versão 1.8.14
 
-**PCIe (RP) e USB (HS)** têm separadores independentes com modelos e identificadores dos dispositivos ligados e exportação TXT individual.
+**Portas PCIe (RP)** mostra uma linha de RP01 até à última porta raiz identificada. A tabela apresenta os dispositivos ligados, os modelos, os identificadores e os caminhos.
 
-**HS01–HS20** mostra a verde as portas ocupadas, com contorno as detetadas sem dispositivo e a cinzento as que não têm dados. Os contadores indicam as portas ocupadas e detetadas.
+**Dispositivos USB ligados** inclui agora a linha HS. Verde indica uma porta ocupada, o contorno uma porta detetada sem dispositivo e cinzento a falta de dados. Cada auditoria tem o seu relatório TXT.
 
 🌐 **Rede** · Clique em Ethernet ou Wi-Fi para abrir os detalhes. Consulte o canal, o modo PHY e a velocidade de transmissão Wi-Fi quando disponíveis.
 
 ![Rede · Dados fictícios](Screenshots/network-182.png)
 
-*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.11)
+*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.14)
 
 👁️ **Privacidade** · Em Rede e Bluetooth, o olho revela o endereço MAC até fechar os detalhes. O TXT mantém o MAC oculto. Reveja os nomes e IP antes de partilhar.
 
@@ -108,7 +108,7 @@ Descarregue o ZIP Universal para Intel ou Apple Silicon. Feche a versão anterio
 
 Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1 / 1.2 / 1.3 / 1.4 / 1.5, escolha **IOViewExplorer → Buscar atualizações…**.
 
-Testada em Intel. Faltam testes da versão 1.8.11 em Apple Silicon. Assinatura local sem notarização da Apple.
+Testada em Intel. Faltam testes da versão 1.8.14 em Apple Silicon. Assinatura local sem notarização da Apple.
 
 ## Como encontrar um dispositivo USB
 

@@ -3,12 +3,12 @@
   <channel>
     <title>IOViewExplorer</title>
     <item>
-      <title>IOViewExplorer 1.8.11</title>
-      <sparkle:version>42</sparkle:version>
-      <sparkle:shortVersionString>1.8.11</sparkle:shortVersionString>
+      <title>IOViewExplorer 1.8.14</title>
+      <sparkle:version>45</sparkle:version>
+      <sparkle:shortVersionString>1.8.14</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Universal.zip"
-        length="6226498" type="application/octet-stream" sparkle:edSignature="SYHLBufSku9++LVVfDb314DSmzG0BlZ8nfabAgf0XRFiSYFI2mLxN59brbFPdcpXCu6x6KCx/9u16F4WFrLWAg=="/>
+      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip"
+        length="6212301" type="application/octet-stream" sparkle:edSignature="iImDLviJAVdtmwbV1Zmu2yRnWxZI3xQCerYiHzNoPpcy9ck8Ew6NC8vRIy587rTdR18hqhkaR41XreAlBTJGBA=="/>
     </item>
   </channel>
 </rss>
