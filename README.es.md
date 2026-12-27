@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8.8 de kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 1.8.11 de kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
@@ -6,19 +6,19 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Descargar 1.8.8 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.8/IOViewExplorer-1.8.8-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.8/IOViewExplorer-1.8.8-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 1.8.11 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.11/IOViewExplorer-1.8.11-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## Novedades de la 1.8.8
+## Novedades de la 1.8.11
 
-**Puertos PCIe (RP)** combina ACPI e IOService. Un punto verde indica que se ha detectado un dispositivo. Si no se detecta ninguno, los campos quedan en blanco. Pulsa una fila para ver los detalles o exporta la lista en TXT.
+**PCIe (RP) y USB (HS)** tienen pestañas independientes. Cada una muestra los dispositivos conectados con su modelo e identificadores y permite exportar su propio TXT.
 
-**Ethernet** muestra la velocidad del enlace. **Bluetooth** busca la batería en IORegistry por dirección MAC cuando falta el porcentaje. La prueba con datos simulados ha pasado. Queda probarlo con un Magic Mouse físico.
+**HS01–HS20** es una escala de referencia. El verde indica un puerto ocupado, el contorno señala un puerto detectado sin dispositivo y el gris indica que macOS no aporta datos. Los contadores muestran cuántos puertos están ocupados y cuántos se han detectado.
 
 🌐 **Red** · Pulsa Ethernet o Wi-Fi para desplegar la conexión. En Wi-Fi puedes consultar el canal, el modo PHY y la velocidad de transmisión cuando estén disponibles.
 
 ![Red · Datos ficticios](Screenshots/network-182.png)
 
-*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.8)
+*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.11)
 
 👁️ **Privacidad** · En Red y Bluetooth, pulsa el ojo para ver la MAC hasta que cierres los detalles. El TXT la mantiene oculta. Revisa nombres e IP antes de compartirlo.
 
@@ -108,7 +108,7 @@ Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterio
 
 Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 1.8.8 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 1.8.11 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 

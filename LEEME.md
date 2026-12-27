@@ -1,4 +1,10 @@
-# IOViewExplorer 1.8.8
+# IOViewExplorer 1.8.11
+
+## 1.8.11 (42) · PCIe y USB
+
+**PCIe (RP) y USB (HS)** tienen pestañas independientes. Cada una muestra los dispositivos conectados con su modelo e identificadores y permite exportar su propio TXT.
+
+**HS01–HS20** es una escala de referencia. El verde indica un puerto ocupado, el contorno señala un puerto detectado sin dispositivo y el gris indica que macOS no aporta datos. Los contadores muestran cuántos puertos están ocupados y cuántos se han detectado.
 
 ## 1.8.8 (39) · PCIe, Ethernet y Bluetooth
 
