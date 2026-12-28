@@ -1,4 +1,10 @@
-# IOViewExplorer 1.8.14
+# IOViewExplorer 1.8.15
+
+## 1.8.15 (46) · Hexadecimal y copia de propiedades
+
+Los enteros se muestran en hexadecimal. Por ejemplo, si `connector-type` es un Number con valor 1024, verás `0x400`. Puedes buscar con ambos formatos y alternar entre HEX y DEC en el inspector.
+
+Haz clic derecho en una propiedad para copiar el valor completo o el nombre. Para los enteros también puedes elegir «Copiar hexadecimal» o «Copiar decimal».
 
 ## 1.8.14 (45) · Puertos PCIe y USB conectados
 
