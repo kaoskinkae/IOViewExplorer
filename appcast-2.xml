@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>IOViewExplorer</title>
+    <item>
+      <title>IOViewExplorer 2.0</title>
+      <sparkle:version>47</sparkle:version>
+      <sparkle:shortVersionString>2.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Universal.zip"
+        length="6286152" type="application/octet-stream" sparkle:edSignature="64nvAyKjiUjOs09NErSJwPZwuBjjZjcVIg13W/ynxLPYbAcZoNv2PObgpGzcT2rydCoapuclat+5ZlP6jqxODQ=="/>
+    </item>
+  </channel>
+</rss>

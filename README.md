@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8.14 by kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 2.0 by kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Created by <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Coding assistance · <strong>Codex</strong></p>
 
@@ -6,11 +6,15 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-[![Download 1.8.14 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip)
+[![Download 2.0 Universal](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Universal.zip)
 
-[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+[Xcode project and Swift source](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Source.zip) · [Compare with IORegistryExplorer](COMPARISON.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## What’s new in 1.8.14
+## What’s new in 2.0
+
+Install 2.0 manually once when moving from 1.x. A new Sparkle signing key protects updates for 2.x. Enable daily checks in Settings or use **Check for updates…**.
+
+Integer properties appear in hexadecimal. Search for 1024 or 0x400. Right-click a property to copy its name, full value or decimal representation.
 
 **PCIe ports (RP)** shows a single row from RP01 to the highest numbered root port reported by your computer. The table lists connected devices with their models, IDs and paths.
 
@@ -20,7 +24,7 @@
 
 ![Network · Sample data](Screenshots/network-182.png)
 
-*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.14)
+*Sample data* · [📄 Network report · TXT](Examples/Network.txt) · [📦 Release notes](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.0)
 
 👁️ **Privacy** · Use the eye in Network or Bluetooth to reveal a MAC address until you close the details. TXT reports keep it hidden. Review names and IP addresses before sharing.
 
@@ -108,9 +112,9 @@ View can number the tree or show a global list by registry ID. This order does n
 
 Download the Universal ZIP for Intel or Apple Silicon. Quit the old version, unzip the file and move the app to Applications.
 
-If you use version 1.0, install the new version manually. If you use version 1.1 / 1.2 / 1.3 / 1.4 / 1.5, choose **IOViewExplorer → Check for updates…**.
+Install 2.0 manually once when moving from 1.x. A new Sparkle signing key protects updates for 2.x. Enable daily checks in Settings or use **Check for updates…**.
 
-Tested on Intel. Physical testing of 1.8.14 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
+Tested on Intel. Physical testing of 2.0 on Apple Silicon is pending. The app is ad hoc signed and not notarized by Apple.
 
 ## Find a USB device
 

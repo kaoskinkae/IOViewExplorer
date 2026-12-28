@@ -6,9 +6,13 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Transferir a 1.8.14 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Source.zip)
+**[Transferir a 2.0 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Source.zip)
 
-## Novidades da versão 1.8.14
+## Novidades da versão 2.0
+
+Para passar da versão 1.x para a 2.0, instale a aplicação manualmente uma vez. As atualizações 2.x usam uma nova chave de assinatura Sparkle. Ative a verificação diária nos ajustes ou selecione **Buscar atualizações…**.
+
+Os números inteiros aparecem em hexadecimal. Pesquise 1024 ou 0x400. Clique com o botão direito numa propriedade para copiar o nome, o valor completo ou o valor decimal.
 
 **Portas PCIe (RP)** mostra uma linha de RP01 até à última porta raiz identificada. A tabela apresenta os dispositivos ligados, os modelos, os identificadores e os caminhos.
 
@@ -18,7 +22,7 @@
 
 ![Rede · Dados fictícios](Screenshots/network-182.png)
 
-*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.14)
+*Dados fictícios* · [📄 Relatório de rede · TXT](Examples/Network.txt) · [📦 Notas da versão](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.0)
 
 👁️ **Privacidade** · Em Rede e Bluetooth, o olho revela o endereço MAC até fechar os detalhes. O TXT mantém o MAC oculto. Reveja os nomes e IP antes de partilhar.
 
@@ -106,9 +110,9 @@ A árvore numerada e a lista global seguem os IDs do registo. Não indicam quand
 
 Descarregue o ZIP Universal para Intel ou Apple Silicon. Feche a versão anterior, descomprima o ficheiro e mova a aplicação para Aplicações.
 
-Se utiliza a versão 1.0, instale a nova versão manualmente. Na versão 1.1 / 1.2 / 1.3 / 1.4 / 1.5, escolha **IOViewExplorer → Buscar atualizações…**.
+Para passar da versão 1.x para a 2.0, instale a aplicação manualmente uma vez. As atualizações 2.x usam uma nova chave de assinatura Sparkle. Ative a verificação diária nos ajustes ou selecione **Buscar atualizações…**.
 
-Testada em Intel. Faltam testes da versão 1.8.14 em Apple Silicon. Assinatura local sem notarização da Apple.
+Testada em Intel. Faltam testes da versão 2.0 em Apple Silicon. Assinatura local sem notarização da Apple.
 
 ## Como encontrar um dispositivo USB
 

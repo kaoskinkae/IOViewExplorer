@@ -1,4 +1,4 @@
-![IOViewExplorer 1.8.14 de kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 2.0 de kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
@@ -6,9 +6,13 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Descargar 1.8.14 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v1.8.14/IOViewExplorer-1.8.14-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 2.0 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## Novedades de la 1.8.14
+## Novedades de la 2.0
+
+Para pasar de 1.x a 2.0, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**.
+
+Los enteros se muestran en hexadecimal. Puedes buscar 1024 o 0x400. Haz clic derecho en una propiedad para copiar su nombre, el valor completo o su representación decimal.
 
 **Puertos PCIe (RP)** muestra una línea desde RP01 hasta el último puerto raíz que identifica el equipo. La tabla incluye los dispositivos conectados con sus modelos, identificadores y rutas.
 
@@ -18,7 +22,7 @@
 
 ![Red · Datos ficticios](Screenshots/network-182.png)
 
-*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v1.8.14)
+*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.0)
 
 👁️ **Privacidad** · En Red y Bluetooth, pulsa el ojo para ver la MAC hasta que cierres los detalles. El TXT la mantiene oculta. Revisa nombres e IP antes de compartirlo.
 
@@ -106,9 +110,9 @@ En Visualización puedes numerar el árbol o ver una lista global por ID de regi
 
 Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterior, descomprime el ZIP y mueve la aplicación a Aplicaciones.
 
-Si usas la versión 1.0, instala la nueva versión manualmente. Si usas la 1.1 / 1.2 / 1.3 / 1.4 / 1.5, selecciona **IOViewExplorer → Buscar actualizaciones…**.
+Para pasar de 1.x a 2.0, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 1.8.14 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 2.0 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 

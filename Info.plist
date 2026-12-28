@@ -22,9 +22,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.8.15</string>
+	<string>2.0</string>
 	<key>CFBundleVersion</key>
-	<string>46</string>
+	<string>47</string>
 	<key>LSUIElement</key>
 	<false/>
 	<key>NSHumanReadableCopyright</key>
@@ -34,9 +34,9 @@
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/kaoskinkae/IOViewExplorer/main/appcast-2.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>90b17k2oKHKQX4cmc4A7wtXBh/8nU6DmL+/9PTK7YKw=</string>
+	<string>HxvQbfk0nW6z7eHr23XDvqHoq0ooWgYqziPEigWm+Dw=</string>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 </dict>

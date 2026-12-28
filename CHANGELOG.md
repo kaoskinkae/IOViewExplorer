@@ -1,3 +1,7 @@
+## 2.0 (47) · Nuevo canal de actualizaciones
+
+Para pasar de 1.x a 2.0, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**. Se conservan las funciones de la 1.8.15 y el identificador de la aplicación.
+
 ## 1.8.15 (46) · Hexadecimal y copia de propiedades
 
 Los enteros se muestran en hexadecimal. Por ejemplo, si `connector-type` es un Number con valor 1024, verás `0x400`. Puedes buscar con ambos formatos y alternar entre HEX y DEC en el inspector.
