@@ -487,10 +487,15 @@ struct Browser: View {
                         }.padding(.leading,CGFloat(field.id.filter { $0 == "/" }.count)*10)
                     }.width(min:110,ideal:180,max:290)
                     TableColumn(m.w[3],value:\.type).width(min:65,ideal:88,max:115)
-                    TableColumn(m.w[4]) { f in Text(verbatim:String((m.hex ? f.value : f.summary).prefix(160))).lineLimit(1) }
+                    TableColumn(m.w[4]) { f in Text(verbatim:String(f.displayValue(preferHex:m.hex).prefix(160))).lineLimit(1) }
                 }.font(.system(size:CGFloat(m.size))).alternatingRowBackgrounds(m.stripes ? .enabled : .disabled)
+                .contextMenu(forSelectionType: String.self) { ids in
+                    if let id = ids.first, let field = propertyRows.first(where: { $0.id == id }) {
+                        PropertyCopyMenu(field:field, language:m.language, value:field.displayValue(preferHex:m.hex))
+                    }
+                }
                 if let key, let f = filtered.lazy.compactMap({ $0.find(key) }).first {
-                    Inspector(field:f,language:m.language,hex:m.hex).id(f.id+String(m.hex))
+                    Inspector(field:f,language:m.language,hex:f.usesHex(preferHex:m.hex)).id(f.id+f.type+String(m.hex))
                 }
             } else { Spacer() }
         }.onChange(of:m.selected?.id) { key = nil; openFields.removeAll() }

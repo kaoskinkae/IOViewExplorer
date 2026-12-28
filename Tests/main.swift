@@ -16,6 +16,12 @@ if CommandLine.arguments.count > 1 {
         print(p,rows.first!.name,properties(rows.first!.ref)!.count,rows.count,rows.filter { properties($0.ref) == nil }.count)
     }
 }
+let connector = Field("connector-type", NSNumber(value:1024))
+precondition(connector.displayValue(preferHex:false) == "0x400")
+precondition(connector.summary == "1024")
+precondition(connector.matching("1024") != nil && connector.matching("0x400") != nil)
+precondition(Field("text", Data([65,66])).displayValue(preferHex:false) == "AB")
+precondition(Field("text", Data([65,66])).displayValue(preferHex:true) == "41 42")
 let nested = Field("test",["ports":[["port":42]]])
 precondition(nested.find("test/ports/[0]/port")?.summary == "42")
 precondition(nested.matching("42") != nil)

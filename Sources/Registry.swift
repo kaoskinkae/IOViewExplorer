@@ -110,6 +110,10 @@ struct Field: Identifiable, Equatable {
         }
         return summary.localizedCaseInsensitiveContains(term) || value.localizedCaseInsensitiveContains(term) ? self : nil
     }
+    func usesHex(preferHex: Bool) -> Bool { preferHex || type == "Number" }
+    func displayValue(preferHex: Bool) -> String {
+        usesHex(preferHex: preferHex) ? value : summary
+    }
     var summary: String { decoded ?? value }
     init(_ key: String, _ raw: Any, prefix:String = "") {
         name = key

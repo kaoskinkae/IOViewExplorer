@@ -1,5 +1,32 @@
 import SwiftUI
 
+private func copyProperty(_ value:String) {
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(value,forType:.string)
+}
+
+struct PropertyCopyMenu: View {
+    let field: Field
+    let language: Int
+    let value: String
+    var body: some View {
+        Button(words[language][8]) { copyProperty(value) }
+        Button(["Copy name","Copiar nombre","Copier le nom","Copia nome","Namen kopieren","Copiar nome"][language]) {
+            copyProperty(field.name)
+        }
+        if field.decoded != nil {
+            Button(["Copy hexadecimal","Copiar hexadecimal","Copier en hexadécimal","Copia esadecimale","Hexadezimal kopieren","Copiar hexadecimal"][language]) {
+                copyProperty(field.value)
+            }
+            if field.type == "Number", let decimal = field.decoded {
+                Button(["Copy decimal","Copiar decimal","Copier en décimal","Copia decimale","Dezimal kopieren","Copiar decimal"][language]) {
+                    copyProperty(decimal)
+                }
+            }
+        }
+    }
+}
+
 struct Inspector: View {
     let field: Field
     let language: Int
@@ -17,14 +44,14 @@ struct Inspector: View {
                     }.labelsHidden().pickerStyle(.segmented).frame(width:128)
                 }
                 Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(value,forType:.string)
+                    copyProperty(value)
                 } label: { Label(words[language][8],systemImage:"doc.on.doc") }
             }
             ScrollView {
                 Text(verbatim:value).font(.system(.body,design:.monospaced))
                     .textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading)
             }.frame(height:105).id(hex)
+            .contextMenu { PropertyCopyMenu(field:field,language:language,value:value) }
         }.padding(12).background(.background)
     }
 }
