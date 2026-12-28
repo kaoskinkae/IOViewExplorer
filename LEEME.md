@@ -1,4 +1,8 @@
-# IOViewExplorer 2.0
+# IOViewExplorer 2.1
+
+## 2.1 (48) · Auditoría de gráficas
+
+Abre **Auditorías → Gráficas** para ver qué GPU controla cada monitor, su resolución, frecuencia, conexión y framebuffer. Despliega los detalles para consultar identificadores PCI y controladores. Las comprobaciones de VideoToolbox corresponden al equipo completo. Puedes exportar el informe en TXT. La función complementaria se infiere de la configuración. No confirma el uso de Quick Sync ni el modo headless.
 
 ## 2.0 (47) · Nuevo canal de actualizaciones
 

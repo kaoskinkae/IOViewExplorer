@@ -103,6 +103,9 @@ extension Explorer {
                 icon(progress,"timer")
             }
             audits.addItem(.separator())
+            let graphics=audits.addItem(withTitle:graphicsWords[index][0]+"…",action:#selector(showGraphics(_:)),keyEquivalent:"")
+            graphics.target=self
+            icon(graphics,"cpu")
             let monitors=audits.addItem(withTitle:fbWords[index][0]+"…",action:#selector(showFB(_:)),keyEquivalent:"")
             monitors.target=self
             icon(monitors,"display")

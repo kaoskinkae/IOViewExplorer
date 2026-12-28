@@ -87,6 +87,7 @@
 				<string>000000000000000000000005</string>
 				<string>F16000000000000000000001</string>
 				<string>F16000000000000000000003</string>
+				<string>F16000000000000000000005</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -138,6 +139,7 @@
 				<string>0000000000000000000001F6</string>
 				<string>F16000000000000000000002</string>
 				<string>F16000000000000000000004</string>
+				<string>F16000000000000000000006</string>
 			</array>
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
@@ -638,6 +640,24 @@ cp "$PROJECT_DIR/Icons/Sparkle-LICENSE.txt" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESO
 		<dict>
 			<key>fileRef</key>
 			<string>F16000000000000000000003</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>F16000000000000000000005</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>Sources/Graphics.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>F16000000000000000000006</key>
+		<dict>
+			<key>fileRef</key>
+			<string>F16000000000000000000005</string>
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>

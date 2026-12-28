@@ -65,6 +65,7 @@ class Explorer: NSObject, NSWindowDelegate, NSApplicationDelegate {
 
     func windowWillClose(_ notification: Notification) {
         guard let closed = notification.object as? NSWindow else { return }
+        if closed === graphicsWindow { graphicsWindow=nil }
         if closed === monitorWindow { monitorWindow = nil }
         panelWindows = panelWindows.filter { $0.value !== closed }
         if closed === settingsWindow { settingsWindow = nil }
@@ -78,6 +79,7 @@ class Explorer: NSObject, NSWindowDelegate, NSApplicationDelegate {
     var checking = false
     var bookmarks = UserDefaults.standard.stringArray(forKey:"paths") ?? []
     var panelWindows = [PanelKind:NSWindow]()
+    var graphicsWindow:NSWindow?
     var monitorWindow:NSWindow?
     weak var fbMonitor:FBMonitor?
     var settingsWindow:NSWindow?

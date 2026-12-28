@@ -83,6 +83,7 @@ struct FBPort: Identifiable, Equatable {
     var fb = "—", port = "—", bus = "—", type = "—", raw = "—"
     var name = "—", vendor = "—", product = "—", mode = "—", aspect = "—"
     var internalPanel:Bool?
+    var displayID:CGDirectDisplayID?
     var connected = false
     var edid:Data?
     var removed = false
@@ -190,6 +191,7 @@ struct FBPort: Identifiable, Equatable {
             var row = FBPort(id:"CoreGraphics/"+String(id))
             if candidates.count == 1 && identical.count == 1 { row = ports[candidates[0]] }
             row.connected = true
+            row.displayID = id
             row.internalPanel = CGDisplayIsBuiltin(id) != 0
             row.vendor = hex(Int(vid)); row.product = hex(Int(pid))
             row.name = edidName(row.edid) ?? screen.localizedName

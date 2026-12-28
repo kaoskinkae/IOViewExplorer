@@ -6,11 +6,13 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[2.0 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Source.zip)
+**[2.1 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Source.zip)
 
-## Neu in Version 2.0
+## Neu in Version 2.1
 
-Installiere 2.0 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
+Unter **Grafikkarten** sehen Sie die GPU für jedes Display, Auflösung, Bildfrequenz, Anschluss und Framebuffer. Die Details enthalten PCI-IDs und Treiber. Die VideoToolbox-Prüfung gilt für das gesamte System. Export als TXT möglich.
+
+Installiere 2.1 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
 
 Ganze Zahlen erscheinen hexadezimal. Suche nach 1024 oder 0x400. Ein Rechtsklick kopiert den Namen, den vollständigen Wert oder die Dezimaldarstellung über das Kontextmenü.
 
@@ -22,7 +24,7 @@ Ganze Zahlen erscheinen hexadezimal. Suche nach 1024 oder 0x400. Ein Rechtsklick
 
 ![Netzwerk · Beispieldaten](Screenshots/network-182.png)
 
-*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.0)
+*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.1)
 
 👁️ **Datenschutz** · Das Auge zeigt die MAC-Adresse in Netzwerk und Bluetooth bis zum Schließen der Details. Im TXT bleibt sie verborgen. Prüfe Namen und IP-Adressen vor dem Teilen.
 
@@ -110,9 +112,9 @@ Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeit
 
 Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die alte Version, entpacke die Datei und verschiebe die App in den Ordner Programme.
 
-Installiere 2.0 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
+Installiere 2.1 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
 
-Auf Intel getestet. Tests der 2.0 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
+Auf Intel getestet. Tests der 2.1 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 

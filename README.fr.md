@@ -6,11 +6,13 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Télécharger la 2.0 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.0/IOViewExplorer-2.0-Source.zip)
+**[Télécharger la 2.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Source.zip)
 
-## Nouveautés de la version 2.0
+## Nouveautés de la version 2.1
 
-Pour passer de 1.x à 2.0, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
+Dans **Graphismes**, retrouvez le GPU associé à chaque écran, la résolution, la fréquence, la connexion et le framebuffer. Dépliez les détails pour consulter les identifiants PCI et les pilotes. Les résultats VideoToolbox concernent tout le système. Export au format TXT.
+
+Pour passer de 1.x à 2.1, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
 
 Les entiers s’affichent en hexadécimal. Recherchez 1024 ou 0x400. Un clic droit sur une propriété permet de copier son nom, sa valeur complète ou sa valeur décimale.
 
@@ -22,7 +24,7 @@ Les entiers s’affichent en hexadécimal. Recherchez 1024 ou 0x400. Un clic dro
 
 ![Réseau · Données fictives](Screenshots/network-182.png)
 
-*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.0)
+*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.1)
 
 👁️ **Confidentialité** · Dans Réseau et Bluetooth, l’œil révèle l’adresse MAC jusqu’à la fermeture des détails. Elle reste masquée dans le TXT. Vérifiez les noms et IP avant le partage.
 
@@ -110,9 +112,9 @@ L’arbre numéroté et la liste globale suivent les identifiants du registre. I
 
 Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version précédente, décompressez le fichier et placez l’application dans Applications.
 
-Pour passer de 1.x à 2.0, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
+Pour passer de 1.x à 2.1, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
 
-Testée sur Intel. Les tests de la version 2.0 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
+Testée sur Intel. Les tests de la version 2.1 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
 
 ## Repérer un appareil USB
 
