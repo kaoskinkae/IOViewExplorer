@@ -1,4 +1,8 @@
-# IOViewExplorer 2.1
+# IOViewExplorer 2.2
+
+## 2.2 (49) · Historial en la ventana de actualización
+
+Consulta las novedades de cada versión antes de instalar la actualización. La aplicación recuerda tu elección de descarga automática y la refleja en el menú.
 
 ## 2.1 (48) · Auditoría de gráficas
 

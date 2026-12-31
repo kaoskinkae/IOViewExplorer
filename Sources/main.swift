@@ -76,6 +76,7 @@ class Explorer: NSObject, NSWindowDelegate, NSApplicationDelegate {
     var automatic: Timer?
     let updateController = SPUStandardUpdaterController(startingUpdater:false,updaterDelegate:nil,userDriverDelegate:nil)
     var updatesStarted = false
+    var downloadObservation:NSKeyValueObservation?
     var checking = false
     var bookmarks = UserDefaults.standard.stringArray(forKey:"paths") ?? []
     var panelWindows = [PanelKind:NSWindow]()

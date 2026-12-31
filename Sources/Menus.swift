@@ -58,7 +58,7 @@ extension Explorer {
         _ = add(0,50,"",updateTitles[index][0])
         add(0,51,"",updateTitles[index][1]).state = UserDefaults.standard.bool(forKey:"dailyUpdates") ? .on : .off
         if UserDefaults.standard.bool(forKey:"dailyUpdates") {
-            add(0,54,"",downloadTitles[index]).state = UserDefaults.standard.bool(forKey:"downloadUpdates") ? .on : .off
+            add(0,54,"",downloadTitles[index]).state = updateController.updater.automaticallyDownloadsUpdates ? .on : .off
         }
         menus[0].addItem(withTitle:preferenceText[index][0]+"…",action:#selector(preferences),keyEquivalent:",").target = self
         // The app menu already provides Settings with Command-comma.
@@ -183,10 +183,15 @@ extension Explorer {
         if tag == 50 { checkAppVersion(); return }
         if tag == 51 || tag == 54 {
             let pref = UserDefaults.standard
-            let key = tag == 51 ? "dailyUpdates" : "downloadUpdates"
-            pref.set(!pref.bool(forKey:key),forKey:key)
-            if tag == 51 { pref.set(false,forKey:"downloadUpdates") }
-            setupUpdates()
+            let updater = updateController.updater
+            if tag == 51 {
+                let daily = !pref.bool(forKey:"dailyUpdates")
+                if !daily { updater.automaticallyDownloadsUpdates = false }
+                updater.automaticallyChecksForUpdates = daily
+                pref.set(daily,forKey:"dailyUpdates")
+            } else {
+                updater.automaticallyDownloadsUpdates.toggle()
+            }
             rebuild()
             return
         }

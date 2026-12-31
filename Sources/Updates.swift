@@ -17,13 +17,29 @@ extension Explorer {
 
     func setupUpdates() {
         let prefs = UserDefaults.standard
-        let daily = prefs.bool(forKey:"dailyUpdates")
         let updater = updateController.updater
-        updater.automaticallyChecksForUpdates = daily
-        updater.automaticallyDownloadsUpdates = daily && prefs.bool(forKey:"downloadUpdates")
+        // Previous builds also stored the menu choices under app-specific keys.
+        // Leave Sparkle’s own preferences intact when upgrading from 2.1.
         if !updatesStarted {
+            if prefs.object(forKey:"SUAutomaticallyUpdate") == nil && prefs.bool(forKey:"downloadUpdates") {
+                updater.automaticallyDownloadsUpdates = true
+            }
+            if updater.automaticallyDownloadsUpdates { prefs.set(true,forKey:"dailyUpdates") }
+            updater.automaticallyChecksForUpdates = prefs.bool(forKey:"dailyUpdates")
+            downloadObservation = updater.observe(\.automaticallyDownloadsUpdates,options:[.new]) { [weak self] _,_ in
+                DispatchQueue.main.async {
+                    guard let self else {return}
+                    let current = self.updateController.updater
+                    if current.automaticallyDownloadsUpdates && !current.automaticallyChecksForUpdates {
+                        current.automaticallyChecksForUpdates = true
+                    }
+                    UserDefaults.standard.set(current.automaticallyChecksForUpdates,forKey:"dailyUpdates")
+                    self.rebuild()
+                }
+            }
             updateController.startUpdater()
             updatesStarted = true
+            rebuild()
         }
     }
 }

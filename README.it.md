@@ -6,13 +6,15 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Scarica la 2.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Source.zip)
+**[Scarica la 2.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Source.zip)
 
-## Novità della versione 2.1
+## Novità della versione 2.2
+
+Leggi le novità di ogni versione prima di installare l’aggiornamento. L’app ricorda la scelta per il download automatico e aggiorna il menu.
 
 Apri **Grafica** per vedere la GPU di ogni monitor, risoluzione, frequenza, collegamento e framebuffer. Espandi i dettagli per gli ID PCI e i driver. Le verifiche VideoToolbox riguardano il sistema intero. Esporta il rapporto in TXT.
 
-Per passare da 1.x a 2.1, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
+Per passare da 1.x a 2.2, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
 
 I numeri interi appaiono in esadecimale. Cerca 1024 oppure 0x400. Fai clic destro su una proprietà per copiarne il nome, il valore completo o il valore decimale.
 
@@ -24,7 +26,7 @@ I numeri interi appaiono in esadecimale. Cerca 1024 oppure 0x400. Fai clic destr
 
 ![Rete · Dati di esempio](Screenshots/network-182.png)
 
-*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.1)
+*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2)
 
 👁️ **Privacy** · In Rete e Bluetooth, l’occhio rivela il MAC finché non chiudi i dettagli. Resta nascosto nel TXT. Controlla nomi e IP prima di condividere.
 
@@ -112,9 +114,9 @@ L’albero numerato e l’elenco globale seguono gli ID del registro. Non indica
 
 Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedente, decomprimi il file e sposta l’app in Applicazioni.
 
-Per passare da 1.x a 2.1, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
+Per passare da 1.x a 2.2, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
 
-Testata su Intel. La versione 2.1 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
+Testata su Intel. La versione 2.2 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
 
 ## Come trovare un dispositivo USB
 

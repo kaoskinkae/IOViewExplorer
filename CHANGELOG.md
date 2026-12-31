@@ -1,3 +1,7 @@
+## 2.2 (49) · Historial en la ventana de actualización
+
+Consulta las novedades de cada versión antes de instalar la actualización. La aplicación recuerda tu elección de descarga automática y la refleja en el menú.
+
 ## 2.1 (48) · Auditoría de gráficas
 
 Abre **Auditorías → Gráficas** para ver qué GPU controla cada monitor, su resolución, frecuencia, conexión y framebuffer. Despliega los detalles para consultar identificadores PCI y controladores. Las comprobaciones de VideoToolbox corresponden al equipo completo. Puedes exportar el informe en TXT. La función complementaria se infiere de la configuración. No confirma el uso de Quick Sync ni el modo headless.
