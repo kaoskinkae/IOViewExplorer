@@ -3,12 +3,144 @@
   <channel>
     <title>IOViewExplorer</title>
     <item>
-      <title>IOViewExplorer 2.1</title>
-      <sparkle:version>48</sparkle:version>
-      <sparkle:shortVersionString>2.1</sparkle:shortVersionString>
+      <title>IOViewExplorer 2.2</title>
+      <sparkle:version>49</sparkle:version>
+      <sparkle:shortVersionString>2.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.1/IOViewExplorer-2.1-Universal.zip"
-        length="6482415" type="application/octet-stream" sparkle:edSignature="T6VqAcrZpo/wN79grdiVokcKv8P4ahH4IhIzjK+RK7XVPqkWjMvwsNUGX4QPdbJYNQLjo4ws/BsxJWRZqDOaDA=="/>
+      <description xml:lang="en"><![CDATA[
+<html><head><meta charset="utf-8"><style>
+:root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
+</style></head><body>
+<h2>What’s new in IOViewExplorer 2.2</h2><ul>
+<li>Read the changes for each version before installing an update.</li>
+<li>The app remembers your automatic download preference and keeps the menu in sync.</li>
+</ul>
+<h2>What’s new in IOViewExplorer 2.1</h2><ul>
+<li>See which GPU drives each monitor, its resolution, refresh rate and framebuffer.</li>
+<li>Check video acceleration with VideoToolbox and export a TXT report.</li>
+</ul>
+<h2>What’s new in IOViewExplorer 2.0</h2><ul>
+<li>Signed updates for the 2.x series use a dedicated Sparkle feed.</li>
+</ul>
+<h2>What’s new in IOViewExplorer 1.8.15</h2><ul>
+<li>View integers in hexadecimal and right-click to copy a name or value.</li>
+</ul>
+<h2>What’s new in IOViewExplorer 1.8.14</h2><ul>
+<li>Inspect PCIe root ports and connected USB devices in separate views.</li>
+</ul>
+</body></html>]]></description>
+      <description xml:lang="es"><![CDATA[
+<html><head><meta charset="utf-8"><style>
+:root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
+</style></head><body>
+<h2>Novedades de IOViewExplorer 2.2</h2><ul>
+<li>Consulta las novedades de cada versión antes de instalar la actualización.</li>
+<li>La aplicación recuerda tu elección de descarga automática y la refleja en el menú.</li>
+</ul>
+<h2>Novedades de IOViewExplorer 2.1</h2><ul>
+<li>Identifica la GPU de cada monitor, su resolución, frecuencia y framebuffer.</li>
+<li>Comprueba la aceleración de vídeo con VideoToolbox y exporta el informe en TXT.</li>
+</ul>
+<h2>Novedades de IOViewExplorer 2.0</h2><ul>
+<li>Las actualizaciones firmadas de la serie 2.x usan un canal propio de Sparkle.</li>
+</ul>
+<h2>Novedades de IOViewExplorer 1.8.15</h2><ul>
+<li>Consulta enteros en hexadecimal y haz clic derecho para copiar el nombre o el valor.</li>
+</ul>
+<h2>Novedades de IOViewExplorer 1.8.14</h2><ul>
+<li>Revisa los puertos raíz PCIe y los dispositivos USB conectados en vistas independientes.</li>
+</ul>
+</body></html>]]></description>
+      <description xml:lang="fr"><![CDATA[
+<html><head><meta charset="utf-8"><style>
+:root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
+</style></head><body>
+<h2>Nouveautés d’IOViewExplorer 2.2</h2><ul>
+<li>Consultez les changements de chaque version avant l’installation.</li>
+<li>L’application mémorise votre choix de téléchargement automatique et le reflète dans le menu.</li>
+</ul>
+<h2>Nouveautés d’IOViewExplorer 2.1</h2><ul>
+<li>Identifiez le GPU de chaque écran, sa résolution, sa fréquence et son framebuffer.</li>
+<li>Vérifiez l’accélération vidéo avec VideoToolbox et exportez un rapport TXT.</li>
+</ul>
+<h2>Nouveautés d’IOViewExplorer 2.0</h2><ul>
+<li>Les mises à jour signées 2.x utilisent un canal Sparkle dédié.</li>
+</ul>
+<h2>Nouveautés d’IOViewExplorer 1.8.15</h2><ul>
+<li>Affichez les entiers en hexadécimal et copiez un nom ou une valeur par clic droit.</li>
+</ul>
+<h2>Nouveautés d’IOViewExplorer 1.8.14</h2><ul>
+<li>Examinez séparément les ports racine PCIe et les périphériques USB connectés.</li>
+</ul>
+</body></html>]]></description>
+      <description xml:lang="it"><![CDATA[
+<html><head><meta charset="utf-8"><style>
+:root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
+</style></head><body>
+<h2>Novità di IOViewExplorer 2.2</h2><ul>
+<li>Leggi le novità di ogni versione prima di installare l’aggiornamento.</li>
+<li>L’app ricorda la scelta per il download automatico e aggiorna il menu.</li>
+</ul>
+<h2>Novità di IOViewExplorer 2.1</h2><ul>
+<li>Identifica la GPU di ogni monitor, risoluzione, frequenza e framebuffer.</li>
+<li>Verifica l’accelerazione video con VideoToolbox ed esporta il rapporto in TXT.</li>
+</ul>
+<h2>Novità di IOViewExplorer 2.0</h2><ul>
+<li>Gli aggiornamenti firmati 2.x usano un canale Sparkle dedicato.</li>
+</ul>
+<h2>Novità di IOViewExplorer 1.8.15</h2><ul>
+<li>Visualizza gli interi in esadecimale e copia il nome o il valore con il tasto destro.</li>
+</ul>
+<h2>Novità di IOViewExplorer 1.8.14</h2><ul>
+<li>Esamina le porte radice PCIe e i dispositivi USB collegati in viste separate.</li>
+</ul>
+</body></html>]]></description>
+      <description xml:lang="de"><![CDATA[
+<html><head><meta charset="utf-8"><style>
+:root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
+</style></head><body>
+<h2>Neu in IOViewExplorer 2.2</h2><ul>
+<li>Lies vor der Installation, was sich in jeder Version geändert hat.</li>
+<li>Die App speichert deine Einstellung für automatische Downloads und aktualisiert das Menü.</li>
+</ul>
+<h2>Neu in IOViewExplorer 2.1</h2><ul>
+<li>Prüfe GPU, Auflösung, Bildfrequenz und Framebuffer für jedes Display.</li>
+<li>Prüfe die Videobeschleunigung mit VideoToolbox und exportiere einen TXT-Bericht.</li>
+</ul>
+<h2>Neu in IOViewExplorer 2.0</h2><ul>
+<li>Signierte Updates für 2.x nutzen einen eigenen Sparkle-Kanal.</li>
+</ul>
+<h2>Neu in IOViewExplorer 1.8.15</h2><ul>
+<li>Zeige Ganzzahlen hexadezimal an und kopiere Namen oder Werte per Rechtsklick.</li>
+</ul>
+<h2>Neu in IOViewExplorer 1.8.14</h2><ul>
+<li>Prüfe PCIe-Root-Ports und USB-Geräte in getrennten Ansichten.</li>
+</ul>
+</body></html>]]></description>
+      <description xml:lang="pt"><![CDATA[
+<html><head><meta charset="utf-8"><style>
+:root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
+</style></head><body>
+<h2>Novidades do IOViewExplorer 2.2</h2><ul>
+<li>Consulte as novidades de cada versão antes de instalar a atualização.</li>
+<li>A aplicação guarda a sua preferência de transferência automática e atualiza o menu.</li>
+</ul>
+<h2>Novidades do IOViewExplorer 2.1</h2><ul>
+<li>Identifique a GPU de cada monitor, a resolução, a frequência e o framebuffer.</li>
+<li>Verifique a aceleração de vídeo com o VideoToolbox e exporte o relatório em TXT.</li>
+</ul>
+<h2>Novidades do IOViewExplorer 2.0</h2><ul>
+<li>As atualizações assinadas da série 2.x usam um canal próprio do Sparkle.</li>
+</ul>
+<h2>Novidades do IOViewExplorer 1.8.15</h2><ul>
+<li>Consulte inteiros em hexadecimal e clique com o botão direito para copiar o nome ou o valor.</li>
+</ul>
+<h2>Novidades do IOViewExplorer 1.8.14</h2><ul>
+<li>Consulte as portas raiz PCIe e os dispositivos USB ligados em vistas separadas.</li>
+</ul>
+</body></html>]]></description>
+      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip"
+        length="6490536" type="application/octet-stream" sparkle:edSignature="h3e2ErppTpo+D9dtLuDMz+jzIgIK2kJLWQD04jlXxMAAHNekkEJbbbE7X+qjaSuTIjaiQSg3NmFIsWLHw/YZCw=="/>
     </item>
   </channel>
 </rss>
