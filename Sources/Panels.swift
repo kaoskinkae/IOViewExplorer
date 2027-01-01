@@ -39,21 +39,21 @@ struct PanelData {
     var headers:[String]
     var rows:[PanelRow]
     var note:String = ""
-    var rpDetected=Set<String>()
-    var rpScale:[String] {
-        let last=rpDetected.compactMap{Int($0.dropFirst(2))}.max() ?? 0
-        let numbered=(0..<last).map{String(format:"RP%02d",$0+1)}
-        return numbered + rpDetected.subtracting(numbered).sorted()
+    struct RootPort:Identifiable {
+        let id,name,path:String
+        let occupied:Bool
     }
+    var rpPorts=[RootPort]()
     var usbPorts=[USBPortInfo]()
-    var usbLanguage=0
+    var portLanguage=0
     var report:String {
         var lines = [note]
-        if !usbPorts.isEmpty {
-            let labels=hsLabels[usbLanguage]
-            lines.append("\(usbPorts.filter(\.occupied).count) \(labels[0]) · \(usbPorts.count) \(labels[1])")
-            for p in usbPorts {
-                lines.append(p.description+"\t"+labels[p.occupied ? 0 : 2])
+        let ports=usbPorts.map{($0.description,$0.occupied)} + rpPorts.map{($0.name+" · "+$0.path,$0.occupied)}
+        if !ports.isEmpty {
+            let labels=hsLabels[portLanguage]
+            lines.append("\(ports.filter{$0.1}.count) \(labels[0]) · \(ports.count) \(labels[1])")
+            for (description,occupied) in ports {
+                lines.append(description+"\t"+labels[occupied ? 0 : 2])
             }
             lines.append("")
         }
@@ -105,7 +105,7 @@ struct PanelData {
             for child in entry.children { visit(child,entry,port,index) }
         }
         visit(root,nil,nil,nil)
-        return PanelData(headers:[w[8],w[9],"Location ID","VID / PID"],rows:rows,note:"HS  ·  USB 2.0      SS  ·  USB 3.x",usbPorts:ports,usbLanguage:panelText.firstIndex(of:w) ?? 0)
+        return PanelData(headers:[w[8],w[9],"Location ID","VID / PID"],rows:rows,note:"HS  ·  USB 2.0      SS  ·  USB 3.x",usbPorts:ports,portLanguage:panelText.firstIndex(of:w) ?? 0)
     }
     static func load(_ kind:PanelKind,_ w:[String]) throws -> PanelData {
         switch kind {
@@ -159,8 +159,8 @@ struct AuditPanel:View {
                 if (kind == .usb || kind == .rootPorts) && !busy {
                     Spacer()
                     let words=hsLabels[lang]
-                    let occupied=kind == .usb ? data.usbPorts.filter(\.occupied).count : Set(data.rows.map{$0.name}).count
-                    let total=kind == .usb ? data.usbPorts.count : data.rpDetected.count
+                    let occupied=kind == .usb ? data.usbPorts.filter(\.occupied).count : data.rpPorts.filter(\.occupied).count
+                    let total=kind == .usb ? data.usbPorts.count : data.rpPorts.count
                     Text(String(occupied)+" "+words[0]+" · "+String(total)+" "+words[1])
                         .font(.callout).monospacedDigit()
                 }
@@ -172,8 +172,8 @@ struct AuditPanel:View {
                 Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy || checking).help(w[7])
             }
             if kind == .usb && !busy && !data.usbPorts.isEmpty { USBOverview(ports:data.usbPorts,lang:lang) }
-            if kind == .rootPorts && !busy && !data.rpDetected.isEmpty {
-                PortOverview(detected:data.rpDetected,active:Set(data.rows.map{$0.name}),scale:data.rpScale,lang:lang)
+            if kind == .rootPorts && !busy && !data.rpPorts.isEmpty {
+                PortOverview(ports:data.rpPorts,lang:lang)
             }
             if kind != .network && data.headers.count == 4 { line(data.headers).font(.caption).foregroundStyle(.secondary) }
             Divider()
@@ -861,30 +861,32 @@ private let rpWords=[
 ].map{$0.components(separatedBy:"|")}
 
 extension PanelData {
-    static func rootPorts(_ nodes:[Entry],_ w:[String])->PanelData {
+    static func rootPorts(_ nodes:[Entry],_ w:[String],property:@escaping (Entry?,String)->Any? = FBPort.prop)->PanelData {
         let t=rpWords[panelText.firstIndex(of:w) ?? 0]
         var rows=[PanelRow]()
+        var ports=[RootPort]()
         func isRP(_ n:Entry)->Bool {
             let base=n.name.prefix(while:{$0 != "@"})
-            return base.count==4 && base.hasPrefix("RP") && base.suffix(2).allSatisfy{$0.isHexDigit}
+            return n.removed == nil && n.kind=="IOPCIDevice" && base.count==4 && base.hasPrefix("RP") && base.suffix(2).allSatisfy{$0.isHexDigit}
         }
         func pciID(_ n:Entry)->String? {
-            guard let vendor=FBPort.number(FBPort.prop(n,"vendor-id")),let device=FBPort.number(FBPort.prop(n,"device-id")) else {return nil}
+            guard let vendor=FBPort.number(property(n,"vendor-id")),let device=FBPort.number(property(n,"device-id")) else {return nil}
             return String(format:"%04X:%04X",vendor & 65535,device & 65535)
         }
         let active=nodes.filter(isRP)
         func base(_ port:Entry)->String {String(port.name.prefix{$0 != "@"})}
         for port in active {
+            let start=rows.count
             let pid=pciID(port) ?? ""
             func visit(_ n:Entry) {
-                guard !isRP(n) else {return}
-                let code=(FBPort.number(FBPort.prop(n,"class-code")) ?? 0) >> 8
+                guard n.removed == nil,!isRP(n) else {return}
+                let code=(FBPort.number(property(n,"class-code")) ?? 0) >> 8
                 if let id=pciID(n),code != 0x0604,n.kind=="IOPCIDevice" || code>0 {
                     let disk = code == 0x0108 ? n.all.lazy.compactMap { child -> String? in
-                        let characteristics=FBPort.prop(child,"Device Characteristics") as? [String:Any]
+                        let characteristics=property(child,"Device Characteristics") as? [String:Any]
                         return characteristics?["Product Name"] as? String
                     }.first : nil
-                    let model=disk ?? FBPort.text(FBPort.prop(n,"model")) ?? n.name
+                    let model=disk ?? FBPort.text(property(n,"model")) ?? n.name
                     let label:String
                     switch code {
                     case 0x0108: label="NVMe"
@@ -898,7 +900,7 @@ extension PanelData {
                     case 0x0c03: label="USB"
                     default: label=code>>8==1 ? t[7] : t[8]
                     }
-                    let acpi=FBPort.text(FBPort.prop(n,"acpi-path")) ?? "—"
+                    let acpi=FBPort.text(property(n,"acpi-path")) ?? "—"
                     let details=[port.name+" · "+model,"ACPI   "+acpi,n.path]
                     var row=PanelRow(id:n.id,name:base(port),a:pid,b:label+" · "+model,c:id,detail:details)
                     row.specs=[t[4]+"   "+port.name,t[1]+"   "+pid,w[8]+"   "+label+" · "+model,t[2]+"   "+id,"ACPI   "+acpi,"IOService   "+n.path]
@@ -908,11 +910,12 @@ extension PanelData {
                 for child in n.children {visit(child)}
             }
             for child in port.children {visit(child)}
+            ports.append(RootPort(id:port.id,name:base(port),path:port.path,occupied:rows.count>start))
         }
         rows.sort{$0.name.localizedStandardCompare($1.name) == .orderedAscending}
-        let acpiPorts=readTree("IOACPIPlane")?.all.filter(isRP) ?? []
-        let declared=Set((active+acpiPorts).map(base))
-        return PanelData(headers:[w[9],t[1],w[8],t[2]],rows:rows,note:rows.isEmpty ? t[3] : "",rpDetected:declared)
+        ports.sort{$0.name == $1.name ? $0.path < $1.path : $0.name.localizedStandardCompare($1.name) == .orderedAscending}
+        let note=ports.isEmpty ? t[9] : rows.isEmpty ? t[3] : ""
+        return PanelData(headers:[w[9],t[1],w[8],t[2]],rows:rows,note:note,rpPorts:ports,portLanguage:panelText.firstIndex(of:w) ?? 0)
     }
 
     static func percent(_ value:Any?)->Int? {
@@ -972,20 +975,19 @@ private let hsLabels=[
 ].map{$0.components(separatedBy:"|")}
 
 private struct PortOverview:View {
-    let detected,active:Set<String>
-    let scale:[String]
+    let ports:[PanelData.RootPort]
     let lang:Int
     var body:some View {
         let labels=hsLabels[lang]
         VStack(spacing:4) {
-            ScrollView(.horizontal,showsIndicators:scale.count>20) {
+            ScrollView(.horizontal,showsIndicators:ports.count>20) {
                 HStack(spacing:2) {
-                    ForEach(scale,id:\.self) { name in
-                        let state=active.contains(name) ? 0 : detected.contains(name) ? 2 : 3
-                        PortIndicator(name:name,status:state,caption:labels[state])
+                    ForEach(ports) { port in
+                        let state=port.occupied ? 0 : 2
+                        PortIndicator(name:port.name,status:state,caption:labels[state]+" · "+port.path)
                     }
                 }.padding(1)
-            }.frame(height:scale.count>20 ? 33 : 21)
+            }.frame(height:ports.count>20 ? 33 : 21)
             PortLegend(labels:labels)
         }
     }
@@ -993,17 +995,12 @@ private struct PortOverview:View {
 
 private struct PortLegend:View {
     let labels:[String]
-    var showMissing=true
     var body:some View {
         HStack(spacing:6) {
             Circle().fill(Color.green).frame(width:7,height:7)
             Text(labels[0].capitalized)
             RoundedRectangle(cornerRadius:2).stroke(Color.secondary).frame(width:10,height:8).padding(.leading,10)
             Text(labels[2])
-            if showMissing {
-                RoundedRectangle(cornerRadius:2).fill(Color.secondary.opacity(0.22)).frame(width:10,height:8).padding(.leading,10)
-                Text(labels[3])
-            }
         }.font(.caption).foregroundStyle(.secondary)
     }
 }
@@ -1062,7 +1059,7 @@ private struct USBOverview:View {
                     }.frame(height:26)
                 }
             }
-            PortLegend(labels:labels,showMissing:false).frame(maxWidth:.infinity)
+            PortLegend(labels:labels).frame(maxWidth:.infinity)
         }
     }
 }

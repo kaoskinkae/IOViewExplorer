@@ -1,3 +1,7 @@
+## 2.2.2 (51) · Puertos PCIe
+
+**Puertos PCIe (RP)** muestra únicamente los puertos que aparecen en IOService en cada equipo. Los puertos con dispositivo se muestran en verde. El informe TXT incluye los puertos detectados y su estado.
+
 ## 2.2.1 (50) · Puertos USB HS y SS
 
 **USB conectados** muestra los puertos HS y SS detectados en el equipo en filas separadas. El verde indica un puerto ocupado y el contorno señala uno libre. El informe TXT incluye ambos. Los dispositivos de un mismo hub comparten el puerto de conexión. Cuando el nombre de ACPI y el de IORegistry difieren, el TXT muestra los dos.

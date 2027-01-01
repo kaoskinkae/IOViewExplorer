@@ -1,4 +1,8 @@
-# IOViewExplorer 2.2.1
+# IOViewExplorer 2.2.2
+
+## 2.2.2 (51) · Puertos PCIe
+
+**Puertos PCIe (RP)** muestra únicamente los puertos que aparecen en IOService en cada equipo. Los puertos con dispositivo se muestran en verde. El informe TXT incluye los puertos detectados y su estado.
 
 ## 2.2.1 (50) · Puertos USB HS y SS
 
