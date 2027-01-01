@@ -45,14 +45,19 @@ struct PanelData {
         let numbered=(0..<last).map{String(format:"RP%02d",$0+1)}
         return numbered + rpDetected.subtracting(numbered).sorted()
     }
-    var hsDetected=Set<String>()
-    var hsOccupied=Set<String>()
-    var hsScale:[String] {
-        let end=max(20,hsDetected.compactMap{Int($0.dropFirst(2))}.max() ?? 0)
-        return (1...end).map{String(format:"HS%02d",$0)} + hsDetected.filter{Int($0.dropFirst(2))==nil || $0=="HS00"}.sorted()
-    }
+    var usbPorts=[USBPortInfo]()
+    var usbLanguage=0
     var report:String {
-        var lines = [note,headers.joined(separator:"\t")]
+        var lines = [note]
+        if !usbPorts.isEmpty {
+            let labels=hsLabels[usbLanguage]
+            lines.append("\(usbPorts.filter(\.occupied).count) \(labels[0]) · \(usbPorts.count) \(labels[1])")
+            for p in usbPorts {
+                lines.append(p.description+"\t"+labels[p.occupied ? 0 : 2])
+            }
+            lines.append("")
+        }
+        lines.append(headers.joined(separator:"\t"))
         for row in rows {
             lines.append([row.name,row.a,row.b,row.c].joined(separator:"\t"))
             lines += (row.specs.isEmpty ? row.detail : row.specs).map{"    "+$0}
@@ -61,32 +66,46 @@ struct PanelData {
     }
     static func usb(_ w:[String]) throws -> PanelData {
         guard let root = readTree("IOService") else { throw Archive.Failure.invalid }
+        return usb(w,root:root,property:FBPort.prop)
+    }
+    static func usb(_ w:[String],root:Entry,property:(Entry?,String)->Any?) -> PanelData {
         var rows = [PanelRow]()
-        var detected=Set<String>()
-        func visit(_ entry:Entry,_ source:Entry?) {
+        var ports = [USBPortInfo]()
+        func visit(_ entry:Entry,_ parent:Entry?,_ source:Entry?,_ sourceIndex:Int?) {
             let base = String(entry.name.prefix(while:{$0 != "@"}))
-            let physical = entry.kind.contains("USB") && entry.kind.hasSuffix("Port") && (base.hasPrefix("HS") || base.hasPrefix("SS") || source == nil)
-            if physical && base.hasPrefix("HS") && base.count==4 && base.suffix(2).allSatisfy({$0.isHexDigit}) {detected.insert(base)}
-            let port = physical ? entry : source
+            var port=source
+            var index=sourceIndex
+            // A hub and all its children occupy a single upstream port.
+            if source == nil && entry.kind.contains("USB") && entry.kind.hasSuffix("Port") && !entry.kind.contains("HubPort") {
+                port=entry
+                let properties=property(entry,"device-properties") as? [String:Any]
+                let path=FBPort.text(properties?["acpi-path"]) ?? FBPort.text(property(entry,"acpi-path"))
+                let number=FBPort.number(property(entry,"port")) ?? FBPort.number(property(entry,"usb-port-number"))
+                let name=USBPortInfo.label(base,path,number)
+                index=ports.count
+                ports.append(USBPortInfo(id:entry.id,controller:parent?.name ?? "USB",name:name,original:base,
+                                         number:number,location:FBPort.hex(FBPort.number(property(entry,"locationID")),8)))
+            }
             if entry.kind == "IOUSBHostDevice" || entry.kind == "IOUSBDevice" {
-                func prop(_ k:String)->Any? { FBPort.prop(entry,k) }
+                func prop(_ k:String)->Any? { property(entry,k) }
                 let name = FBPort.text(prop("USB Product Name")) ?? base
                 let maker = FBPort.text(prop("USB Vendor Name")) ?? "—"
                 let location = FBPort.hex(FBPort.number(prop("locationID")),8)
                 let vid = FBPort.hex(FBPort.number(prop("idVendor")))
                 let pid = FBPort.hex(FBPort.number(prop("idProduct")))
-                let label = port.map{String($0.name.prefix(while:{$0 != "@"}))} ?? "—"
+                if let index {ports[index].occupied=true}
+                let label=index.map{ports[$0].name} ?? "—"
                 let usb = FBPort.hex(FBPort.number(prop("bcdUSB")))
-                let kind = FBPort.number(FBPort.prop(port,"UsbConnector")).map(String.init) ?? "—"
+                let kind = FBPort.number(property(port,"UsbConnector")).map(String.init) ?? "—"
                 let speed = FBPort.number(prop("Device Speed")).map(String.init) ?? "—"
                 let sym = name.lowercased().contains("keyboard") ? "keyboard" : name.lowercased().contains("bluetooth") ? PanelKind.bluetooth.icon : "cable.connector"
                 let details = [maker+"   ·   "+entry.kind,"bcdUSB  "+usb+"     ·     Device Speed  "+speed+"     ·     UsbConnector  "+kind,entry.path]
                 rows.append(PanelRow(id:entry.id,name:name,a:label,b:location,c:vid+" / "+pid,detail:details,symbol:sym))
             }
-            for child in entry.children { visit(child,port) }
+            for child in entry.children { visit(child,entry,port,index) }
         }
-        visit(root,nil)
-        return PanelData(headers:[w[8],w[9],"Location ID","VID / PID"],rows:rows,note:"HS  ·  USB 2.0      SS  ·  USB 3.x",hsDetected:detected,hsOccupied:detected.intersection(rows.map{$0.a}))
+        visit(root,nil,nil,nil)
+        return PanelData(headers:[w[8],w[9],"Location ID","VID / PID"],rows:rows,note:"HS  ·  USB 2.0      SS  ·  USB 3.x",usbPorts:ports,usbLanguage:panelText.firstIndex(of:w) ?? 0)
     }
     static func load(_ kind:PanelKind,_ w:[String]) throws -> PanelData {
         switch kind {
@@ -140,8 +159,8 @@ struct AuditPanel:View {
                 if (kind == .usb || kind == .rootPorts) && !busy {
                     Spacer()
                     let words=hsLabels[lang]
-                    let occupied=kind == .usb ? data.hsOccupied.count : Set(data.rows.map{$0.name}).count
-                    let total=kind == .usb ? data.hsDetected.count : data.rpDetected.count
+                    let occupied=kind == .usb ? data.usbPorts.filter(\.occupied).count : Set(data.rows.map{$0.name}).count
+                    let total=kind == .usb ? data.usbPorts.count : data.rpDetected.count
                     Text(String(occupied)+" "+words[0]+" · "+String(total)+" "+words[1])
                         .font(.callout).monospacedDigit()
                 }
@@ -152,7 +171,7 @@ struct AuditPanel:View {
                 Text(kind == .thunderbolt && data.rows.isEmpty ? "" : data.note).font(.callout).foregroundColor(kind == .audio && data.note.contains(".kext") ? .red : .secondary).help(data.note).lineLimit(1)
                 Button { refresh() } label:{ Image(systemName:"arrow.clockwise") }.disabled(busy || checking).help(w[7])
             }
-            if kind == .usb && !busy { PortOverview(detected:data.hsDetected,active:data.hsOccupied,scale:data.hsScale,lang:lang) }
+            if kind == .usb && !busy && !data.usbPorts.isEmpty { USBOverview(ports:data.usbPorts,lang:lang) }
             if kind == .rootPorts && !busy && !data.rpDetected.isEmpty {
                 PortOverview(detected:data.rpDetected,active:Set(data.rows.map{$0.name}),scale:data.rpScale,lang:lang)
             }
@@ -233,7 +252,7 @@ struct AuditPanel:View {
                 }
                 TXTButton(lang:lang) { saveAuditText(data.report,kind == .rootPorts ? "PCIe-RP" : kind.title(w),lang) }.disabled(checking || busy || (data.rows.isEmpty && data.note.isEmpty))
             }
-        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:(kind == .rootPorts || kind == .usb) ? 450 : kind == .kext ? 498 : kind == .network ? 458 : 398)
+        }.font(.system(size:12)).controlSize(.small).padding(14).frame(width:766,height:kind == .usb ? 494 : kind == .rootPorts ? 450 : kind == .kext ? 498 : kind == .network ? 458 : 398)
         .sheet(item:$inspected) { row in
             VStack(alignment:.leading,spacing:12) {
                 Label(row.name,systemImage:row.symbol.isEmpty ? kind.icon : row.symbol).font(.headline)
@@ -320,7 +339,7 @@ extension Explorer {
     @MainActor @objc func showPanel(_ sender:NSMenuItem) {
         guard let kind=PanelKind(rawValue:sender.tag-1700) else {return}
         if let win=panelWindows[kind] { win.makeKeyAndOrderFront(nil);return }
-        let win=NSWindow(contentRect:NSMakeRect(0,0,766,(kind == .rootPorts || kind == .usb) ? 450 : kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
+        let win=NSWindow(contentRect:NSMakeRect(0,0,766,kind == .usb ? 494 : kind == .rootPorts ? 450 : kind == .kext ? 498 : kind == .network ? 458 : 398),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
         win.title=kind.title(panelText[index])+" · IOViewExplorer "+appVersion
         win.contentView=NSHostingView(rootView:AuditPanel(kind:kind,lang:index))
         win.isReleasedWhenClosed=false
@@ -967,14 +986,83 @@ private struct PortOverview:View {
                     }
                 }.padding(1)
             }.frame(height:scale.count>20 ? 33 : 21)
-            HStack(spacing:6) {
-                Circle().fill(Color.green).frame(width:7,height:7)
-                Text(labels[0].capitalized)
-                RoundedRectangle(cornerRadius:2).stroke(Color.secondary).frame(width:10,height:8).padding(.leading,10)
-                Text(labels[2])
+            PortLegend(labels:labels)
+        }
+    }
+}
+
+private struct PortLegend:View {
+    let labels:[String]
+    var showMissing=true
+    var body:some View {
+        HStack(spacing:6) {
+            Circle().fill(Color.green).frame(width:7,height:7)
+            Text(labels[0].capitalized)
+            RoundedRectangle(cornerRadius:2).stroke(Color.secondary).frame(width:10,height:8).padding(.leading,10)
+            Text(labels[2])
+            if showMissing {
                 RoundedRectangle(cornerRadius:2).fill(Color.secondary.opacity(0.22)).frame(width:10,height:8).padding(.leading,10)
                 Text(labels[3])
-            }.font(.caption).foregroundStyle(.secondary)
+            }
+        }.font(.caption).foregroundStyle(.secondary)
+    }
+}
+
+struct USBPortInfo:Identifiable {
+    let id,controller,name,original:String
+    let number:Int?
+    let location:String
+    var occupied=false
+    var description:String {
+        let alias=name==original ? "" : " (IORegistry: "+original+")"
+        return [controller,name+alias,FBPort.hex(number,2),location].joined(separator:" · ")
+    }
+    static func normalized(_ raw:String)->String? {
+        let upper=raw.uppercased()
+        for prefix in ["SSP","SS","HS"] where upper.hasPrefix(prefix) {
+            let suffix=upper.dropFirst(prefix.count)
+            guard !suffix.isEmpty,suffix.count<=3,suffix.allSatisfy({$0.isHexDigit}) else {return nil}
+            if let n=Int(suffix) {return prefix+String(format:"%02d",n)}
+            return upper
+        }
+        return nil
+    }
+    static func label(_ base:String,_ path:String?,_ number:Int?)->String {
+        let fallback=normalized(base) ?? base
+        guard let leaf=path?.split(separator:"/").last else {return fallback}
+        let parts=leaf.split(separator:"@")
+        guard let raw=parts.first,let acpi=normalized(String(raw)) else {return fallback}
+        if parts.count>1,let number,let address=Int(parts[1],radix:16),address != number {return fallback}
+        return acpi
+    }
+    var family:String {
+        guard Self.normalized(name) != nil else {return "USB"}
+        return name.hasPrefix("HS") ? "HS" : "SS"
+    }
+}
+
+private struct USBOverview:View {
+    let ports:[USBPortInfo]
+    let lang:Int
+    var body:some View {
+        let labels=hsLabels[lang]
+        let multiple=Set(ports.map(\.controller)).count>1
+        VStack(alignment:.leading,spacing:4) {
+            ForEach(["HS","SS","USB"],id:\.self) { family in
+                let group=ports.filter{$0.family==family}
+                if !group.isEmpty {
+                    ScrollView(.horizontal,showsIndicators:true) {
+                        HStack(spacing:3) {
+                            ForEach(group) { port in
+                                let state=port.occupied ? 0 : 2
+                                let title=multiple ? port.controller+" · "+port.name : port.name
+                                PortIndicator(name:title,status:state,caption:labels[state]+" · "+port.description)
+                            }
+                        }.padding(1)
+                    }.frame(height:26)
+                }
+            }
+            PortLegend(labels:labels,showMissing:false).frame(maxWidth:.infinity)
         }
     }
 }
@@ -989,7 +1077,7 @@ private struct PortIndicator:View {
         let color:Color = status == 3 ? Color.secondary : Color.primary
         let label=name+" · "+caption
         return Text(name).font(.system(size:10,weight:.medium,design:.monospaced))
-            .foregroundColor(color).frame(width:34,height:19)
+            .foregroundColor(color).padding(.horizontal,4).frame(minWidth:34,minHeight:19)
             .background(RoundedRectangle(cornerRadius:4).fill(fill))
             .overlay(RoundedRectangle(cornerRadius:4).stroke(stroke))
             .help(Text(label)).accessibilityLabel(Text(label))

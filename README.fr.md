@@ -6,27 +6,29 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Télécharger la 2.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Source.zip)
+**[Télécharger la 2.2.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Source.zip)
 
-## Nouveautés de la version 2.2
+## Nouveautés de la version 2.2.1
+
+Les ports HS et SS apparaissent sur des lignes distinctes, y compris les ports libres. Le compteur et le rapport TXT couvrent les deux groupes.
 
 Consultez les changements de chaque version avant l’installation. L’application mémorise votre choix de téléchargement automatique et le reflète dans le menu.
 
 Dans **Graphismes**, retrouvez le GPU associé à chaque écran, la résolution, la fréquence, la connexion et le framebuffer. Dépliez les détails pour consulter les identifiants PCI et les pilotes. Les résultats VideoToolbox concernent tout le système. Export au format TXT.
 
-Pour passer de 1.x à 2.2, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
+Pour passer de 1.x à 2.2.1, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
 
 Les entiers s’affichent en hexadécimal. Recherchez 1024 ou 0x400. Un clic droit sur une propriété permet de copier son nom, sa valeur complète ou sa valeur décimale.
 
 **Ports PCIe (RP)** affiche une ligne de RP01 au dernier port racine identifié. Le tableau présente les appareils connectés, leurs modèles, identifiants et chemins.
 
-**Périphériques USB connectés** inclut désormais la ligne HS. Le vert indique un port occupé, un contour un port détecté sans appareil et le gris une absence de données. Chaque audit propose son propre rapport TXT.
+**Périphériques USB connectés** affiche les ports HS et SS détectés sur deux lignes distinctes. Le vert indique un port occupé et un contour indique un port libre. Le rapport TXT inclut les deux. Les appareils d’un même hub partagent un port en amont.
 
 🌐 **Réseau** · Cliquez sur Ethernet ou Wi-Fi pour afficher les détails. Le canal, le mode PHY et le débit Wi-Fi sont indiqués si disponibles.
 
 ![Réseau · Données fictives](Screenshots/network-182.png)
 
-*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2)
+*Données fictives* · [📄 Rapport réseau · TXT](Examples/Network.txt) · [📦 Notes de version](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2.1)
 
 👁️ **Confidentialité** · Dans Réseau et Bluetooth, l’œil révèle l’adresse MAC jusqu’à la fermeture des détails. Elle reste masquée dans le TXT. Vérifiez les noms et IP avant le partage.
 
@@ -114,9 +116,9 @@ L’arbre numéroté et la liste globale suivent les identifiants du registre. I
 
 Téléchargez le ZIP Universal pour Intel ou Apple Silicon. Quittez la version précédente, décompressez le fichier et placez l’application dans Applications.
 
-Pour passer de 1.x à 2.2, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
+Pour passer de 1.x à 2.2.1, installez l’application manuellement une fois. Les mises à jour 2.x utilisent une nouvelle clé de signature Sparkle. Activez la vérification quotidienne dans les réglages ou choisissez **Rechercher des mises à jour…**.
 
-Testée sur Intel. Les tests de la version 2.2 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
+Testée sur Intel. Les tests de la version 2.2.1 sur Apple Silicon restent à faire. Signature locale sans notarisation Apple.
 
 ## Repérer un appareil USB
 

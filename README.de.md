@@ -6,27 +6,29 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[2.2 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Source.zip)
+**[2.2.1 herunterladen · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Source.zip)
 
-## Neu in Version 2.2
+## Neu in Version 2.2.1
+
+HS- und SS-Anschlüsse erscheinen in getrennten Zeilen, auch wenn sie frei sind. Zähler und TXT-Bericht berücksichtigen beide Gruppen.
 
 Lies vor der Installation, was sich in jeder Version geändert hat. Die App speichert deine Einstellung für automatische Downloads und aktualisiert das Menü.
 
 Unter **Grafikkarten** sehen Sie die GPU für jedes Display, Auflösung, Bildfrequenz, Anschluss und Framebuffer. Die Details enthalten PCI-IDs und Treiber. Die VideoToolbox-Prüfung gilt für das gesamte System. Export als TXT möglich.
 
-Installiere 2.2 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
+Installiere 2.2.1 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
 
 Ganze Zahlen erscheinen hexadezimal. Suche nach 1024 oder 0x400. Ein Rechtsklick kopiert den Namen, den vollständigen Wert oder die Dezimaldarstellung über das Kontextmenü.
 
 **PCIe-Ports (RP)** zeigt eine Zeile von RP01 bis zum höchsten erkannten Root-Port. Die Tabelle enthält angeschlossene Geräte, Modelle, Kennungen und Pfade.
 
-**Verbundene USB-Geräte** enthält jetzt die HS-Übersicht. Grün steht für belegt, ein Rahmen für einen erkannten Anschluss ohne Gerät und Grau für fehlende Daten. Jede Ansicht hat einen eigenen TXT-Export.
+**Verbundene USB-Geräte** zeigt die erkannten HS- und SS-Anschlüsse in getrennten Zeilen. Grün bedeutet belegt, ein Rahmen kennzeichnet freie Anschlüsse. Der TXT-Bericht enthält beide. Geräte am selben Hub teilen sich einen Anschluss.
 
 🌐 **Netzwerk** · Klicke auf Ethernet oder WLAN für Details. Bei WLAN siehst du Kanal, PHY-Modus und Übertragungsrate, sofern verfügbar.
 
 ![Netzwerk · Beispieldaten](Screenshots/network-182.png)
 
-*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2)
+*Beispieldaten* · [📄 Netzwerkbericht · TXT](Examples/Network.txt) · [📦 Versionshinweise](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2.1)
 
 👁️ **Datenschutz** · Das Auge zeigt die MAC-Adresse in Netzwerk und Bluetooth bis zum Schließen der Details. Im TXT bleibt sie verborgen. Prüfe Namen und IP-Adressen vor dem Teilen.
 
@@ -114,9 +116,9 @@ Baum und Gesamtliste lassen sich nach Registrierungs-ID sortieren. Die Startzeit
 
 Lade die Universal-ZIP-Datei für Intel oder Apple Silicon herunter. Beende die alte Version, entpacke die Datei und verschiebe die App in den Ordner Programme.
 
-Installiere 2.2 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
+Installiere 2.2.1 beim Wechsel von 1.x einmal manuell. Updates für 2.x verwenden einen neuen Sparkle-Signaturschlüssel. Aktiviere die tägliche Prüfung in den Einstellungen oder wähle **Nach Updates suchen…**.
 
-Auf Intel getestet. Tests der 2.2 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
+Auf Intel getestet. Tests der 2.2.1 auf Apple Silicon stehen aus. Die App ist lokal signiert und nicht von Apple notarisiert.
 
 ## USB-Gerät finden
 

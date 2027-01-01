@@ -1,3 +1,7 @@
+## 2.2.1 (50) · Puertos USB HS y SS
+
+**USB conectados** muestra los puertos HS y SS detectados en el equipo en filas separadas. El verde indica un puerto ocupado y el contorno señala uno libre. El informe TXT incluye ambos. Los dispositivos de un mismo hub comparten el puerto de conexión. Cuando el nombre de ACPI y el de IORegistry difieren, el TXT muestra los dos.
+
 ## 2.2 (49) · Historial en la ventana de actualización
 
 Consulta las novedades de cada versión antes de instalar la actualización. La aplicación recuerda tu elección de descarga automática y la refleja en el menú.

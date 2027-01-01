@@ -6,27 +6,29 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Scarica la 2.2 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Source.zip)
+**[Scarica la 2.2.1 · Universal](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Universal.zip)** · [Xcode + Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Source.zip)
 
-## Novità della versione 2.2
+## Novità della versione 2.2.1
+
+Le porte HS e SS appaiono su righe separate, comprese quelle libere. Il conteggio e il rapporto TXT includono entrambi i gruppi.
 
 Leggi le novità di ogni versione prima di installare l’aggiornamento. L’app ricorda la scelta per il download automatico e aggiorna il menu.
 
 Apri **Grafica** per vedere la GPU di ogni monitor, risoluzione, frequenza, collegamento e framebuffer. Espandi i dettagli per gli ID PCI e i driver. Le verifiche VideoToolbox riguardano il sistema intero. Esporta il rapporto in TXT.
 
-Per passare da 1.x a 2.2, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
+Per passare da 1.x a 2.2.1, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
 
 I numeri interi appaiono in esadecimale. Cerca 1024 oppure 0x400. Fai clic destro su una proprietà per copiarne il nome, il valore completo o il valore decimale.
 
 **Porte PCIe (RP)** mostra una riga da RP01 fino all’ultima porta radice rilevata. La tabella elenca dispositivi collegati, modelli, identificativi e percorsi.
 
-**Dispositivi USB collegati** include ora la riga HS. Il verde indica una porta occupata, il contorno una porta rilevata senza dispositivo e il grigio dati mancanti. Ogni verifica ha un proprio rapporto TXT.
+**Dispositivi USB collegati** mostra le porte HS e SS rilevate su righe separate. Il verde indica una porta occupata, il contorno una porta libera. Il rapporto TXT include entrambe. I dispositivi dello stesso hub condividono la porta a monte.
 
 🌐 **Rete** · Fai clic su Ethernet o Wi-Fi per i dettagli. Per il Wi-Fi puoi vedere canale, modalità PHY e velocità di trasmissione se disponibili.
 
 ![Rete · Dati di esempio](Screenshots/network-182.png)
 
-*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2)
+*Dati di esempio* · [📄 Rapporto di rete · TXT](Examples/Network.txt) · [📦 Note di rilascio](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2.1)
 
 👁️ **Privacy** · In Rete e Bluetooth, l’occhio rivela il MAC finché non chiudi i dettagli. Resta nascosto nel TXT. Controlla nomi e IP prima di condividere.
 
@@ -114,9 +116,9 @@ L’albero numerato e l’elenco globale seguono gli ID del registro. Non indica
 
 Scarica lo ZIP Universal per Intel o Apple Silicon. Chiudi la versione precedente, decomprimi il file e sposta l’app in Applicazioni.
 
-Per passare da 1.x a 2.2, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
+Per passare da 1.x a 2.2.1, installa manualmente l’app una volta. Gli aggiornamenti 2.x usano una nuova chiave di firma Sparkle. Attiva il controllo giornaliero nelle impostazioni o scegli **Cerca aggiornamenti…**.
 
-Testata su Intel. La versione 2.2 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
+Testata su Intel. La versione 2.2.1 deve ancora essere provata su Apple Silicon. Firma locale senza notarizzazione Apple.
 
 ## Come trovare un dispositivo USB
 

@@ -1,4 +1,4 @@
-![IOViewExplorer 2.2 de kaoskinkae](Screenshots/Audits18.svg)
+![IOViewExplorer 2.2.1 de kaoskinkae](Screenshots/Audits18.svg)
 
 <p align="center"><a href="https://github.com/kaoskinkae"><img src="https://avatars.githubusercontent.com/u/42205017?v=4" width="38" height="38" align="middle" alt="kaoskinkae"></a> Creado por <strong>kaoskinkae</strong> &nbsp; · &nbsp; <img src="Screenshots/Codex.png" width="40" height="40" align="middle" alt="Codex"> Asistencia en programación · <strong>Codex</strong></p>
 
@@ -6,27 +6,29 @@
 
 **macOS Tahoe 26+ · Intel · Apple Silicon**
 
-**[Descargar 2.2 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
+**[Descargar 2.2.1 Universal · ZIP](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Universal.zip)** · [Proyecto Xcode y fuentes Swift](https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Source.zip) · [Comunicar un fallo](https://github.com/kaoskinkae/IOViewExplorer/issues/new)
 
-## Novedades de la 2.2
+## Novedades de la 2.2.1
+
+USB conectados muestra los puertos HS y SS en filas separadas, incluidos los libres. El contador y el informe TXT incluyen ambos grupos.
 
 Consulta las novedades de cada versión antes de instalar la actualización. La aplicación recuerda tu elección de descarga automática y la refleja en el menú.
 
 Abre **Auditorías → Gráficas** para ver qué GPU controla cada monitor, su resolución, frecuencia, conexión y framebuffer. Despliega los detalles para consultar identificadores PCI y controladores. Las comprobaciones de VideoToolbox corresponden al equipo completo. Puedes exportar el informe en TXT.
 
-Para pasar de 1.x a 2.2, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**.
+Para pasar de 1.x a 2.2.1, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**.
 
 Los enteros se muestran en hexadecimal. Puedes buscar 1024 o 0x400. Haz clic derecho en una propiedad para copiar su nombre, el valor completo o su representación decimal.
 
 **Puertos PCIe (RP)** muestra una línea desde RP01 hasta el último puerto raíz que identifica el equipo. La tabla incluye los dispositivos conectados con sus modelos, identificadores y rutas.
 
-**USB conectados** incluye ahora la línea HS. El verde indica un puerto ocupado, el contorno señala un puerto detectado sin dispositivo y el gris indica que faltan datos. Cada auditoría tiene su propio informe TXT.
+**USB conectados** muestra los puertos HS y SS detectados en el equipo en filas separadas. El verde indica un puerto ocupado y el contorno señala uno libre. El informe TXT incluye ambos. Los dispositivos de un mismo hub comparten el puerto de conexión.
 
 🌐 **Red** · Pulsa Ethernet o Wi-Fi para desplegar la conexión. En Wi-Fi puedes consultar el canal, el modo PHY y la velocidad de transmisión cuando estén disponibles.
 
 ![Red · Datos ficticios](Screenshots/network-182.png)
 
-*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2)
+*Datos ficticios* · [📄 Informe de red · TXT](Examples/Network.txt) · [📦 Notas de la versión](https://github.com/kaoskinkae/IOViewExplorer/releases/tag/v2.2.1)
 
 👁️ **Privacidad** · En Red y Bluetooth, pulsa el ojo para ver la MAC hasta que cierres los detalles. El TXT la mantiene oculta. Revisa nombres e IP antes de compartirlo.
 
@@ -114,9 +116,9 @@ En Visualización puedes numerar el árbol o ver una lista global por ID de regi
 
 Descarga el ZIP Universal para Intel o Apple Silicon. Cierra la versión anterior, descomprime el ZIP y mueve la aplicación a Aplicaciones.
 
-Para pasar de 1.x a 2.2, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**.
+Para pasar de 1.x a 2.2.1, instala la aplicación manualmente una vez. Las actualizaciones de 2.x usan una nueva clave de firma de Sparkle. Activa la comprobación diaria en Ajustes o elige **Buscar actualizaciones…**.
 
-Probada en Intel. Falta la prueba física de la 2.2 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
+Probada en Intel. Falta la prueba física de la 2.2.1 en Apple Silicon. La aplicación tiene firma local y carece de notarización de Apple.
 
 ## Cómo localizar un dispositivo USB
 
