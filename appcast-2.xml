@@ -3,14 +3,17 @@
   <channel>
     <title>IOViewExplorer</title>
     <item>
-      <title>IOViewExplorer 2.2.1</title>
-      <sparkle:version>50</sparkle:version>
-      <sparkle:shortVersionString>2.2.1</sparkle:shortVersionString>
+      <title>IOViewExplorer 2.2.2</title>
+      <sparkle:version>51</sparkle:version>
+      <sparkle:shortVersionString>2.2.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <description xml:lang="en"><![CDATA[
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>What’s new in IOViewExplorer 2.2.2</h2><ul>
+<li>The PCIe panel now lists only the root ports present in IOService on each computer. Green marks occupied ports. The TXT report includes each port and its status.</li>
+</ul>
 <h2>What’s new in IOViewExplorer 2.2.1</h2><ul>
 <li>Connected USB devices now shows HS and SS ports separately, including empty ports. The counter and TXT report include both groups.</li>
 </ul>
@@ -36,6 +39,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Novedades de IOViewExplorer 2.2.2</h2><ul>
+<li>Puertos PCIe muestra solo los puertos raíz presentes en IOService en cada equipo. El verde indica los ocupados. El TXT incluye cada puerto y su estado.</li>
+</ul>
 <h2>Novedades de IOViewExplorer 2.2.1</h2><ul>
 <li>USB conectados muestra los puertos HS y SS en filas separadas, incluidos los libres. El contador y el informe TXT incluyen ambos grupos.</li>
 </ul>
@@ -61,6 +67,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Nouveautés d’IOViewExplorer 2.2.2</h2><ul>
+<li>Le panneau PCIe affiche uniquement les ports racine présents dans IOService sur chaque ordinateur. Les ports occupés sont en vert. Le rapport TXT indique leur état.</li>
+</ul>
 <h2>Nouveautés d’IOViewExplorer 2.2.1</h2><ul>
 <li>Les ports HS et SS apparaissent sur des lignes distinctes, y compris les ports libres. Le compteur et le rapport TXT couvrent les deux groupes.</li>
 </ul>
@@ -86,6 +95,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Novità di IOViewExplorer 2.2.2</h2><ul>
+<li>Il pannello PCIe mostra solo le porte radice presenti in IOService su ciascun computer. Le porte occupate sono verdi. Il rapporto TXT indica lo stato di ogni porta.</li>
+</ul>
 <h2>Novità di IOViewExplorer 2.2.1</h2><ul>
 <li>Le porte HS e SS appaiono su righe separate, comprese quelle libere. Il conteggio e il rapporto TXT includono entrambi i gruppi.</li>
 </ul>
@@ -111,6 +123,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Neu in IOViewExplorer 2.2.2</h2><ul>
+<li>Die PCIe-Ansicht zeigt nur die in IOService vorhandenen Root-Ports des jeweiligen Rechners. Belegte Ports sind grün. Der TXT-Bericht enthält den Status jedes Ports.</li>
+</ul>
 <h2>Neu in IOViewExplorer 2.2.1</h2><ul>
 <li>HS- und SS-Anschlüsse erscheinen in getrennten Zeilen, auch wenn sie frei sind. Zähler und TXT-Bericht berücksichtigen beide Gruppen.</li>
 </ul>
@@ -136,6 +151,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Novidades do IOViewExplorer 2.2.2</h2><ul>
+<li>O painel PCIe mostra apenas as portas raiz presentes no IOService de cada computador. As portas ocupadas aparecem a verde. O relatório TXT indica o estado de cada porta.</li>
+</ul>
 <h2>Novidades do IOViewExplorer 2.2.1</h2><ul>
 <li>As portas HS e SS aparecem em linhas separadas, incluindo as livres. A contagem e o relatório TXT incluem ambos os grupos.</li>
 </ul>
@@ -157,8 +175,8 @@
 <li>Consulte as portas raiz PCIe e os dispositivos USB ligados em vistas separadas.</li>
 </ul>
 </body></html>]]></description>
-      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Universal.zip"
-        length="6520760" type="application/octet-stream" sparkle:edSignature="0ZuDWORaMKHluvqDcO9Ui7qz8DEXktNLTx3Bu0wNMCbeN6WJ++TBYqZm6OQ3z6VRoSx1FBTF5qEQlsujsaUOBw=="/>
+      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.2/IOViewExplorer-2.2.2-Universal.zip"
+        length="6517814" type="application/octet-stream" sparkle:edSignature="YcfR1PHiEPXRNnA3IT5uW4WRWvoKh5VFX0ZI4jnzD3ayaVExsDToLttyAgMVKHBdIEnukWHhgwFaJkz/hOIuBQ=="/>
     </item>
   </channel>
 </rss>
