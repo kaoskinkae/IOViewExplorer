@@ -3,14 +3,17 @@
   <channel>
     <title>IOViewExplorer</title>
     <item>
-      <title>IOViewExplorer 2.2</title>
-      <sparkle:version>49</sparkle:version>
-      <sparkle:shortVersionString>2.2</sparkle:shortVersionString>
+      <title>IOViewExplorer 2.2.1</title>
+      <sparkle:version>50</sparkle:version>
+      <sparkle:shortVersionString>2.2.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <description xml:lang="en"><![CDATA[
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>What’s new in IOViewExplorer 2.2.1</h2><ul>
+<li>Connected USB devices now shows HS and SS ports separately, including empty ports. The counter and TXT report include both groups.</li>
+</ul>
 <h2>What’s new in IOViewExplorer 2.2</h2><ul>
 <li>Read the changes for each version before installing an update.</li>
 <li>The app remembers your automatic download preference and keeps the menu in sync.</li>
@@ -33,6 +36,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Novedades de IOViewExplorer 2.2.1</h2><ul>
+<li>USB conectados muestra los puertos HS y SS en filas separadas, incluidos los libres. El contador y el informe TXT incluyen ambos grupos.</li>
+</ul>
 <h2>Novedades de IOViewExplorer 2.2</h2><ul>
 <li>Consulta las novedades de cada versión antes de instalar la actualización.</li>
 <li>La aplicación recuerda tu elección de descarga automática y la refleja en el menú.</li>
@@ -55,6 +61,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Nouveautés d’IOViewExplorer 2.2.1</h2><ul>
+<li>Les ports HS et SS apparaissent sur des lignes distinctes, y compris les ports libres. Le compteur et le rapport TXT couvrent les deux groupes.</li>
+</ul>
 <h2>Nouveautés d’IOViewExplorer 2.2</h2><ul>
 <li>Consultez les changements de chaque version avant l’installation.</li>
 <li>L’application mémorise votre choix de téléchargement automatique et le reflète dans le menu.</li>
@@ -77,6 +86,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Novità di IOViewExplorer 2.2.1</h2><ul>
+<li>Le porte HS e SS appaiono su righe separate, comprese quelle libere. Il conteggio e il rapporto TXT includono entrambi i gruppi.</li>
+</ul>
 <h2>Novità di IOViewExplorer 2.2</h2><ul>
 <li>Leggi le novità di ogni versione prima di installare l’aggiornamento.</li>
 <li>L’app ricorda la scelta per il download automatico e aggiorna il menu.</li>
@@ -99,6 +111,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Neu in IOViewExplorer 2.2.1</h2><ul>
+<li>HS- und SS-Anschlüsse erscheinen in getrennten Zeilen, auch wenn sie frei sind. Zähler und TXT-Bericht berücksichtigen beide Gruppen.</li>
+</ul>
 <h2>Neu in IOViewExplorer 2.2</h2><ul>
 <li>Lies vor der Installation, was sich in jeder Version geändert hat.</li>
 <li>Die App speichert deine Einstellung für automatische Downloads und aktualisiert das Menü.</li>
@@ -121,6 +136,9 @@
 <html><head><meta charset="utf-8"><style>
 :root{color-scheme:light dark}body{font:13px/1.45 -apple-system,sans-serif;margin:10px}h2{font-size:15px;margin:0 0 6px}ul{padding-left:22px;margin:0 0 16px}li{margin-bottom:4px}
 </style></head><body>
+<h2>Novidades do IOViewExplorer 2.2.1</h2><ul>
+<li>As portas HS e SS aparecem em linhas separadas, incluindo as livres. A contagem e o relatório TXT incluem ambos os grupos.</li>
+</ul>
 <h2>Novidades do IOViewExplorer 2.2</h2><ul>
 <li>Consulte as novidades de cada versão antes de instalar a atualização.</li>
 <li>A aplicação guarda a sua preferência de transferência automática e atualiza o menu.</li>
@@ -139,8 +157,8 @@
 <li>Consulte as portas raiz PCIe e os dispositivos USB ligados em vistas separadas.</li>
 </ul>
 </body></html>]]></description>
-      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2/IOViewExplorer-2.2-Universal.zip"
-        length="6490536" type="application/octet-stream" sparkle:edSignature="h3e2ErppTpo+D9dtLuDMz+jzIgIK2kJLWQD04jlXxMAAHNekkEJbbbE7X+qjaSuTIjaiQSg3NmFIsWLHw/YZCw=="/>
+      <enclosure url="https://github.com/kaoskinkae/IOViewExplorer/releases/download/v2.2.1/IOViewExplorer-2.2.1-Universal.zip"
+        length="6520760" type="application/octet-stream" sparkle:edSignature="0ZuDWORaMKHluvqDcO9Ui7qz8DEXktNLTx3Bu0wNMCbeN6WJ++TBYqZm6OQ3z6VRoSx1FBTF5qEQlsujsaUOBw=="/>
     </item>
   </channel>
 </rss>
